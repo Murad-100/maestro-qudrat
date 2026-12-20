@@ -1,0 +1,2 @@
+# maestro-qudrat
+قدرات كمي
