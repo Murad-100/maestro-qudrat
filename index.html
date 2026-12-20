@@ -13,7 +13,6 @@
       --muted: #9fb0d6;
       --accent: #38bdf8;
       --accent-2: #22c55e;
-      --warn: #f59e0b;
       --border: rgba(255, 255, 255, 0.1);
     }
 
@@ -88,7 +87,6 @@
       padding: 16px;
       cursor: pointer;
       transition: 0.2s;
-      position: relative;
     }
 
     .exam-option.active {
@@ -271,22 +269,13 @@
         <button class="btn secondary" id="backToExamsBtn" type="button">تغيير الاختبار / الموعد</button>
       </div>
 
-      <div class="grid">
-        <div>
-          <label for="courseSelect">الدورة</label>
-          <select id="courseSelect">
-            <option value="المفكر">المفكر</option>
-            <option value="المنصف">المنصف</option>
-            <option value="عام">تدريب عام</option>
-          </select>
-        </div>
-        <div>
-          <label for="countSelect">عدد الأسئلة</label>
-          <select id="countSelect">
-            <option value="2">2 سؤال (تجربة سريعة)</option>
-            <option value="3">3 أسئلة</option>
-          </select>
-        </div>
+      <div>
+        <label for="courseSelect">الدورة</label>
+        <select id="courseSelect">
+          <option value="المفكر">المفكر</option>
+          <option value="المنصف">المنصف</option>
+          <option value="عام">تدريب عام</option>
+        </select>
       </div>
 
       <div class="tabs">
@@ -383,137 +372,4 @@
       }
       state.date = dateVal;
       renderQudrat();
-      showView("qudrat");
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      clearInterval(state.timerId);
-      state.user = null;
-      localStorage.removeItem("maestro_user");
-      showView("login");
-    });
-
-    document.getElementById("backToExamsBtn").addEventListener("click", () => {
-      clearInterval(state.timerId);
-      showView("exams");
-    });
-
-    document.getElementById("normalTab").addEventListener("click", () => {
-      state.mode = "normal";
-      setActiveTab();
-      renderQudrat();
-    });
-
-    document.getElementById("trainTab").addEventListener("click", () => {
-      state.mode = "train";
-      setActiveTab();
-      renderQudrat();
-    });
-
-    document.getElementById("courseSelect").addEventListener("change", renderQudrat);
-    document.getElementById("countSelect").addEventListener("change", renderQudrat);
-
-    function setActiveTab() {
-      document.getElementById("normalTab").classList.toggle("active", state.mode === "normal");
-      document.getElementById("trainTab").classList.toggle("active", state.mode === "train");
-    }
-
-    function renderQudrat() {
-      clearInterval(state.timerId);
-      const course = document.getElementById("courseSelect").value;
-      const count = Number(document.getElementById("countSelect").value);
-      const items = SAMPLE_QUESTIONS.slice(0, count);
-
-      document.getElementById("sessionSummary").textContent =
-        `المسار: القدرات | الموعد: ${state.date} | الدورة: ${course}`;
-
-      const modeBanner = document.getElementById("modeBanner");
-      const container = document.getElementById("questionsContainer");
-      container.innerHTML = "";
-
-      if (state.mode === "normal") {
-        state.timerSeconds = count * 90;
-        modeBanner.textContent = `نمط القدرات العادية — الوقت المتبقي: ${formatTime(state.timerSeconds)}`;
-        state.timerId = setInterval(() => {
-          state.timerSeconds = Math.max(0, state.timerSeconds - 1);
-          modeBanner.textContent = `نمط القدرات العادية — الوقت المتبقي: ${formatTime(state.timerSeconds)}`;
-        }, 1000);
-      } else {
-        modeBanner.textContent = "نمط التدريب — يظهر الشرح الفوري بعد اختيار الإجابة.";
-      }
-
-      const selectedAnswers = {};
-
-      items.forEach((item, idx) => {
-        const box = document.createElement("div");
-        box.className = "question-box";
-        box.innerHTML = `<strong>سؤال ${idx + 1}:</strong> ${item.q}`;
-
-        const choicesWrap = document.createElement("div");
-        const feedback = document.createElement("p");
-        feedback.className = "meta hidden";
-        feedback.style.marginTop = "10px";
-
-        item.choices.forEach((choiceText, cIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "choice";
-          btn.textContent = choiceText;
-          btn.addEventListener("click", () => {
-            selectedAnswers[idx] = cIdx;
-            choicesWrap.querySelectorAll(".choice").forEach(b => b.classList.remove("correct", "wrong"));
-
-            if (state.mode === "train") {
-              if (cIdx === item.answer) {
-                btn.classList.add("correct");
-                feedback.textContent = "إجابة صحيحة — " + item.explanation;
-              } else {
-                btn.classList.add("wrong");
-                choicesWrap.querySelectorAll(".choice")[item.answer].classList.add("correct");
-                feedback.textContent = "إجابة غير صحيحة — " + item.explanation;
-              }
-              feedback.classList.remove("hidden");
-            } else {
-              btn.classList.add("correct");
-            }
-          });
-          choicesWrap.appendChild(btn);
-        });
-
-        box.appendChild(choicesWrap);
-        box.appendChild(feedback);
-        container.appendChild(box);
-      });
-
-      if (state.mode === "normal") {
-        const submitBtn = document.createElement("button");
-        submitBtn.type = "button";
-        submitBtn.className = "btn";
-        submitBtn.style.marginTop = "16px";
-        submitBtn.textContent = "إنهاء المحاكاة وحساب النتيجة";
-        submitBtn.addEventListener("click", () => {
-          let score = 0;
-          items.forEach((item, idx) => {
-            if (selectedAnswers[idx] === item.answer) score++;
-          });
-          alert(`نتيجتك في المحاكاة: ${score} من ${items.length}`);
-        });
-        container.appendChild(submitBtn);
-      }
-    }
-
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    const savedUser = localStorage.getItem("maestro_user");
-    if (savedUser) {
-      state.user = savedUser;
-      document.getElementById("userLabel").textContent = "الحساب: " + savedUser;
-      showView("exams");
-    }
-  </script>
-</body>
-</html>
+      showView("qu
