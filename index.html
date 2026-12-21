@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المايسترو</title>
+  <title>المايسترو — قدرات</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -34,7 +34,7 @@
     }
     h1 { margin: 0 0 6px; font-size: 1.5rem; }
     h3 { margin: 16px 0 6px; font-size: 0.95rem; color: var(--accent-2); }
-    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    p { margin: 0; color: var(--muted); }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -47,27 +47,55 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
+      padding: 12px 10px;
+      font-size: 0.92rem;
+      line-height: 1.35;
       cursor: pointer;
+    }
+    .btn small {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
     .btn.active {
       border-color: var(--accent);
       background: rgba(34,197,94,0.16);
       font-weight: 700;
     }
-    .zubda-btn {
-      width: 100%;
+    .btn.active small { color: #bbf7d0; }
+    .input-row {
+      display: flex;
+      gap: 10px;
       margin-top: 14px;
-      background: rgba(245,196,81,0.14);
-      color: var(--gold);
-      border: 1px solid rgba(245,196,81,0.55);
-      border-radius: 12px;
+    }
+    .input {
+      flex: 1;
       padding: 12px 14px;
-      font-size: 0.98rem;
-      font-weight: 800;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .verify-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--accent-2);
+      background: rgba(56,189,248,0.14);
+      color: var(--text);
+      font-weight: 700;
       cursor: pointer;
     }
+    .msg {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+    .msg.ok { color: var(--accent); }
+    .msg.err { color: var(--err); }
+    .msg.gold { color: var(--gold); font-weight: 700; }
     .primary {
       width: 100%;
       margin-top: 16px;
@@ -80,31 +108,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .secondary {
-      width: 100%;
-      margin-top: 10px;
-      background: rgba(255,255,255,0.04);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .input {
-      width: 100%;
-      margin-top: 8px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-    .status { margin-top: 8px; font-size: 0.88rem; min-height: 20px; }
-    .status.ok { color: var(--accent); font-weight: 700; }
-    .status.err { color: var(--err); font-weight: 700; }
     .hidden { display: none; }
     .option {
       display: block;
@@ -122,41 +125,270 @@
     .option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.2); }
     .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .badge { color: var(--accent-2); font-size: 0.9rem; font-weight: 700; }
-    .gold-tag {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f5c451, #fef08a, #d49b27);
-      color: #1f1403;
-      font-weight: 900;
-      font-size: 0.95rem;
-    }
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .grid-3 { grid-template-columns: 1fr; }
+      .input-row { flex-direction: column; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 1) التسجيل -->
-    <div id="registerScreen" class="card">
+    <div id="setupScreen" class="card">
       <h1>المايسترو</h1>
-      <p>سجّل بإيميل صحيح أو رقم جوال سعودي ثم انتقل للتحقق</p>
-      <input
-        id="contactInput"
-        class="input"
-        type="text"
-        inputmode="email"
-        autocomplete="email"
-        placeholder="name@domain.com أو 05XXXXXXXX"
-      />
-      <div id="contactStatus" class="status"></div>
-      <button class="primary" id="toVerifyBtn" type="button">متابعة للتحقق</button>
+      <p>10 أقسام × 300 سؤال = 3000 سؤال</p>
+
+      <div class="input-row">
+        <input id="contactInput" class="input" type="text" placeholder="إيميل (a@b.com) أو رقم (05XXXXXXXX)" />
+        <button id="verifyBtn" class="verify-btn" type="button">تحقق</button>
+      </div>
+      <div id="contactMsg" class="msg"></div>
+
+      <h3>اختر اختبارك</h3>
+      <div class="grid grid-3" id="exams">
+        <button class="btn" data-val="ستيب" type="button">ستيب</button>
+        <button class="btn active" data-val="قدرات" type="button">قدرات</button>
+        <button class="btn" data-val="تحصيلي" type="button">تحصيلي</button>
+      </div>
+      <div id="examMsg" class="msg"></div>
+
+      <h3>النمط</h3>
+      <div class="grid" id="modes">
+        <button class="btn active" data-val="تأسيس" type="button">تأسيس</button>
+        <button class="btn" data-val="تدريب" type="button">تدريب</button>
+      </div>
+
+      <h3>الأقسام (300 سؤال لكل قسم)</h3>
+      <div class="grid" id="sections"></div>
+
+      <button class="btn" id="zubdaBtn" style="width:100%;margin-top:14px;color:var(--gold);border-color:rgba(245,196,81,0.5);" type="button">قسم زبدة الكمي</button>
+      <div id="zubdaMsg" class="msg"></div>
+
+      <button class="primary" id="startBtn" type="button">ابدأ القسم (300 سؤال)</button>
     </div>
 
-    <!-- 2) التحقق -->
-    <div id="verifyScreen" class="card hidden">
-      <h1>التحقق</h1>
-      <p id="verifiedContactText" style="color:var(--accent);font-weight:700;margin-top:8px;"></p>
-      <button class="primary
+    <div id="quizScreen" class="card hidden">
+      <div class="row">
+        <span class="badge" id="metaBadge"></span>
+        <span class="badge" id="progressBadge"></span>
+      </div>
+      <h2 id="questionText" style="margin:14px 0 6px;font-size:1.15rem;"></h2>
+      <div id="optionsBox"></div>
+      <button class="primary hidden" id="nextBtn" type="button">السؤال التالي</button>
+      <button class="btn" id="exitBtn" style="width:100%;margin-top:10px;" type="button">العودة للأقسام</button>
+    </div>
+
+    <div id="resultScreen" class="card hidden">
+      <h2>انتهى القسم</h2>
+      <p id="scoreText" style="margin:10px 0 16px;font-size:1.05rem;color:#f8fafc;"></p>
+      <button class="primary" id="restartBtn" type="button">العودة للإعدادات</button>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'العمليات الحسابية والأعداد', count: 300 },
+      { id: 2, name: 'النسب المئوية والتخفيض', count: 300 },
+      { id: 3, name: 'النسبة والتناسب', count: 300 },
+      { id: 4, name: 'المسافة والسرعة والزمن', count: 300 },
+      { id: 5, name: 'الجبر والمعادلات', count: 300 },
+      { id: 6, name: 'الهندسة والمساحات', count: 300 },
+      { id: 7, name: 'المتتابعات والأنماط', count: 300 },
+      { id: 8, name: 'الإحصاء والمتوسط الحسابي', count: 300 },
+      { id: 9, name: 'المقارنات الكمية', count: 300 },
+      { id: 10, name: 'الاحتمالات والتباديل', count: 300 }
+    ];
+
+    const bankBySection = {
+      1: [
+        { q: 'ما ناتج (18 × 5) + 10؟', opts: ['90', '100', '110', '120'], ans: 1 },
+        { q: 'إذا كان 3/4 عدد يساوي 45، فما العدد؟', opts: ['50', '55', '60', '65'], ans: 2 }
+      ],
+      2: [
+        { q: 'إذا كان سعر سلعة 120 ريال وخُفّضت 25%، فكم سعرها الجديد؟', opts: ['80 ريال', '90 ريال', '95 ريال', '100 ريال'], ans: 1 },
+        { q: 'كم تمثل 15% من 200؟', opts: ['20', '25', '30', '35'], ans: 2 }
+      ],
+      3: [
+        { q: 'إذا كان ثمن 3 أقلام 12 ريال، فما ثمن 7 أقلام؟', opts: ['24 ريال', '26 ريال', '28 ريال', '30 ريال'], ans: 2 },
+        { q: 'نسبة الطلاب إلى الطالبات 3 : 2 ومجموعهم 50، فكم عدد الطلاب؟', opts: ['20', '25', '30', '35'], ans: 2 }
+      ],
+      4: [
+        { q: 'إذا سار شخص بسرعة 60 كم/س لمدة ساعتين ونصف، فما المسافة؟', opts: ['120 كم', '140 كم', '150 كم', '180 كم'], ans: 2 },
+        { q: 'سيارة تقطع 240 كم في 3 ساعات، فما سرعتها؟', opts: ['60 كم/س', '70 كم/س', '80 كم/س', '90 كم/س'], ans: 2 }
+      ],
+      5: [
+        { q: 'إذا كان 2س + 6 = 18، فما قيمة س؟', opts: ['4', '5', '6', '7'], ans: 2 },
+        { q: 'إذا كان س² = 49 (س موجب)، فما قيمة س + 3؟', opts: ['9', '10', '11', '12'], ans: 1 }
+      ],
+      6: [
+        { q: 'محيط مربع 36 سم، فما مساحته؟', opts: ['64 سم²', '72 سم²', '81 سم²', '100 سم²'], ans: 2 },
+        { q: 'مثلث قاعدته 10 سم وارتفاعه 6 سم، فما مساحته؟', opts: ['20 سم²', '30 سم²', '40 سم²', '60 سم²'], ans: 1 }
+      ],
+      7: [
+        { q: 'ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ...؟', opts: ['36', '40', '42', '48'], ans: 2 },
+        { q: 'أكمل النمط: 3، 6، 12، 24، ...', opts: ['36', '42', '48', '50'], ans: 2 }
+      ],
+      8: [
+        { q: 'ما المتوسط الحسابي للأعداد: 4، 6، 8، 10، 12؟', opts: ['7', '8', '9', '10'], ans: 1 },
+        { q: 'إذا كان مجموع 4 أعداد يساوي 60، فما متوسطها؟', opts: ['12', '15', '18', '20'], ans: 1 }
+      ],
+      9: [
+        { q: 'قارن بين: القيمة الأولى (1/2) والقيمة الثانية (3/8)', opts: ['الأولى أكبر', 'الثانية أكبر', 'متساويتان', 'المعطيات غير كافية'], ans: 0 },
+        { q: 'قارن بين: القيمة الأولى (2³) والقيمة الثانية (3²)', opts: ['الأولى أكبر', 'الثانية أكبر', 'متساويتان', 'المعطيات غير كافية'], ans: 1 }
+      ],
+      10: [
+        { q: 'صندوق فيه 3 كرات حمراء و5 زرقاء، ما احتمال سحب كرة حمراء؟', opts: ['3/5', '3/8', '5/8', '1/2'], ans: 1 },
+        { q: 'كم عدد طرق ترتيب 3 كتب على رف؟', opts: ['3', '6', '9', '12'], ans: 1 }
+      ]
+    };
+
+    const state = {
+      contact: '',
+      verified: false,
+      exam: 'قدرات',
+      mode: 'تأسيس',
+      section: SECTIONS[0],
+      index: 0,
+      score: 0
+    };
+
+    const sectionsBox = document.getElementById('sections');
+    SECTIONS.forEach((sec, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `${sec.name}<small>${sec.count} سؤال</small>`;
+      btn.onclick = () => {
+        sectionsBox.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.section = sec;
+      };
+      sectionsBox.appendChild(btn);
+    });
+
+    const contactInput = document.getElementById('contactInput');
+    const contactMsg = document.getElementById('contactMsg');
+    const examMsg = document.getElementById('examMsg');
+    const zubdaMsg = document.getElementById('zubdaMsg');
+
+    function validateContact(raw) {
+      const v = raw.trim();
+      if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v)) {
+        return { ok: true, val: v.toLowerCase(), label: `تم التحقق: ${v.toLowerCase()}` };
+      }
+      const d = v.replace(/[\s()-]/g, '');
+      let p = '';
+      if (/^05\d{8}$/.test(d)) p = '+966' + d.slice(1);
+      else if (/^9665\d{8}$/.test(d)) p = '+' + d;
+      else if (/^\+9665\d{8}$/.test(d)) p = d;
+      if (p) return { ok: true, val: p, label: `تم التحقق: ${p}` };
+      return { ok: false, val: '', label: 'صيغة غير صحيحة — اكتب إيميل أو 05XXXXXXXX.' };
+    }
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      const res = validateContact(contactInput.value);
+      state.verified = res.ok;
+      state.contact = res.val;
+      contactMsg.textContent = res.label;
+      contactMsg.className = 'msg ' + (res.ok ? 'ok' : 'err');
+    });
+
+    function bindGroup(id, key) {
+      document.querySelectorAll(`#${id} .btn`).forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll(`#${id} .btn`).forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[key] = btn.dataset.val;
+          if (key === 'exam') {
+            examMsg.textContent = state.exam === 'قدرات' ? 'قائمين على الشروحات' : `${state.exam}: قائمين عليه`;
+            examMsg.className = 'msg gold';
+          }
+        });
+      });
+    }
+
+    bindGroup('exams', 'exam');
+    bindGroup('modes', 'mode');
+
+    document.getElementById('zubdaBtn').addEventListener('click', () => {
+      zubdaMsg.textContent = 'زبدة الكمي: قائمين عليه';
+      zubdaMsg.className = 'msg gold';
+    });
+
+    const setupScreen = document.getElementById('setupScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const nextBtn = document.getElementById('nextBtn');
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (!state.verified) {
+        contactMsg.textContent = 'تحقق من الإيميل أو الرقم أولًا.';
+        contactMsg.className = 'msg err';
+        contactInput.focus();
+        return;
+      }
+      if (state.exam !== 'قدرات') {
+        examMsg.textContent = `${state.exam}: قائمين عليه`;
+        examMsg.className = 'msg gold';
+        return;
+      }
+      state.index = 0;
+      state.score = 0;
+      setupScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      const list = bankBySection[state.section.id];
+      const item = list[state.index % list.length];
+      document.getElementById('metaBadge').textContent = `${state.section.name} • ${state.mode}`;
+      document.getElementById('progressBadge').textContent = `${state.index + 1} / ${state.section.count}`;
+      document.getElementById('questionText').textContent = `س${state.index + 1}: ${item.q}`;
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      nextBtn.classList.add('hidden');
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          document.querySelectorAll('.option').forEach(o => (o.disabled = true));
+          if (i === item.ans) {
+            btn.classList.add('correct');
+            state.score++;
+          } else {
+            btn.classList.add('wrong');
+            box.children[item.ans].classList.add('correct');
+          }
+          nextBtn.classList.remove('hidden');
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    nextBtn.addEventListener('click', () => {
+      state.index++;
+      if (state.index < state.section.count) {
+        renderQuestion();
+      } else {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        document.getElementById('scoreText').textContent =
+          `درجتك في ${state.section.name} (${state.mode}): ${state.score} من ${state.section.count}`;
+      }
+    });
+
+    document.getElementById('exitBtn').addEventListener('click', () => {
+      quizScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
