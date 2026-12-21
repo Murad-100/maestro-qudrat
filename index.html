@@ -40,7 +40,6 @@
     p { margin: 6px 0 0; color: var(--muted); line-height: 1.55; }
 
     .row { display: flex; gap: 10px; align-items: center; }
-    .row-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
@@ -67,16 +66,14 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn.inline-verify { width: auto; white-space: nowrap; padding: 13px 18px; }
     .btn.primary {
       background: var(--purple);
       color: #161128;
       border-color: transparent;
       font-weight: 800;
     }
-    .btn.active {
-      border-color: var(--purple);
-      background: var(--purple-soft);
-    }
+    .btn.active { border-color: var(--purple); background: var(--purple-soft); }
     .btn.locked { opacity: 0.85; }
 
     .gold-pill {
@@ -88,12 +85,12 @@
       padding: 6px 18px;
       border-radius: 999px;
     }
+    .field-lbl { display: block; color: var(--muted); font-size: 0.9rem; margin: 12px 0 6px; font-weight: 700; }
     .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; }
-    .msg.ok { color: var(--ok); }
-    .msg.err { color: var(--err); }
-    .msg.gold { color: var(--gold); font-weight: 700; }
+    .msg.ok { color: var(--ok); font-weight: 700; }
+    .msg.err { color: var(--err); font-weight: 700; }
+    .otp-badge { font-weight: 900; font-size: 1.05rem; min-width: 28px; text-align: center; }
 
-    /* شريط علوي مثل الصورة */
     .top-bar {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -114,12 +111,8 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .top-tab.active {
-      background: var(--purple);
-      color: #171229;
-    }
+    .top-tab.active { background: var(--purple); color: #171229; }
 
-    /* بطاقة المايسترو البنفسجية */
     .hero-card {
       background: var(--purple);
       color: #171229;
@@ -138,7 +131,6 @@
       line-height: 1.5;
     }
 
-    /* 3 أشرطة تحت المايسترو */
     .three-bars {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -155,17 +147,9 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .bar-btn.active {
-      border-color: var(--purple);
-      background: var(--purple-soft);
-      color: #fff;
-    }
-    .bar-btn.gold-bar {
-      border-color: rgba(243, 189, 45, 0.55);
-      color: var(--gold);
-    }
+    .bar-btn.active { border-color: var(--purple); background: var(--purple-soft); color: #fff; }
+    .bar-btn.gold-bar { border-color: rgba(243, 189, 45, 0.55); color: var(--gold); }
 
-    /* صناديق الإحصاء */
     .stat-box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -176,11 +160,7 @@
     .stat-num { font-size: 1.55rem; font-weight: 900; color: var(--purple); }
     .stat-lbl { margin-top: 6px; font-size: 0.9rem; color: var(--muted); }
 
-    .section-heading {
-      font-size: 1.45rem;
-      font-weight: 800;
-      margin: 18px 0 12px;
-    }
+    .section-heading { font-size: 1.45rem; font-weight: 800; margin: 18px 0 12px; }
 
     .sec-card {
       background: var(--panel);
@@ -198,13 +178,7 @@
     .sec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sec-title { font-size: 1.08rem; font-weight: 800; }
     .sec-count { margin-top: 14px; font-size: 0.92rem; color: var(--muted); }
-    .meter {
-      margin-top: 10px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
+    .meter { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
     .meter > i { display: block; height: 100%; width: 0%; background: var(--purple); }
 
     .option {
@@ -231,19 +205,47 @@
       color: #fde68a;
       font-weight: 700;
     }
+    .zubda-empty {
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .zubda-bold {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.65;
+      color: var(--gold);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- الخطوة 1: التسجيل + التحقق + كلمة المرور -->
+    <!-- الخطوة 1: الإيميل + تحقق + الكود + رقمك للتواصل + كلمة المرور -->
     <section id="authScreen" class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>المايسترو</h2>
         <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
       </div>
-      <p>سجّل برقم الجوال مع اختيار الدولة أو بالبريد الإلكتروني، ثم تحقق وأدخل كلمة المرور.</p>
+      <p>أكّد إيميلك بالكود، ثم أدخل رقمك للتواصل وكلمة المرور.</p>
 
-      <div class="row" style="margin-top:14px;">
+      <label class="field-lbl" for="emailInput">البريد الإلكتروني</label>
+      <div class="row">
+        <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
+        <button id="sendEmailOtpBtn" class="btn inline-verify" type="button">تحقق</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <input id="otpInput" class="input" type="text" maxlength="6" placeholder="اكتب الكود الذي وصلك على الإيميل" />
+        <span id="otpMark" class="otp-badge"></span>
+      </div>
+      <div id="emailMsg" class="msg"></div>
+
+      <label class="field-lbl" for="phoneInput">رقمك للتواصل</label>
+      <div class="row">
         <select id="countryCode" class="select" style="max-width:148px;">
           <option value="+966">🇸🇦 السعودية (+966)</option>
           <option value="+971">🇦🇪 الإمارات (+971)</option>
@@ -256,18 +258,14 @@
           <option value="+44">🇬🇧 بريطانيا (+44)</option>
           <option value="+90">🇹🇷 تركيا (+90)</option>
         </select>
-        <input id="contactInput" class="input" type="text" placeholder="رقم الجوال أو البريد الإلكتروني" />
+        <input id="phoneInput" class="input" type="tel" placeholder="5XXXXXXXX" />
       </div>
 
-      <div class="row" style="margin-top:10px;">
-        <button id="sendOtpBtn" class="btn" type="button">إرسال رمز التحقق</button>
-        <input id="otpInput" class="input" type="text" maxlength="6" placeholder="رمز التحقق (6 أرقام)" />
-      </div>
-
-      <input id="passwordInput" class="input" type="password" style="margin-top:10px;" placeholder="كلمة المرور (6 أحرف فأكثر)" />
+      <label class="field-lbl" for="passwordInput">كلمة المرور</label>
+      <input id="passwordInput" class="input" type="password" placeholder="6 أحرف فأكثر" />
       <div id="authMsg" class="msg"></div>
 
-      <button id="authSubmitBtn" class="btn primary" style="margin-top:12px;" type="button">تحقق ومتابعة</button>
+      <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
     </section>
 
     <!-- الخطوة 2: اختر اختبارك وموعدك -->
@@ -287,7 +285,7 @@
       <div id="examNotice" class="notice hidden"></div>
 
       <div id="qudratDateBox" style="margin-top:14px;">
-        <label for="examDate" style="display:block;color:var(--muted);font-size:0.9rem;margin-bottom:6px;">موعد الاختبار</label>
+        <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
         <input id="examDate" class="input" type="date" />
         <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
       </div>
@@ -309,7 +307,6 @@
           <div class="hero-sub">قدرات الكمي: عشرة أقسام، وكل سؤال له شرح يعلّمك طريقة الحل</div>
         </div>
 
-        <!-- 3 أشرطة تحت المايسترو -->
         <div class="three-bars">
           <button id="barTasees" class="bar-btn" type="button">تأسيس</button>
           <button id="barTadreeb" class="bar-btn active" type="button">تدريب</button>
@@ -344,11 +341,18 @@
         <p id="planSummary"></p>
         <div class="notice" style="margin-top:12px;">
           • 10 أقسام × 300 سؤال = 3000 سؤال<br />
-          • التأسيس: قائمين على الشروحات<br />
-          • زبدة الكمي: ملخص القوانين السريعة
+          • التأسيس: قائمين على الشروحات
         </div>
         <button id="backToTrainBtn" class="btn primary" style="margin-top:14px;" type="button">العودة إلى تدرّب</button>
       </div>
+    </section>
+
+    <!-- شاشة زبدة الكمي الفارغة -->
+    <section id="zubdaScreen" class="card hidden">
+      <div class="zubda-empty">
+        <div class="zubda-bold">قائمين على الملف والشرح.<br />بينزل في أقرب وقت.</div>
+      </div>
+      <button id="backFromZubdaBtn" class="btn" type="button">العودة إلى المايسترو</button>
     </section>
 
     <!-- شاشة حل الأسئلة -->
@@ -366,6 +370,14 @@
   </div>
 
   <script>
+    const CONFIG = {
+      // لربط إرسال الكود الفعلي على الإيميل عبر Supabase Auth OTP:
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      // لحفظ الإيميل ورقم التواصل في قاعدة بياناتك (مثلاً Supabase REST / Webhook):
+      leadEndpoint: ''
+    };
+
     const SECTIONS = [
       { id: 1, name: 'نسب مئوية', icon: '%', count: 300 },
       { id: 2, name: 'جبر', icon: '𝑥', count: 300 },
@@ -393,9 +405,11 @@
     };
 
     const state = {
-      contact: '',
+      email: '',
+      phone: '',
       generatedOtp: '',
-      verified: false,
+      emailVerified: false,
+      usingRemoteOtp: false,
       exam: 'قدرات',
       examDate: '',
       mode: 'تدريب',
@@ -407,36 +421,115 @@
     };
 
     const show = id => {
-      ['authScreen', 'examScreen', 'maestroScreen', 'quizScreen'].forEach(s => {
+      ['authScreen', 'examScreen', 'maestroScreen', 'zubdaScreen', 'quizScreen'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
     };
 
+    const emailInput = document.getElementById('emailInput');
+    const otpInput = document.getElementById('otpInput');
+    const otpMark = document.getElementById('otpMark');
+    const emailMsg = document.getElementById('emailMsg');
     const authMsg = document.getElementById('authMsg');
-    document.getElementById('sendOtpBtn').onclick = () => {
-      const raw = document.getElementById('contactInput').value.trim();
-      const code = document.getElementById('countryCode').value;
-      const isEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(raw);
-      const digits = raw.replace(/\D/g, '');
-      const isPhone = digits.length >= 7 && digits.length <= 15;
 
-      if (!isEmail && !isPhone) {
-        authMsg.textContent = 'أدخل بريدًا إلكترونيًا صحيحًا أو رقم جوال بصيغة صحيحة.';
+    function isValidEmail(v) {
+      return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
+    }
+
+    function setOtpVerified(ok, text) {
+      state.emailVerified = ok;
+      otpMark.textContent = ok ? '✓' : (otpInput.value.trim() ? '✕' : '');
+      otpMark.style.color = ok ? 'var(--ok)' : 'var(--err)';
+      emailMsg.textContent = text;
+      emailMsg.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    document.getElementById('sendEmailOtpBtn').onclick = async () => {
+      const email = emailInput.value.trim().toLowerCase();
+      if (!isValidEmail(email)) {
+        setOtpVerified(false, 'اكتب بريدًا إلكترونيًا صحيحًا أولًا.');
+        return;
+      }
+      state.email = email;
+      state.emailVerified = false;
+      otpInput.value = '';
+      otpMark.textContent = '';
+
+      if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
+        try {
+          const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/otp`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: CONFIG.supabaseAnonKey
+            },
+            body: JSON.stringify({ email, create_user: true })
+          });
+          if (!res.ok) throw new Error();
+          state.usingRemoteOtp = true;
+          emailMsg.textContent = `تم إرسال الكود إلى ${email}. اكتب الكود هنا للتحقق.`;
+          emailMsg.className = 'msg ok';
+          return;
+        } catch {
+          state.usingRemoteOtp = false;
+        }
+      }
+
+      state.usingRemoteOtp = false;
+      state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      emailMsg.textContent = `وضع معاينة (بدون ربط): الكود ${state.generatedOtp}`;
+      emailMsg.className = 'msg ok';
+    };
+
+    otpInput.addEventListener('input', async () => {
+      const code = otpInput.value.trim();
+      if (!code) {
+        state.emailVerified = false;
+        otpMark.textContent = '';
+        emailMsg.textContent = '';
+        return;
+      }
+      if (state.usingRemoteOtp && code.length === 6) {
+        try {
+          const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: CONFIG.supabaseAnonKey
+            },
+            body: JSON.stringify({ email: state.email, token: code, type: 'email' })
+          });
+          if (!res.ok) throw new Error();
+          setOtpVerified(true, '✓ تم التحقق من الإيميل بنجاح');
+          return;
+        } catch {
+          setOtpVerified(false, 'الكود غير صحيح أو منتهي.');
+          return;
+        }
+      }
+      if (state.generatedOtp && code === state.generatedOtp) {
+        setOtpVerified(true, '✓ تم التحقق من الإيميل');
+      } else if (code.length >= 6) {
+        setOtpVerified(false, 'الكود غير مطابق.');
+      } else {
+        state.emailVerified = false;
+        otpMark.textContent = '';
+      }
+    });
+
+    document.getElementById('authSubmitBtn').onclick = async () => {
+      const email = emailInput.value.trim().toLowerCase();
+      const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
+      const code = document.getElementById('countryCode').value;
+      const pass = document.getElementById('passwordInput').value;
+
+      if (!isValidEmail(email) || !state.emailVerified) {
+        authMsg.textContent = 'اضغط تحقق على الإيميل وأدخل الكود الصحيح أولًا.';
         authMsg.className = 'msg err';
         return;
       }
-      state.contact = isEmail ? raw.toLowerCase() : `${code}${digits.replace(/^0+/, '')}`;
-      state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('otpInput').value = state.generatedOtp;
-      authMsg.textContent = `تم إرسال رمز التحقق (تجريبي محلي): ${state.generatedOtp} إلى ${state.contact}`;
-      authMsg.className = 'msg ok';
-    };
-
-    document.getElementById('authSubmitBtn').onclick = () => {
-      const otp = document.getElementById('otpInput').value.trim();
-      const pass = document.getElementById('passwordInput').value;
-      if (!state.generatedOtp || otp !== state.generatedOtp) {
-        authMsg.textContent = 'رمز التحقق غير صحيح — اضغط إرسال رمز التحقق أولًا.';
+      if (digits.length < 7 || digits.length > 12) {
+        authMsg.textContent = 'أدخل رقمك للتواصل بشكل صحيح.';
         authMsg.className = 'msg err';
         return;
       }
@@ -445,8 +538,24 @@
         authMsg.className = 'msg err';
         return;
       }
-      state.verified = true;
-      document.getElementById('userPill').textContent = state.contact;
+
+      state.email = email;
+      state.phone = `${code}${digits.replace(/^0+/, '')}`;
+
+      if (CONFIG.leadEndpoint) {
+        try {
+          await fetch(CONFIG.leadEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: state.email, phone: state.phone, created_at: new Date().toISOString() })
+          });
+        } catch {
+          // يتجاهل فشل الشبكة المؤقت حتى لا يعطّل الدخول
+        }
+      }
+
+      authMsg.textContent = '';
+      document.getElementById('userPill').textContent = `${state.email} • ${state.phone}`;
       show('examScreen');
     };
 
@@ -472,7 +581,7 @@
     document.getElementById('enterMaestroBtn').onclick = () => {
       state.examDate = document.getElementById('examDate').value || 'غير محدد';
       document.getElementById('planSummary').textContent =
-        `المسار: قدرات • الحساب: ${state.contact} • الموعد: ${state.examDate}`;
+        `المسار: قدرات • ${state.email} • ${state.phone} • الموعد: ${state.examDate}`;
       renderSections();
       updateStats();
       show('maestroScreen');
@@ -490,8 +599,8 @@
         barPanel.innerHTML = `<span class="gold-pill">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`;
         barPanel.classList.remove('hidden');
       } else if (mode === 'زبدة الكمي') {
-        barPanel.innerHTML = `<span class="gold-pill">زبدة الكمي</span><p>المسافة = السرعة × الزمن • السعر بعد الخصم = الأصل × (1 − النسبة).</p>`;
-        barPanel.classList.remove('hidden');
+        barPanel.classList.add('hidden');
+        show('zubdaScreen');
       } else {
         barPanel.classList.add('hidden');
       }
@@ -500,6 +609,10 @@
     document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
     document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
     document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
+    document.getElementById('backFromZubdaBtn').onclick = () => {
+      setBar('barTadreeb', 'تدريب');
+      show('maestroScreen');
+    };
 
     document.getElementById('tabTrain').onclick = () => {
       document.getElementById('tabTrain').classList.add('active');
