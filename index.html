@@ -205,6 +205,29 @@
       font-weight: 700;
       line-height: 1.7;
     }
+    .plan-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .plan-item-title { font-weight: 800; font-size: 1rem; }
+    .plan-item-sub { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+    .plan-badge {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid rgba(155, 132, 243, 0.4);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
     .zubda-empty {
       min-height: 240px;
       display: flex;
@@ -328,14 +351,31 @@
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
 
-      <!-- الجدول الذكي كما كان في نسختك الأصلية بالضبط -->
+      <!-- الجدول الذكي الجديد (مستوحى من فكرتك الأولى: أيام متبقية + توزيع الأقسام) -->
       <div id="planView" class="card hidden">
-        <h2>جدولي الذكي</h2>
-        <p id="planSummary"></p>
-        <div class="notice" style="margin-top:12px;">
-          • 10 أقسام × 300 سؤال = 3000 سؤال<br />
-          • التأسيس: قائمين على الشروحات
+        <div class="row" style="justify-content:space-between;">
+          <h2>جدولي الذكي</h2>
+          <span id="planDaysBadge" class="gold-pill" style="padding:5px 14px;font-size:0.85rem;">—</span>
         </div>
+        <p id="planSummary"></p>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat-box" style="padding:12px 8px;">
+            <div id="planDailyTarget" class="stat-num" style="font-size:1.25rem;">0</div>
+            <div class="stat-lbl">سؤال / يوم</div>
+          </div>
+          <div class="stat-box" style="padding:12px 8px;">
+            <div id="planRemainingTotal" class="stat-num" style="font-size:1.25rem;">3000</div>
+            <div class="stat-lbl">المتبقي</div>
+          </div>
+          <div class="stat-box" style="padding:12px 8px;">
+            <div id="planSectionsCount" class="stat-num" style="font-size:1.25rem;">10</div>
+            <div class="stat-lbl">أقسام</div>
+          </div>
+        </div>
+
+        <div id="planScheduleList" style="margin-top:10px;"></div>
+
         <button id="backToTrainBtn" class="btn primary" style="margin-top:14px;" type="button">العودة إلى تدرّب</button>
       </div>
     </section>
@@ -634,7 +674,7 @@
     });
 
     document.getElementById('enterMaestroBtn').onclick = () => {
-      state.examDate = document.getElementById('examDate').value || 'غير محدد';
+      state.examDate = document.getElementById('examDate').value || '';
       state.activeTab = 'train';
       saveState();
       syncUI();
@@ -681,12 +721,59 @@
       document.getElementById('tabPlan').classList.toggle('active', isPlan);
       document.getElementById('trainView').classList.toggle('hidden', isPlan);
       document.getElementById('planView').classList.toggle('hidden', !isPlan);
+      if (isPlan) renderSmartPlan();
       saveState();
     }
 
     document.getElementById('tabTrain').onclick = () => setTab('train');
     document.getElementById('tabPlan').onclick = () => setTab('plan');
     document.getElementById('backToTrainBtn').onclick = () => setTab('train');
+
+    function getDaysLeft() {
+      if (!state.examDate) return 30;
+      const target = new Date(`${state.examDate}T00:00:00`);
+      if (Number.isNaN(target.getTime())) return 30;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.ceil((target - today) / 86400000);
+      return Math.max(1, diff);
+    }
+
+    function renderSmartPlan() {
+      const solvedTotal = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
+      const remainingTotal = Math.max(0, 3000 - solvedTotal);
+      const daysLeft = getDaysLeft();
+      const dailyTarget = Math.max(1, Math.ceil(remainingTotal / daysLeft));
+
+      document.getElementById('planDaysBadge').textContent =
+        state.examDate ? `باقي ${daysLeft} يوم` : 'خطة 30 يوم';
+      document.getElementById('planSummary').textContent =
+        `${state.exam} • الموعد: ${state.examDate || 'غير محدد'} • توزيع تلقائي للمتبقي من 3000 سؤال.`;
+      document.getElementById('planDailyTarget').textContent = dailyTarget;
+      document.getElementById('planRemainingTotal').textContent = remainingTotal;
+      document.getElementById('planSectionsCount').textContent = SECTIONS.length;
+
+      const listEl = document.getElementById('planScheduleList');
+      listEl.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const solved = state.solvedBySection[sec.id] || 0;
+        const rem = Math.max(0, sec.count - solved);
+        const perDay = Math.max(0, Math.ceil(rem / daysLeft));
+        const item = document.createElement('div');
+        item.className = 'plan-item';
+        item.innerHTML = `
+          <div>
+            <div class="plan-item-title">${sec.icon} ${sec.name}</div>
+            <div class="plan-item-sub">المنجز: ${solved} / ${sec.count} • المتبقي: ${rem}</div>
+          </div>
+          <span class="plan-badge">${perDay} / يوم</span>
+        `;
+        item.onclick = () => startSection(sec.id);
+        item.style.cursor = 'pointer';
+        listEl.appendChild(item);
+      });
+    }
 
     function updateStats() {
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
@@ -785,11 +872,10 @@
       if (state.email) emailInput.value = state.email;
       if (state.examDate) document.getElementById('examDate').value = state.examDate;
       document.getElementById('userPill').textContent = state.email ? `${state.email} • ${state.phone}` : '';
-      document.getElementById('planSummary').textContent =
-        `المسار: ${state.exam} • ${state.email} • ${state.phone} • الموعد: ${state.examDate || 'غير محدد'}`;
       applyExamSelection(state.exam || 'قدرات');
       renderSections();
       updateStats();
+      renderSmartPlan();
       setTab(state.activeTab || 'train');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
       else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
