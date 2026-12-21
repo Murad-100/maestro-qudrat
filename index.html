@@ -66,7 +66,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn.inline-verify { width: auto; white-space: nowrap; padding: 13px 18px; }
     .btn.primary {
       background: var(--purple);
       color: #161128;
@@ -90,7 +89,6 @@
     .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; }
     .msg.ok { color: var(--ok); font-weight: 700; }
     .msg.err { color: var(--err); font-weight: 700; }
-    .otp-badge { font-weight: 900; font-size: 1.05rem; min-width: 28px; text-align: center; }
 
     .top-bar {
       background: var(--panel);
@@ -225,24 +223,16 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- الخطوة 1: الإيميل + تحقق + الكود + رقمك للتواصل + كلمة المرور -->
+    <!-- الخطوة 1: الإيميل + رقمك للتواصل + كلمة المرور -->
     <section id="authScreen" class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>المايسترو</h2>
         <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
       </div>
-      <p>أكّد إيميلك بالكود، ثم أدخل رقمك للتواصل وكلمة المرور.</p>
+      <p>أدخل بريدًا إلكترونيًا صحيحًا، ثم رقمك للتواصل وكلمة المرور.</p>
 
       <label class="field-lbl" for="emailInput">البريد الإلكتروني</label>
-      <div class="row">
-        <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
-        <button id="sendEmailOtpBtn" class="btn inline-verify" type="button">تحقق</button>
-      </div>
-
-      <div class="row" style="margin-top:10px;">
-        <input id="otpInput" class="input" type="text" maxlength="6" placeholder="اكتب الكود الذي وصلك على الإيميل" />
-        <span id="otpMark" class="otp-badge"></span>
-      </div>
+      <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
       <div id="emailMsg" class="msg"></div>
 
       <label class="field-lbl" for="phoneInput">رقمك للتواصل</label>
@@ -383,6 +373,27 @@
       CONFIG.supabaseAnonKey
     );
 
+    const BLOCKED_DISPOSABLE_DOMAINS = new Set([
+      'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
+      'yopmail.com', 'trashmail.com', 'getnada.com', 'throwawaymail.com',
+      'fakeinbox.com', 'sharklasers.com', 'dispostable.com', 'mohmal.com'
+    ]);
+
+    const TYPO_DOMAIN_SUGGESTIONS = {
+      'gmial.com': 'gmail.com',
+      'gamil.com': 'gmail.com',
+      'gmai.com': 'gmail.com',
+      'gnail.com': 'gmail.com',
+      'gmail.con': 'gmail.com',
+      'hotnail.com': 'hotmail.com',
+      'hotmial.com': 'hotmail.com',
+      'yaho.com': 'yahoo.com',
+      'yahooo.com': 'yahoo.com',
+      'outlok.com': 'outlook.com',
+      'outloo.com': 'outlook.com',
+      'iclod.com': 'icloud.com'
+    };
+
     const SECTIONS = [
       { id: 1, name: 'نسب مئوية', icon: '%', count: 300 },
       { id: 2, name: 'جبر', icon: '𝑥', count: 300 },
@@ -412,9 +423,6 @@
     const state = {
       email: '',
       phone: '',
-      pendingEmail: '',
-      emailVerified: false,
-      otpSent: false,
       exam: 'قدرات',
       examDate: '',
       mode: 'تدريب',
@@ -432,80 +440,65 @@
     };
 
     const emailInput = document.getElementById('emailInput');
-    const otpInput = document.getElementById('otpInput');
-    const otpMark = document.getElementById('otpMark');
     const emailMsg = document.getElementById('emailMsg');
     const authMsg = document.getElementById('authMsg');
-    const sendEmailOtpBtn = document.getElementById('sendEmailOtpBtn');
-
-    function isValidEmail(v) {
-      return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
-    }
 
     function setEmailStatus(text, type = '') {
       emailMsg.textContent = text;
       emailMsg.className = 'msg ' + type;
     }
 
-    function setOtpVerified(ok, text) {
-      state.emailVerified = ok;
-      otpMark.textContent = ok ? '✓' : (otpInput.value.trim() ? '✕' : '');
-      otpMark.style.color = ok ? 'var(--ok)' : 'var(--err)';
-      setEmailStatus(text, ok ? 'ok' : 'err');
+    async function hasMxRecord(domain) {
+      try {
+        const res = await fetch(
+          `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
+          { headers: { Accept: 'application/dns-json' } }
+        );
+        if (!res.ok) return true;
+        const data = await res.json();
+        return Array.isArray(data.Answer) && data.Answer.some(r => r.type === 15);
+      } catch {
+        return true;
+      }
     }
 
-    async function sendMaestroOtp(email) {
-      const cleanEmail = String(email || '').trim().toLowerCase();
-      if (!isValidEmail(cleanEmail)) {
-        throw new Error('اكتب بريدًا إلكترونيًا صحيحًا أولًا.');
+    async function validateRealEmailFormat(rawEmail) {
+      const email = String(rawEmail || '').trim().toLowerCase();
+      const basicRegex = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+
+      if (!basicRegex.test(email)) {
+        return { ok: false, reason: 'صيغة البريد الإلكتروني غير صحيحة.' };
       }
 
-      const { error } = await supabaseClient.auth.signInWithOtp({
-        email: cleanEmail,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: window.location.origin
-        }
-      });
-
-      if (error) {
-        throw new Error(error.message || 'فشل إرسال رسالة التحقق من Supabase.');
+      const [local, domain] = email.split('@');
+      if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+        return { ok: false, reason: 'اسم المستخدم في البريد غير صحيح.' };
       }
 
-      state.email = cleanEmail;
-      state.pendingEmail = cleanEmail;
-      state.otpSent = true;
-      state.emailVerified = false;
-      return cleanEmail;
-    }
-
-    async function verifyMaestroOtp(code) {
-      const cleanCode = String(code || '').trim();
-      if (!state.pendingEmail) {
-        throw new Error('اضغط تحقق لإرسال رسالة التحقق أولًا.');
-      }
-      if (!cleanCode) {
-        throw new Error('أدخل رمز التحقق.');
+      if (TYPO_DOMAIN_SUGGESTIONS[domain]) {
+        return {
+          ok: false,
+          reason: `يبدو أن هناك خطأً إملائيًا؛ هل تقصد ${local}@${TYPO_DOMAIN_SUGGESTIONS[domain]}؟`
+        };
       }
 
-      const { data, error } = await supabaseClient.auth.verifyOtp({
-        email: state.pendingEmail,
-        token: cleanCode,
-        type: 'email'
-      });
-
-      if (error) {
-        throw new Error(error.message || 'رمز التحقق غير صحيح أو منتهي.');
+      if (BLOCKED_DISPOSABLE_DOMAINS.has(domain)) {
+        return { ok: false, reason: 'البريد المؤقت غير مسموح؛ استخدم بريدًا حقيقيًا.' };
       }
 
-      return data;
+      const mxOk = await hasMxRecord(domain);
+      if (!mxOk) {
+        return { ok: false, reason: 'هذا النطاق لا يملك خادم استقبال بريد (MX) فعلي.' };
+      }
+
+      return { ok: true, email };
     }
 
     async function saveMaestroLead(payload) {
       const row = {
-        email: state.pendingEmail || String(payload?.email || '').trim().toLowerCase(),
+        email: String(payload?.email || '').trim().toLowerCase(),
         phone: String(payload?.phone || '').trim(),
-        email_verified: true,
+        email_verified: false,
         created_at: new Date().toISOString()
       };
 
@@ -533,54 +526,21 @@
       }
     }
 
-    sendEmailOtpBtn.onclick = async () => {
-      setEmailStatus('');
-      otpInput.value = '';
-      otpMark.textContent = '';
-      sendEmailOtpBtn.disabled = true;
-
-      try {
-        const targetEmail = await sendMaestroOtp(emailInput.value);
-        setEmailStatus(
-          `تم إرسال رسالة التحقق إلى ${targetEmail}. راجع البريد الوارد أو المزعج (القالب الحالي يرسل رابط دخول ما لم تربط SMTP وتعدّله).`,
-          'ok'
-        );
-      } catch (err) {
-        state.otpSent = false;
-        setOtpVerified(false, err.message);
-      } finally {
-        sendEmailOtpBtn.disabled = false;
-      }
-    };
-
-    otpInput.addEventListener('input', async () => {
-      const code = otpInput.value.trim();
-      if (!code) {
-        state.emailVerified = false;
-        otpMark.textContent = '';
+    emailInput.addEventListener('blur', async () => {
+      const raw = emailInput.value.trim();
+      if (!raw) {
         setEmailStatus('');
         return;
       }
-      if (!state.otpSent || !state.pendingEmail) {
-        setOtpVerified(false, 'اضغط تحقق لإرسال رسالة التحقق أولًا.');
-        return;
-      }
-      if (code.length < 6) {
-        state.emailVerified = false;
-        otpMark.textContent = '';
-        return;
-      }
-
-      try {
-        await verifyMaestroOtp(code);
-        setOtpVerified(true, '✓ تم التحقق من الإيميل بنجاح');
-      } catch (err) {
-        setOtpVerified(false, err.message);
+      const check = await validateRealEmailFormat(raw);
+      if (check.ok) {
+        setEmailStatus('✓ صيغة النطاق سليمة', 'ok');
+      } else {
+        setEmailStatus(check.reason, 'err');
       }
     });
 
     document.getElementById('authSubmitBtn').onclick = async () => {
-      const email = emailInput.value.trim().toLowerCase();
       const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
       const code = document.getElementById('countryCode').value;
       const pass = document.getElementById('passwordInput').value;
@@ -588,9 +548,12 @@
 
       authMsg.textContent = '';
       authMsg.className = 'msg';
+      setEmailStatus('');
 
-      if (!isValidEmail(email) || !state.emailVerified || email !== state.pendingEmail) {
-        authMsg.textContent = 'اضغط تحقق على الإيميل وأكّده أولًا.';
+      const check = await validateRealEmailFormat(emailInput.value);
+      if (!check.ok) {
+        setEmailStatus(check.reason, 'err');
+        authMsg.textContent = check.reason;
         authMsg.className = 'msg err';
         return;
       }
@@ -605,12 +568,13 @@
         return;
       }
 
-      state.email = email;
+      state.email = check.email;
       state.phone = `${code}${digits.replace(/^0+/, '')}`;
       submitBtn.disabled = true;
 
       try {
         await saveMaestroLead({ email: state.email, phone: state.phone });
+        setEmailStatus('✓ بريد سليم', 'ok');
         authMsg.textContent = '';
         document.getElementById('userPill').textContent = `${state.email} • ${state.phone}`;
         show('examScreen');
