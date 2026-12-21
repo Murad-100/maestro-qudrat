@@ -136,7 +136,7 @@
     }
     .option.correct { border-color: var(--accent); background: rgba(34,197,94,0.22); }
     .option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.22); }
-    .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge { color: var(--accent-2); font-size: 0.9rem; font-weight: 700; }
     .luxury-banner {
       margin-top: 12px;
@@ -166,17 +166,23 @@
       font-size: 0.92rem;
       line-height: 1.6;
     }
+    .verify-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div id="setupScreen" class="card">
+    <!-- 1) التسجيل -->
+    <div id="registerScreen" class="card">
       <h1>المايسترو</h1>
-      <p>اختر اختبارك، الدورة، النمط، وعدد الأسئلة للبدء</p>
+      <p>الخطوة الأولى: التسجيل بالبريد الإلكتروني أو رقم الجوال بصيغة صحيحة</p>
 
-      <button class="zubda-btn" id="openZubdaBtn" type="button">قسم زبدة الكمي (مجاني)</button>
-
-      <h3>تحقق الإيميل أو الرقم</h3>
+      <h3>الإيميل أو الرقم</h3>
       <input
         id="contactInput"
         class="input"
@@ -187,20 +193,71 @@
       />
       <div id="contactStatus" class="status"></div>
 
-      <h3>اختر اختبارك</h3>
-      <div class="grid grid-3" id="exams">
-        <button class="btn active" data-val="ستيب" type="button">ستيب</button>
-        <button class="btn" data-val="قدرات" type="button">قدرات</button>
-        <button class="btn" data-val="تحصيلي" type="button">تحصيلي</button>
+      <button class="primary" id="toVerifyBtn" type="button">متابعة للتحقق</button>
+    </div>
+
+    <!-- 2) التحقق -->
+    <div id="verifyScreen" class="card hidden">
+      <div class="row">
+        <h1>التحقق</h1>
+        <span class="badge">تأكيد الصيغة</span>
+      </div>
+      <div class="verify-box">
+        <p style="color:#f8fafc;">تم تسجيل البيانات بصيغة صحيحة:</p>
+        <p id="verifiedContactText" style="margin-top:6px;color:var(--accent);font-weight:700;"></p>
+      </div>
+      <button class="primary" id="confirmVerifyBtn" type="button">تحقق وانتقل لاختيار الاختبار</button>
+      <button class="secondary" id="backToRegisterBtn" type="button">تعديل الإيميل أو الرقم</button>
+    </div>
+
+    <!-- 3) اختر اختبارك -->
+    <div id="examScreen" class="card hidden">
+      <div class="row">
+        <h1>اختر اختبارك</h1>
+        <span class="badge" id="userBadge"></span>
+      </div>
+      <p>اختر المسار الذي تريد البدء به</p>
+
+      <div class="grid grid-3" style="margin-top:14px;">
+        <button class="btn" id="pickStepBtn" type="button">ستيب</button>
+        <button class="btn active" id="pickQudratBtn" type="button">قدرات</button>
+        <button class="btn" id="pickTahseeliBtn" type="button">تحصيلي</button>
       </div>
 
-      <h3>اختر الدورة</h3>
-      <div class="grid" id="courses">
-        <button class="btn active" data-val="المفكر" type="button">المفكر</button>
-        <button class="btn" data-val="المنصف" type="button">المنصف</button>
-        <button class="btn" data-val="عماد" type="button">عماد</button>
-        <button class="btn" data-val="اينشتاين" type="button">اينشتاين</button>
+      <button class="secondary" id="backToVerifyFromExamBtn" type="button">العودة للتحقق</button>
+    </div>
+
+    <!-- 4) شاشة قائمة الانتظار (ستيب / تحصيلي) -->
+    <div id="comingSoonScreen" class="card hidden">
+      <div class="row">
+        <h1 id="comingSoonTitle">الاختبار</h1>
+        <span class="badge" style="color:var(--gold);">مسار مستقل</span>
       </div>
+      <div class="luxury-banner">
+        <span class="luxury-title">قائمين عليه</span>
+        <p style="margin-top:10px;color:#f8fafc;">
+          جاري إعداد وبناء بنك الأسئلة والشروحات لهذا المسار ضمن «المايسترو».
+        </p>
+      </div>
+      <button class="primary" id="backToExamsBtn" type="button">العودة لاختيار الاختبار</button>
+    </div>
+
+    <!-- 5) صفحة القدرات: تدريب / تأسيس + الشروحات + 10 أقسام + 3000 سؤال -->
+    <div id="qudratSetupScreen" class="card hidden">
+      <div class="row">
+        <h1>قدرات</h1>
+        <span class="badge" style="color:var(--gold);">قائمين على الشروحات</span>
+      </div>
+      <p>اختر النمط، القسم (10 أقسام)، وعدد الأسئلة أو افتح زبدة الكمي</p>
+
+      <div class="luxury-banner">
+        <span class="luxury-title">قائمين على الشروحات</span>
+        <p style="margin-top:10px;color:#f8fafc;">
+          الشروحات والملخصات قيد التطوير المستمر لتوضيح خطوات الحل في التدريب والتأسيس.
+        </p>
+      </div>
+
+      <button class="zubda-btn" id="openZubdaBtn" type="button">قسم زبدة الكمي (مجاني)</button>
 
       <h3>النمط</h3>
       <div class="grid" id="modes">
@@ -208,17 +265,33 @@
         <button class="btn" data-val="تدريب" type="button">تدريب</button>
       </div>
 
-      <h3>عدد الأسئلة</h3>
-      <div class="grid" id="counts">
-        <button class="btn" data-val="5" type="button">5 أسئلة</button>
-        <button class="btn active" data-val="10" type="button">10 أسئلة</button>
-        <button class="btn" data-val="15" type="button">15 سؤال</button>
-        <button class="btn" data-val="20" type="button">20 سؤال</button>
+      <h3>الأقسام (10 أقسام)</h3>
+      <div class="grid" id="sections">
+        <button class="btn active" data-val="القسم 1" type="button">القسم 1</button>
+        <button class="btn" data-val="القسم 2" type="button">القسم 2</button>
+        <button class="btn" data-val="القسم 3" type="button">القسم 3</button>
+        <button class="btn" data-val="القسم 4" type="button">القسم 4</button>
+        <button class="btn" data-val="القسم 5" type="button">القسم 5</button>
+        <button class="btn" data-val="القسم 6" type="button">القسم 6</button>
+        <button class="btn" data-val="القسم 7" type="button">القسم 7</button>
+        <button class="btn" data-val="القسم 8" type="button">القسم 8</button>
+        <button class="btn" data-val="القسم 9" type="button">القسم 9</button>
+        <button class="btn" data-val="القسم 10" type="button">القسم 10</button>
       </div>
 
-      <button class="primary" id="startBtn" type="button">ابدأ الجلسة</button>
+      <h3>عدد الأسئلة</h3>
+      <div class="grid" id="counts">
+        <button class="btn active" data-val="3000" type="button">3000 سؤال</button>
+        <button class="btn" data-val="1500" type="button">1500 سؤال</button>
+        <button class="btn" data-val="500" type="button">500 سؤال</button>
+        <button class="btn" data-val="100" type="button">100 سؤال</button>
+      </div>
+
+      <button class="primary" id="startBtn" type="button">ابدأ الأسئلة</button>
+      <button class="secondary" id="backToExamsFromQudratBtn" type="button">تغيير الاختبار</button>
     </div>
 
+    <!-- 6) قسم زبدة الكمي -->
     <div id="zubdaScreen" class="card hidden">
       <div class="row">
         <h1>زبدة الكمي</h1>
@@ -235,9 +308,10 @@
         • <strong>السرعة والمسافة:</strong> المسافة = السرعة × الزمن.<br />
         • <strong>المتتابعات:</strong> راقب الفرق الثابت أو الضرب بين الحدود.
       </div>
-      <button class="secondary" id="backFromZubdaBtn" type="button">العودة للرئيسية</button>
+      <button class="secondary" id="backFromZubdaBtn" type="button">العودة للقدرات</button>
     </div>
 
+    <!-- 7) الأسئلة -->
     <div id="quizScreen" class="card hidden">
       <div class="row">
         <span class="badge" id="metaBadge"></span>
@@ -246,12 +320,14 @@
       <h2 id="questionText" style="margin:14px 0 6px;font-size:1.15rem;"></h2>
       <div id="optionsBox"></div>
       <button class="primary hidden" id="nextBtn" type="button">السؤال التالي</button>
+      <button class="secondary" id="exitQuizBtn" type="button">العودة لإعدادات القدرات</button>
     </div>
 
+    <!-- 8) النتيجة -->
     <div id="resultScreen" class="card hidden">
       <h2>انتهت الجلسة</h2>
       <p id="scoreText" style="margin:10px 0 16px;font-size:1.05rem;color:#f8fafc;"></p>
-      <button class="primary" id="restartBtn" type="button">العودة للإعدادات</button>
+      <button class="primary" id="restartBtn" type="button">العودة لإعدادات القدرات</button>
     </div>
   </div>
 
@@ -259,35 +335,36 @@
     const state = {
       contact: '',
       contactValid: false,
-      exam: 'ستيب',
-      course: 'المفكر',
+      exam: 'قدرات',
+      section: 'القسم 1',
       mode: 'تأسيس',
-      count: 10,
+      count: 3000,
       index: 0,
-      score: 0,
-      questions: []
+      score: 0
     };
 
-    const banks = {
-      'قدرات': [
-        { q: 'إذا كان سعر سلعة 120 ريال وخُفّضت 25%، فكم سعرها الجديد؟', opts: ['80 ريال', '90 ريال', '95 ريال', '100 ريال'], ans: 1 },
-        { q: 'ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ...؟', opts: ['36', '40', '42', '48'], ans: 2 },
-        { q: 'محيط مربع 36 سم، فما مساحته؟', opts: ['64 سم²', '72 سم²', '81 سم²', '100 سم²'], ans: 2 },
-        { q: 'إذا سار شخص بسرعة 60 كم/س لمدة ساعتين ونصف، فما المسافة؟', opts: ['120 كم', '140 كم', '150 كم', '180 كم'], ans: 2 }
-      ],
-      'ستيب': [
-        { q: 'Choose the correct word: She ___ to the library every morning.', opts: ['go', 'goes', 'going', 'gone'], ans: 1 },
-        { q: 'What is the closest synonym for "rapid"?', opts: ['slow', 'fast', 'late', 'weak'], ans: 1 },
-        { q: 'Choose the correct form: They have lived here ___ 2022.', opts: ['for', 'since', 'at', 'in'], ans: 1 },
-        { q: 'Select the grammatically correct sentence:', opts: ['He don’t know.', 'He doesn’t knows.', 'He doesn’t know.', 'He not know.'], ans: 2 }
-      ],
-      'تحصيلي': [
-        { q: 'في الفيزياء، وحدة قياس القوة في النظام الدولي هي:', opts: ['الجول', 'الواط', 'النيوتن', 'الباسكال'], ans: 2 },
-        { q: 'ما قيمة مشتقة الدالة f(x) = x³؟', opts: ['x²', '3x²', '3x', '6x'], ans: 1 },
-        { q: 'أي مما يلي يُعد من المركبات الأيونية غالبًا؟', opts: ['NaCl', 'CO₂', 'CH₄', 'H₂O'], ans: 0 },
-        { q: 'العضية المسؤولة عن إنتاج الطاقة (ATP) في الخلية هي:', opts: ['الريبوسوم', 'الميتوكندريا', 'النواة', 'جهاز جولجي'], ans: 1 }
-      ]
+    const bank = [
+      { q: 'إذا كان سعر سلعة 120 ريال وخُفّضت 25%، فكم سعرها الجديد؟', opts: ['80 ريال', '90 ريال', '95 ريال', '100 ريال'], ans: 1 },
+      { q: 'ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ...؟', opts: ['36', '40', '42', '48'], ans: 2 },
+      { q: 'محيط مربع 36 سم، فما مساحته؟', opts: ['64 سم²', '72 سم²', '81 سم²', '100 سم²'], ans: 2 },
+      { q: 'إذا سار شخص بسرعة 60 كم/س لمدة ساعتين ونصف، فما المسافة؟', opts: ['120 كم', '140 كم', '150 كم', '180 كم'], ans: 2 }
+    ];
+
+    const screens = {
+      register: document.getElementById('registerScreen'),
+      verify: document.getElementById('verifyScreen'),
+      exam: document.getElementById('examScreen'),
+      comingSoon: document.getElementById('comingSoonScreen'),
+      qudratSetup: document.getElementById('qudratSetupScreen'),
+      zubda: document.getElementById('zubdaScreen'),
+      quiz: document.getElementById('quizScreen'),
+      result: document.getElementById('resultScreen')
     };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.add('hidden'));
+      screens[name].classList.remove('hidden');
+    }
 
     const contactInput = document.getElementById('contactInput');
     const contactStatus = document.getElementById('contactStatus');
@@ -298,7 +375,7 @@
 
       const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
       if (emailRegex.test(value)) {
-        return { ok: true, normalized: value.toLowerCase(), msg: `تم التحقق من الإيميل: ${value.toLowerCase()}` };
+        return { ok: true, normalized: value.toLowerCase(), msg: `صيغة إيميل صحيحة: ${value.toLowerCase()}` };
       }
 
       const digitsOnly = value.replace(/[\s()-]/g, '');
@@ -312,7 +389,7 @@
       }
 
       if (phone) {
-        return { ok: true, normalized: phone, msg: `تم التحقق من الرقم: ${phone}` };
+        return { ok: true, normalized: phone, msg: `صيغة رقم صحيحة: ${phone}` };
       }
 
       return { ok: false, normalized: '', msg: 'صيغة غير صحيحة — استخدم إيميل (name@domain.com) أو رقم 05XXXXXXXX.' };
@@ -328,6 +405,44 @@
 
     contactInput.addEventListener('input', updateContactUI);
 
+    document.getElementById('toVerifyBtn').addEventListener('click', () => {
+      updateContactUI();
+      if (!state.contactValid) {
+        contactInput.focus();
+        return;
+      }
+      document.getElementById('verifiedContactText').textContent = state.contact;
+      showScreen('verify');
+    });
+
+    document.getElementById('backToRegisterBtn').addEventListener('click', () => showScreen('register'));
+
+    document.getElementById('confirmVerifyBtn').addEventListener('click', () => {
+      document.getElementById('userBadge').textContent = state.contact;
+      showScreen('exam');
+    });
+
+    document.getElementById('backToVerifyFromExamBtn').addEventListener('click', () => showScreen('verify'));
+
+    function openComingSoon(examName) {
+      state.exam = examName;
+      document.getElementById('comingSoonTitle').textContent = examName;
+      showScreen('comingSoon');
+    }
+
+    document.getElementById('pickStepBtn').addEventListener('click', () => openComingSoon('ستيب'));
+    document.getElementById('pickTahseeliBtn').addEventListener('click', () => openComingSoon('تحصيلي'));
+    document.getElementById('pickQudratBtn').addEventListener('click', () => {
+      state.exam = 'قدرات';
+      showScreen('qudratSetup');
+    });
+
+    document.getElementById('backToExamsBtn').addEventListener('click', () => showScreen('exam'));
+    document.getElementById('backToExamsFromQudratBtn').addEventListener('click', () => showScreen('exam'));
+
+    document.getElementById('openZubdaBtn').addEventListener('click', () => showScreen('zubda'));
+    document.getElementById('backFromZubdaBtn').addEventListener('click', () => showScreen('qudratSetup'));
+
     function bindGroup(id, key, isNum = false) {
       document.querySelectorAll(`#${id} .btn`).forEach(btn => {
         btn.addEventListener('click', () => {
@@ -338,54 +453,31 @@
       });
     }
 
-    bindGroup('exams', 'exam');
-    bindGroup('courses', 'course');
     bindGroup('modes', 'mode');
+    bindGroup('sections', 'section');
     bindGroup('counts', 'count', true);
 
-    const setupScreen = document.getElementById('setupScreen');
-    const zubdaScreen = document.getElementById('zubdaScreen');
-    const quizScreen = document.getElementById('quizScreen');
-    const resultScreen = document.getElementById('resultScreen');
     const nextBtn = document.getElementById('nextBtn');
 
-    document.getElementById('openZubdaBtn').addEventListener('click', () => {
-      setupScreen.classList.add('hidden');
-      quizScreen.classList.add('hidden');
-      resultScreen.classList.add('hidden');
-      zubdaScreen.classList.remove('hidden');
-    });
-
-    document.getElementById('backFromZubdaBtn').addEventListener('click', () => {
-      zubdaScreen.classList.add('hidden');
-      setupScreen.classList.remove('hidden');
-    });
+    function getQuestionAt(i) {
+      const item = bank[i % bank.length];
+      return {
+        ...item,
+        q: `س${i + 1}: ${item.q} (${state.mode})`
+      };
+    }
 
     document.getElementById('startBtn').addEventListener('click', () => {
-      updateContactUI();
-      if (!state.contactValid) {
-        contactInput.focus();
-        return;
-      }
-
-      const bank = banks[state.exam] || banks['قدرات'];
       state.index = 0;
       state.score = 0;
-      state.questions = Array.from({ length: state.count }, (_, i) => {
-        const item = bank[i % bank.length];
-        return { ...item, q: `${item.q} (${state.mode})` };
-      });
-      setupScreen.classList.add('hidden');
-      zubdaScreen.classList.add('hidden');
-      resultScreen.classList.add('hidden');
-      quizScreen.classList.remove('hidden');
+      showScreen('quiz');
       renderQuestion();
     });
 
     function renderQuestion() {
-      const item = state.questions[state.index];
-      document.getElementById('metaBadge').textContent = `${state.exam} • ${state.course} • ${state.mode}`;
-      document.getElementById('progressBadge').textContent = `${state.index + 1} / ${state.questions.length}`;
+      const item = getQuestionAt(state.index);
+      document.getElementById('metaBadge').textContent = `قدرات • ${state.section} • ${state.mode}`;
+      document.getElementById('progressBadge').textContent = `${state.index + 1} / ${state.count}`;
       document.getElementById('questionText').textContent = item.q;
       const box = document.getElementById('optionsBox');
       box.innerHTML = '';
@@ -412,20 +504,17 @@
 
     nextBtn.addEventListener('click', () => {
       state.index++;
-      if (state.index < state.questions.length) {
+      if (state.index < state.count) {
         renderQuestion();
       } else {
-        quizScreen.classList.add('hidden');
-        resultScreen.classList.remove('hidden');
         document.getElementById('scoreText').textContent =
-          `درجتك في ${state.exam} — ${state.course} (${state.mode}): ${state.score} من ${state.questions.length} (${state.contact})`;
+          `درجتك في قدرات — ${state.section} (${state.mode}): ${state.score} من ${state.count} (${state.contact})`;
+        showScreen('result');
       }
     });
 
-    document.getElementById('restartBtn').addEventListener('click', () => {
-      resultScreen.classList.add('hidden');
-      setupScreen.classList.remove('hidden');
-    });
+    document.getElementById('exitQuizBtn').addEventListener('click', () => showScreen('qudratSetup'));
+    document.getElementById('restartBtn').addEventListener('click', () => showScreen('qudratSetup'));
   </script>
 </body>
 </html>
