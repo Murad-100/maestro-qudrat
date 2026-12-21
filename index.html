@@ -371,11 +371,9 @@
 
   <script>
     const CONFIG = {
-      // لربط إرسال الكود الفعلي على الإيميل عبر Supabase Auth OTP:
-      supabaseUrl: '',
-      supabaseAnonKey: '',
-      // لحفظ الإيميل ورقم التواصل في قاعدة بياناتك (مثلاً Supabase REST / Webhook):
-      leadEndpoint: ''
+      supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
+      supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
+      leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
     };
 
     const SECTIONS = [
@@ -461,7 +459,8 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              apikey: CONFIG.supabaseAnonKey
+              apikey: CONFIG.supabaseAnonKey,
+              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
             },
             body: JSON.stringify({ email, create_user: true })
           });
@@ -495,7 +494,8 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              apikey: CONFIG.supabaseAnonKey
+              apikey: CONFIG.supabaseAnonKey,
+              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
             },
             body: JSON.stringify({ email: state.email, token: code, type: 'email' })
           });
@@ -544,11 +544,22 @@
 
       if (CONFIG.leadEndpoint) {
         try {
-          await fetch(CONFIG.leadEndpoint, {
+          const res = await fetch(CONFIG.leadEndpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: state.email, phone: state.phone, created_at: new Date().toISOString() })
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: CONFIG.supabaseAnonKey,
+              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify({
+              email: state.email,
+              phone: state.phone,
+              email_verified: true,
+              created_at: new Date().toISOString()
+            })
           });
+          if (!res.ok) throw new Error();
         } catch {
           // يتجاهل فشل الشبكة المؤقت حتى لا يعطّل الدخول
         }
