@@ -86,7 +86,7 @@
       border-radius: 999px;
     }
     .field-lbl { display: block; color: var(--muted); font-size: 0.9rem; margin: 12px 0 6px; font-weight: 700; }
-    .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; }
+    .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; word-break: break-word; }
     .msg.ok { color: var(--ok); font-weight: 700; }
     .msg.err { color: var(--err); font-weight: 700; }
 
@@ -203,6 +203,7 @@
       margin-top: 12px;
       color: #fde68a;
       font-weight: 700;
+      line-height: 1.7;
     }
     .zubda-empty {
       min-height: 240px;
@@ -327,6 +328,7 @@
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
 
+      <!-- الجدول الذكي كما كان في نسختك الأصلية بالضبط -->
       <div id="planView" class="card hidden">
         <h2>جدولي الذكي</h2>
         <p id="planSummary"></p>
@@ -362,6 +364,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const STORAGE_KEY = 'maestro_session_v1';
+
     const CONFIG = {
       supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
       supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
@@ -421,6 +425,9 @@
     };
 
     const state = {
+      screen: 'authScreen',
+      activeTab: 'train',
+      loggedIn: false,
       email: '',
       phone: '',
       exam: 'قدرات',
@@ -429,14 +436,36 @@
       solvedBySection: Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
       correctTotal: 0,
       attemptsTotal: 0,
-      activeSection: SECTIONS[0],
+      activeSectionId: 1,
       qIndex: 0
     };
 
-    const show = id => {
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed, {
+          solvedBySection: {
+            ...Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
+            ...(parsed.solvedBySection || {})
+          }
+        });
+      } catch {}
+    }
+
+    const show = (id, persist = true) => {
+      state.screen = id;
       ['authScreen', 'examScreen', 'maestroScreen', 'zubdaScreen', 'quizScreen'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
+      if (persist) saveState();
     };
 
     const emailInput = document.getElementById('emailInput');
@@ -502,27 +531,20 @@
         created_at: new Date().toISOString()
       };
 
-      if (CONFIG.leadEndpoint) {
-        const res = await fetch(CONFIG.leadEndpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: CONFIG.supabaseAnonKey,
-            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify(row)
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          throw new Error(errText || 'تعذر حفظ البيانات في جدول leads.');
-        }
-        return;
-      }
+      const res = await fetch(CONFIG.leadEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: CONFIG.supabaseAnonKey,
+          Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(row)
+      });
 
-      const { error } = await supabaseClient.from('leads').insert([row]);
-      if (error) {
-        throw new Error(error.message || 'تعذر حفظ البيانات في جدول leads.');
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || 'تعذر حفظ البيانات في جدول leads.');
       }
     }
 
@@ -574,9 +596,9 @@
 
       try {
         await saveMaestroLead({ email: state.email, phone: state.phone });
-        setEmailStatus('✓ بريد سليم', 'ok');
-        authMsg.textContent = '';
-        document.getElementById('userPill').textContent = `${state.email} • ${state.phone}`;
+        state.loggedIn = true;
+        saveState();
+        syncUI();
         show('examScreen');
       } catch (err) {
         authMsg.textContent = err.message;
@@ -588,37 +610,47 @@
 
     const examNotice = document.getElementById('examNotice');
     const qudratDateBox = document.getElementById('qudratDateBox');
+
+    function applyExamSelection(ex) {
+      state.exam = ex;
+      document.querySelectorAll('[data-exam]').forEach(b => {
+        b.classList.toggle('active', b.dataset.exam === ex);
+      });
+      if (ex === 'قدرات') {
+        examNotice.classList.add('hidden');
+        qudratDateBox.classList.remove('hidden');
+      } else {
+        qudratDateBox.classList.add('hidden');
+        examNotice.textContent = `${ex}: قائمين عليه`;
+        examNotice.classList.remove('hidden');
+      }
+    }
+
     document.querySelectorAll('[data-exam]').forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll('[data-exam]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const ex = btn.dataset.exam;
-        state.exam = ex;
-        if (ex === 'قدرات') {
-          examNotice.classList.add('hidden');
-          qudratDateBox.classList.remove('hidden');
-        } else {
-          qudratDateBox.classList.add('hidden');
-          examNotice.textContent = `${ex}: قائمين عليه`;
-          examNotice.classList.remove('hidden');
-        }
+        applyExamSelection(btn.dataset.exam);
+        saveState();
       };
     });
 
     document.getElementById('enterMaestroBtn').onclick = () => {
       state.examDate = document.getElementById('examDate').value || 'غير محدد';
-      document.getElementById('planSummary').textContent =
-        `المسار: قدرات • ${state.email} • ${state.phone} • الموعد: ${state.examDate}`;
-      renderSections();
-      updateStats();
+      state.activeTab = 'train';
+      saveState();
+      syncUI();
       show('maestroScreen');
     };
 
-    document.getElementById('backToAuthBtn').onclick = () => show('authScreen');
+    document.getElementById('backToAuthBtn').onclick = () => {
+      state.loggedIn = false;
+      saveState();
+      show('authScreen');
+    };
+
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
 
     const barPanel = document.getElementById('barPanel');
-    const setBar = (id, mode) => {
+    const setBar = (id, mode, openScreen = true) => {
       state.mode = mode;
       ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => document.getElementById(b).classList.remove('active'));
       document.getElementById(id).classList.add('active');
@@ -627,33 +659,34 @@
         barPanel.classList.remove('hidden');
       } else if (mode === 'زبدة الكمي') {
         barPanel.classList.add('hidden');
-        show('zubdaScreen');
+        if (openScreen) show('zubdaScreen');
       } else {
         barPanel.classList.add('hidden');
       }
+      saveState();
     };
 
     document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
     document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
     document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
     document.getElementById('backFromZubdaBtn').onclick = () => {
-      setBar('barTadreeb', 'تدريب');
+      setBar('barTadreeb', 'تدريب', false);
       show('maestroScreen');
     };
 
-    document.getElementById('tabTrain').onclick = () => {
-      document.getElementById('tabTrain').classList.add('active');
-      document.getElementById('tabPlan').classList.remove('active');
-      document.getElementById('trainView').classList.remove('hidden');
-      document.getElementById('planView').classList.add('hidden');
-    };
-    document.getElementById('tabPlan').onclick = () => {
-      document.getElementById('tabPlan').classList.add('active');
-      document.getElementById('tabTrain').classList.remove('active');
-      document.getElementById('planView').classList.remove('hidden');
-      document.getElementById('trainView').classList.add('hidden');
-    };
-    document.getElementById('backToTrainBtn').onclick = () => document.getElementById('tabTrain').click();
+    function setTab(tab) {
+      state.activeTab = tab;
+      const isPlan = tab === 'plan';
+      document.getElementById('tabTrain').classList.toggle('active', !isPlan);
+      document.getElementById('tabPlan').classList.toggle('active', isPlan);
+      document.getElementById('trainView').classList.toggle('hidden', isPlan);
+      document.getElementById('planView').classList.toggle('hidden', !isPlan);
+      saveState();
+    }
+
+    document.getElementById('tabTrain').onclick = () => setTab('train');
+    document.getElementById('tabPlan').onclick = () => setTab('plan');
+    document.getElementById('backToTrainBtn').onclick = () => setTab('train');
 
     function updateStats() {
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
@@ -682,20 +715,21 @@
             <div class="meter"><i style="width:${pct}%"></i></div>
           </div>
         `;
-        card.onclick = () => startSection(sec);
+        card.onclick = () => startSection(sec.id);
         grid.appendChild(card);
       });
     }
 
-    function startSection(sec) {
-      state.activeSection = sec;
+    function startSection(secId) {
+      state.activeSectionId = secId;
       state.qIndex = 0;
+      saveState();
       show('quizScreen');
       renderQ();
     }
 
     function renderQ() {
-      const sec = state.activeSection;
+      const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
       const list = BANK[sec.id];
       const item = list[state.qIndex % list.length];
       document.getElementById('quizMeta').textContent = `${sec.name} • ${state.mode}`;
@@ -724,6 +758,7 @@
             btn.classList.add('bad');
             box.children[item.ans].classList.add('ok');
           }
+          saveState();
           exp.textContent = `الشرح: ${item.exp}`;
           exp.classList.remove('hidden');
           nextBtn.classList.remove('hidden');
@@ -734,11 +769,41 @@
     }
 
     document.getElementById('nextQBtn').onclick = () => {
+      const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
       state.qIndex++;
-      if (state.qIndex < state.activeSection.count) renderQ();
-      else { renderSections(); show('maestroScreen'); }
+      if (state.qIndex < sec.count) {
+        saveState();
+        renderQ();
+      } else {
+        renderSections();
+        show('maestroScreen');
+      }
     };
     document.getElementById('exitQBtn').onclick = () => { renderSections(); show('maestroScreen'); };
+
+    function syncUI() {
+      if (state.email) emailInput.value = state.email;
+      if (state.examDate) document.getElementById('examDate').value = state.examDate;
+      document.getElementById('userPill').textContent = state.email ? `${state.email} • ${state.phone}` : '';
+      document.getElementById('planSummary').textContent =
+        `المسار: ${state.exam} • ${state.email} • ${state.phone} • الموعد: ${state.examDate || 'غير محدد'}`;
+      applyExamSelection(state.exam || 'قدرات');
+      renderSections();
+      updateStats();
+      setTab(state.activeTab || 'train');
+      if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
+      else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
+      else setBar('barTadreeb', 'تدريب', false);
+    }
+
+    loadState();
+    syncUI();
+    if (state.loggedIn && state.screen && state.screen !== 'authScreen') {
+      show(state.screen, false);
+      if (state.screen === 'quizScreen') renderQ();
+    } else {
+      show('authScreen', false);
+    }
   </script>
 </body>
 </html>
