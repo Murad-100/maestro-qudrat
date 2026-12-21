@@ -1,364 +1,431 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المايسترو | تدريب قدرات الكمي مجانًا على ٣٠٠٠ سؤال مع شرح وجدول ذكي</title>
-<meta name="description" content="تدرّب على القسم الكمي في اختبار القدرات العامة مجانًا: ٣٠٠٠ سؤال أصلي مع شرح، وجدول مذاكرة ذكي يتكيف مع المصدر الذي تذاكر منه وموعد اختبارك.">
-<meta name="keywords" content="قدرات كمي, اختبار القدرات العامة, تدريب قدرات, أسئلة كمي قدرات, جدول مذاكرة القدرات, نماذج قدرات">
-<meta name="robots" content="index, follow">
-<meta name="google-site-verification" content="MQ1OMQJzos2eYxq6WsTJCFf1bIVBK6IMNth5sEX3iF4" />
-<meta name="theme-color" content="#5b3fd4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11101d" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://maestro-qudrat.netlify.app/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="ar_SA">
-<meta property="og:url" content="https://maestro-qudrat.netlify.app/">
-<meta property="og:title" content="المايسترو | قدرات الكمي: ٣٠٠٠ سؤال مجانًا وجدول ذكي">
-<meta property="og:site_name" content="المايسترو">
-<meta property="og:description" content="تدرّب على الكمي مع شرح لكل سؤال، وصمّم جدول مذاكرتك حسب مصدرك وموعد اختبارك.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"المايسترو","alternateName":"قدرات الكمي","url":"https://maestro-qudrat.netlify.app/","inLanguage":"ar","applicationCategory":"EducationalApplication","operatingSystem":"Any","description":"منصة تدريب مجانية على القسم الكمي في اختبار القدرات العامة","offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
-<style>
-:root{--bg:#f5f4fb;--card:#fff;--text:#1a1830;--muted:#6a6884;--brand:#5b3fd4;--brand2:#8b6cf0;--gold:#f0b429;--ok:#12a36b;--okbg:#dff5ea;--bad:#d6404f;--badbg:#fde5e8;--line:#e3e0f3}
-@media (prefers-color-scheme:dark){:root{--bg:#11101d;--card:#1b1a2e;--text:#efeefa;--muted:#a3a1c2;--brand:#8b6cf0;--brand2:#a58bff;--okbg:#12362a;--badbg:#3b1a20;--line:#2b2947;color-scheme:dark}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-button{-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.test-banner{position:sticky;top:0;z-index:40;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;text-align:center;padding:8px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
-.wrap{max-width:680px;margin:0 auto;padding:14px 16px 40px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px}
-.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:10px;border-radius:12px;cursor:pointer}
-.tabs button.on{background:var(--brand);color:#fff}
-.hero{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 14px 34px -12px rgba(91,63,212,.55);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.1);top:-70px;left:-50px;pointer-events:none}
-.hero h1{margin:4px 0;font-size:clamp(24px,6.5vw,32px);font-weight:800}
-.hero p{margin:0;opacity:.92;font-size:15px}
-.badge{display:inline-block;background:var(--gold);color:#3b2a00;font-weight:800;font-size:12px;padding:2px 12px;border-radius:99px}
-.badge.lock{background:var(--line);color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px -6px rgba(26,24,48,.25)}
-.stat{padding:10px 4px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--brand)}
-.stat span{font-size:12px;color:var(--muted)}
-h3{margin:18px 0 10px;font-size:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:right;font:inherit;color:inherit;cursor:pointer;box-shadow:0 2px 10px -6px rgba(26,24,48,.25);transition:transform .15s,border-color .15s}
-.tp:hover{border-color:var(--brand);transform:translateY(-2px)}
-.tp:active{transform:scale(.97)}
-.tp b{display:block;font-size:16px}
-.tp span{font-size:12px;color:var(--muted)}
-.tp i{display:block;height:5px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}
-.tp i u{display:block;height:100%;background:var(--gold)}
-.exam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
-.exam-card{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;font:inherit;color:inherit;cursor:pointer}
-.exam-card.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(91,63,212,.22)}
-.exam-card.locked{opacity:.75;cursor:not-allowed}
-.exam-card b{display:block;font-size:16px;margin-bottom:6px}
-.btn{display:block;width:100%;margin-top:12px;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(91,63,212,.6)}
-.btn.alt{background:var(--card);color:var(--brand);border:2px solid var(--brand)}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px;gap:8px;flex-wrap:wrap}
-.x{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:4px 8px;border-radius:8px}
-.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--gold));transition:width .3s}
-.qc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 28px -16px rgba(91,63,212,.45)}
-.type{display:inline-block;background:var(--bg);color:var(--brand);font-weight:700;font-size:13px;padding:2px 12px;border-radius:99px;margin:0 0 10px}
-.q{font-size:20px;font-weight:700;white-space:pre-line;margin:0 0 14px}
-.opt{display:block;width:100%;text-align:right;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:9px;cursor:pointer;font-size:17px}
-.opt:disabled{cursor:default;color:inherit;opacity:1}
-.opt.ok{border-color:var(--ok);background:var(--okbg)}
-.opt.no{border-color:var(--bad);background:var(--badbg)}
-.exp{padding:11px 14px;border-radius:14px;background:var(--bg);font-size:15px;color:var(--muted)}
-.ring{width:140px;height:140px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}
-.ring div{width:108px;height:108px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--brand)}
-.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
-.row span:first-child{width:92px;flex:none}
-.row .bar{flex:1;margin:0}
-.row span:last-child{width:40px;text-align:left;color:var(--muted)}
-.pad{padding:16px}
-label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
-input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kp{text-align:center;padding:12px 4px}
-.kp b{display:block;font-size:24px;color:var(--brand)}
-.kp span{font-size:12px;color:var(--muted)}
-.day{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
-.day:last-child{border:0}
-.day b{color:var(--brand);white-space:nowrap}
-.note{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--okbg);font-size:15px}
-.note.w{background:var(--badbg)}
-.cnt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
-.cnt-btn,.stage-btn{background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s}
-.cnt-btn.on,.stage-btn.on{border-color:var(--brand);background:var(--brand);color:#fff}
-.src-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
-@media (max-width:520px){.exam-grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المايسترو</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --gold: #f5c451;
+      --gold-soft: rgba(245, 196, 81, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.14);
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554, var(--bg) 60%);
+      color: var(--text);
+      padding: 12px;
+      overflow-x: hidden;
+    }
+    .app { width: 100%; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    h3 { margin: 16px 0 8px; font-size: 0.95rem; color: var(--accent-2); }
+    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+    .btn {
+      width: 100%;
+      min-width: 0;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.92rem;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .btn.active {
+      border-color: var(--accent);
+      background: rgba(34,197,94,0.18);
+      font-weight: 700;
+    }
+    .zubda-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 196, 81, 0.55);
+      background: linear-gradient(135deg, rgba(245,196,81,0.22), rgba(180,120,20,0.18));
+      color: #fde68a;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary {
+      width: 100%;
+      margin-top: 18px;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .secondary {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-2); }
+    .status {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      min-height: 20px;
+    }
+    .status.ok { color: var(--accent); font-weight: 700; }
+    .status.err { color: var(--err); font-weight: 700; }
+    .hidden { display: none; }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .option.correct { border-color: var(--accent); background: rgba(34,197,94,0.22); }
+    .option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.22); }
+    .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .badge { color: var(--accent-2); font-size: 0.9rem; font-weight: 700; }
+    .luxury-banner {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2b1d08, #14192b 65%);
+      border: 1px solid rgba(245, 196, 81, 0.65);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .luxury-title {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f5c451, #fff1b8, #d49b27);
+      color: #1f1403;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+    .note-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      color: #fef3c7;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+  </style>
 </head>
 <body>
-<div class="test-banner">الموقع قيد الاختبار — دعواتكم للقائمين عليه</div>
-<main class="wrap" id="app"></main>
-<noscript><p style="text-align:center;padding:24px">فعّل جافاسكربت لاستخدام المنصة.</p></noscript>
-<script>
-var T=['نسب مئوية','جبر','سرعة وزمن','هندسة','المتوسط','المتتاليات','نسبة وتناسب','خصم وربح','عمل مشترك','مقارنات'];
-var IC=['٪','𝑥','🚗','📐','⚖️','🔢','🍰','🏷️','👷','↔️'];
-var FX=['القيمة الأولى أكبر','القيمة الثانية أكبر','القيمتان متساويتان','المعطيات غير كافية'];
-var N=300,TOTAL=T.length*N,app=document.getElementById('app'),S={};
-var COURSES=['المفكر','المنصف','عماد','اينشتاين','أخرى'];
-var MODE='normal';
-function A(s){return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
-function L(s){return '\u2066'+s+'\u2069'}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function render(h){app.innerHTML=h;window.scrollTo(0,0)}
-function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function ri(r,a,b){return a+Math.floor(r()*(b-a+1))}
-function pk(r,a){return a[Math.floor(r()*a.length)]}
-function sf(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function build(r,ans){
-  var c=sf(r,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10,ans*2,ans+5,ans-5,ans+3]),w=[],j;
-  c.forEach(function(v){if(v!==ans&&v>0&&w.indexOf(v)<0&&w.length<3)w.push(v)});
-  for(j=4;w.length<3;j++)if(w.indexOf(ans+j)<0)w.push(ans+j);
-  var o=sf(r,w.concat(ans));return{o:o,a:o.indexOf(ans)};
-}
-var G=[
-function(r){var p=pk(r,[5,10,15,20,25,30,35,40,45,60,75,80]),k=ri(r,2,40),n=20*k,x=p*k/5;
- if(r()<.5)return{q:'ما ناتج '+p+'٪ من '+n+'؟',ans:x,e:p+' ÷ 100 × '+n+' = '+x};
- return{q:'إذا كان '+p+'٪ من عدد يساوي '+x+' فما العدد؟',ans:n,e:'العدد = '+x+' ÷ '+p+' × 100 = '+n}},
-function(r){var a=ri(r,2,9),x=ri(r,2,15),v=ri(r,0,2),b,c;
- if(v==0){b=ri(r,1,20);c=a*x+b;return{q:'إذا كان '+a+'س + '+b+' = '+c+' فما قيمة س؟',ans:x,e:a+'س = '+(c-b)+' ومنها س = '+x}}
- if(v==1){b=ri(r,1,a*x-1);c=a*x-b;return{q:'إذا كان '+a+'س − '+b+' = '+c+' فما قيمة س؟',ans:x,e:a+'س = '+(c+b)+' ومنها س = '+x}}
- b=ri(r,1,20);return{q:'إذا كان س ÷ '+a+' + '+b+' = '+(x+b)+' فما قيمة س؟',ans:a*x,e:'س ÷ '+a+' = '+x+' ومنها س = '+a+' × '+x+' = '+(a*x)}},
-function(r){var sp=ri(r,4,12)*10,t=ri(r,3,8),d=sp*t,v=ri(r,0,2);
- if(v==0)return{q:'سارت سيارة بسرعة '+sp+' كم/س لمدة '+t+' ساعات. كم كيلومترًا قطعت؟',ans:d,e:'المسافة = السرعة × الزمن = '+sp+' × '+t+' = '+d};
- if(v==1)return{q:'قطعت سيارة '+d+' كم في '+t+' ساعات. ما سرعتها بالكيلومتر في الساعة؟',ans:sp,e:'السرعة = '+d+' ÷ '+t+' = '+sp};
- return{q:'سيارة سرعتها '+sp+' كم/س. كم ساعة تحتاج لتقطع '+d+' كم؟',ans:t,e:'الزمن = '+d+' ÷ '+sp+' = '+t}},
-function(r){var tr=pk(r,[[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=ri(r,1,5),a=tr[0]*k,b=tr[1]*k,c=tr[2]*k,v=ri(r,0,3),l,w,bs,h;
- if(v==0)return{q:'مثلث قائم الزاوية طولا ضلعيه القائمين '+a+' و'+b+'. ما طول وتره؟',ans:c,e:a+'² + '+b+'² = '+(a*a+b*b)+' والجذر التربيعي = '+c};
- if(v==1)return{q:'مثلث قائم الزاوية وتره '+c+' وأحد ضلعيه القائمين '+a+'. ما طول الضلع القائم الآخر؟',ans:b,e:c+'² − '+a+'² = '+(c*c-a*a)+' والجذر التربيعي = '+b};
- if(v==2){l=ri(r,5,20);w=ri(r,2,l-1);return{q:'مستطيل طوله '+l+' وعرضه '+w+'. ما محيطه؟',ans:2*(l+w),e:'المحيط = ٢ × ('+l+' + '+w+') = '+2*(l+w)}}
- bs=2*ri(r,3,15);h=ri(r,3,15);return{q:'مثلث طول قاعدته '+bs+' وارتفاعه '+h+'. ما مساحته؟',ans:bs*h/2,e:'المساحة = ½ × '+bs+' × '+h+' = '+(bs*h/2)}},
-function(r){var n=pk(r,[3,4,5]),avg=ri(r,10,30),tot=n*avg,arr=[],sum=0,i,x;
- for(i=0;i<n-1;i++){x=ri(r,5,avg+10);arr.push(x);sum+=x}
- var m=tot-sum;
- if(m<=0){tot=sum+ri(r,5,25);m=tot-sum}
- return{q:'متوسط '+n+' أعداد يساوي '+(tot/n)+'. إذا كانت '+(n-1)+' منها هي: '+arr.join(' ، ')+' فما العدد المتبقي؟',ans:m,e:'المجموع الكلي = '+(tot/n)+' × '+n+' = '+tot+'، ومجموع المعطى = '+sum+'، فالعدد = '+m}},
-function(r){var v=ri(r,0,2),a,d,m,s,t;
- if(v==0){a=ri(r,1,20);d=ri(r,2,9);t=[a,a+d,a+2*d,a+3*d];return{q:'ما العدد التالي في المتتالية: '+t.join(' ، ')+' ، ؟',ans:a+4*d,e:'الفرق الثابت = '+d+'، فالتالي = '+(a+3*d)+' + '+d+' = '+(a+4*d)}}
- if(v==1){a=ri(r,1,5);m=pk(r,[2,3]);t=[a,a*m,a*m*m,a*m*m*m];return{q:'ما العدد التالي في المتتالية: '+t.join(' ، ')+' ، ؟',ans:t[3]*m,e:'كل حد = السابق × '+m+'، فالتالي = '+t[3]+' × '+m+' = '+t[3]*m}}
- s=ri(r,2,9);t=[s*s,(s+1)*(s+1),(s+2)*(s+2),(s+3)*(s+3)];return{q:'ما العدد التالي في المتتالية: '+t.join(' ، ')+' ، ؟',ans:(s+4)*(s+4),e:'الحدود مربعات أعداد متتالية، والتالي = '+(s+4)+'² = '+(s+4)*(s+4)}},
-function(r){var a=ri(r,2,9),b=ri(r,2,9),k=ri(r,2,9),tot,mx;
- while(b==a)b=ri(r,2,9);
- if(r()<.5)return{q:'إذا كانت النسبة '+a+' : '+b+' تساوي '+(a*k)+' : س فما قيمة س؟',ans:b*k,e:'الطرف الأول ضُرب في '+k+'، فنضرب '+b+' في '+k+' = '+b*k};
- tot=(a+b)*k;mx=Math.max(a,b);return{q:'قُسّم مبلغ '+tot+' ريالًا بين شخصين بنسبة '+a+' : '+b+'. كم نصيب الأكبر؟',ans:mx*k,e:'مجموع الأجزاء = '+(a+b)+'، قيمة الجزء = '+tot+' ÷ '+(a+b)+' = '+k+'، فنصيب الأكبر = '+mx+' × '+k+' = '+mx*k}},
-function(r){var O=20*ri(r,5,50),p=pk(r,[10,20,25,30,40,50]),F=O*(100-p)/100,pr=O*p/100,v=ri(r,0,2);
- if(v==0)return{q:'سعر سلعة '+O+' ريال وعليها خصم '+p+'٪. كم سعرها بعد الخصم؟',ans:F,e:'قيمة الخصم = '+pr+'، والسعر = '+O+' − '+pr+' = '+F};
- if(v==1)return{q:'بعد خصم '+p+'٪ أصبح سعر سلعة '+F+' ريالًا. كم كان سعرها الأصلي؟',ans:O,e:F+' تمثل '+(100-p)+'٪ من الأصلي، فالأصلي = '+F+' ÷ '+(100-p)+' × 100 = '+O};
- return{q:'اشترى تاجر سلعة بمبلغ '+O+' ريال وباعها بربح '+p+'٪. كم ربحه بالريال؟',ans:pr,e:p+'٪ × '+O+' = '+pr}},
-function(r){var P=pk(r,[[6,3],[12,4],[10,15],[20,5],[12,6],[30,20],[15,10],[24,8],[18,9],[60,30],[40,10],[30,15]]),a=P[0],b=P[1],x=a*b/(a+b);
- if(r()<.5){var t=a;a=b;b=t}
- return{q:'ينجز عامل عملًا في '+a+' أيام، وينجزه عامل آخر في '+b+' أيام. كم يومًا يلزم لإنجازه إذا عملا معًا؟',ans:x,e:'ما ينجزانه في اليوم = '+L('1/'+a+' + 1/'+b)+'، فالزمن = '+a+' × '+b+' ÷ ('+a+' + '+b+') = '+x}},
-function(r){var p,q,u,s,m,x,y,i,a,b,c,d,z;
- if(r()<.5){p=ri(r,1,8);q=ri(r,p+1,9);u=ri(r,1,8);s=ri(r,u+1,9);
-  if(r()<.3){m=ri(r,2,3);u=p*m;s=q*m}
-  x=p*s;y=u*q;i=x>y?0:x<y?1:2;
-  return{q:'القيمة الأولى: '+L(p+'/'+q)+'\nالقيمة الثانية: '+L(u+'/'+s),fx:i,e:'بالضرب التبادلي: '+p+' × '+s+' = '+x+' و '+u+' × '+q+' = '+y+(i==2?'، فالقيمتان متساويتان':i==0?'، فالأولى أكبر':'، فالثانية أكبر')}}
- a=ri(r,2,12);b=ri(r,2,12);c=ri(r,2,12);d=ri(r,2,12);
- if(r()<.3){c=b;d=a}
- x=a*b;y=c*d;z=x>y?0:x<y?1:2;
- return{q:'القيمة الأولى: '+a+' × '+b+'\nالقيمة الثانية: '+c+' × '+d,fx:z,e:a+' × '+b+' = '+x+' و '+c+' × '+d+' = '+y+(z==2?'، فالقيمتان متساويتان':z==0?'، فالأولى أكبر':'، فالثانية أكبر')}}
-];
-function getQ(t,s){
-  var r=rng(t*7919+s*104729+13),g=G[t](r),b=g.fx!=null?{o:FX,a:g.fx}:build(r,g.ans);
-  return{t:T[t],ti:t,q:g.q,o:b.o,a:b.a,e:g.e,n:s+1};
-}
-function st(){try{var o=JSON.parse(localStorage.getItem('qk')||'{}');return o&&typeof o=='object'?o:{}}catch(e){return{}}}
-function sv(o){try{localStorage.setItem('qk',JSON.stringify(o))}catch(e){}}
-function tabs(a){return '<nav class="tabs"><button type="button" class="'+(a?'on':'')+'" onclick="home()">🧮 تدرّب</button><button type="button" class="'+(a?'':'on')+'" onclick="plan()">📅 جدولي الذكي</button></nav>'}
-function setMode(m){MODE=m;home()}
-function modeBar(){return '<div class="tabs" style="margin-top:12px"><button type="button" class="'+(MODE==='normal'?'on':'')+'" onclick="setMode(\'normal\')">القدرات العادية</button><button type="button" class="'+(MODE==='train'?'on':'')+'" onclick="setMode(\'train\')">التدريب</button></div>'}
-function loginView(msg){
-  render('<div class="card pad"><h1 style="margin:0 0 6px">تسجيل الدخول</h1><p style="color:var(--muted);margin:0 0 12px">أدخل رقم الجوال أو البريد الإلكتروني وكلمة المرور للدخول إلى المايسترو.</p>'+
-  (msg?'<div id="ler" role="alert" style="color:var(--bad);margin-bottom:8px;font-size:14px">'+esc(msg)+'</div>':'')+
-  '<label for="lcontact">رقم الجوال أو البريد الإلكتروني</label><input id="lcontact" type="text" placeholder="05xxxxxxxx أو name@example.com">'+
-  '<label for="lpass">كلمة المرور</label><input id="lpass" type="password" placeholder="••••••••">'+
-  '<button type="button" class="btn" onclick="doLogin()">دخول</button></div>');
-}
-function doLogin(){
-  var c=document.getElementById('lcontact').value.trim(),p=document.getElementById('lpass').value;
-  if(!c||p.length<4){loginView('أدخل رقم جوال أو بريد إلكتروني وكلمة مرور لا تقل عن 4 أحرف.');return}
-  var d=st();d.user=c;sv(d);examSelectView();
-}
-function logout(){var d=st();delete d.user;delete d.examDate;sv(d);loginView()}
-function examSelectView(msg){
-  var d=st(),dt=d.examDate||iso(new Date(Date.now()+60*864e5));
-  render('<div class="card pad"><div class="top"><span>الحساب: '+esc(d.user||'')+'</span><button type="button" class="x" onclick="logout()">تسجيل خروج</button></div>'+
-  '<h2 style="margin:4px 0">اختر الاختبار وموعده</h2>'+
-  '<div class="exam-grid">'+
-  '<button type="button" class="exam-card on"><b>القدرات</b><span class="badge">متاح</span></button>'+
-  '<button type="button" class="exam-card locked" onclick="examNotice()"><b>ستيب</b><span class="badge lock">قيد التجربة</span></button>'+
-  '<button type="button" class="exam-card locked" onclick="examNotice()"><b>التحصيلي</b><span class="badge lock">قيد التجربة</span></button>'+
-  '</div>'+
-  (msg?'<div role="alert" style="color:var(--bad);margin-bottom:8px;font-size:14px">'+esc(msg)+'</div>':'')+
-  '<label for="edate">موعد الاختبار</label><input id="edate" type="date" value="'+esc(dt)+'">'+
-  '<button type="button" class="btn" onclick="saveExam()">متابعة إلى القدرات</button></div>');
-}
-function examNotice(){examSelectView('ستيب والتحصيلي قيد التجربة حاليًا، المتاح الآن هو القدرات.')}
-function saveExam(){
-  var dt=document.getElementById('edate').value;
-  if(!dt){examSelectView('اختر موعد الاختبار أولًا.');return}
-  var d=st();d.examDate=dt;sv(d);home();
-}
-function home(){
-  var d=st();if(!d.user)return loginView();if(!d.examDate)return examSelectView();
-  var p=d.p||[],sol=0,i,h='',c;
-  for(i=0;i<T.length;i++){c=Math.min(p[i]||0,N);sol+=c;
-    h+='<button type="button" class="tp" onclick="setup('+i+')"><b>'+IC[i]+' '+T[i]+'</b><span>'+A(c)+' / '+A(N)+' سؤال</span><i><u style="width:'+(c/N*100)+'%"></u></i></button>'}
-  render(tabs(1)+'<header class="hero"><span class="badge">'+A(TOTAL)+' سؤال</span><h1>المايسترو</h1><p>قدرات الكمي: عشرة أقسام، وكل سؤال له شرح يعلّمك طريقة الحل</p></header>'+
-  modeBar()+
-  '<div class="stats"><div class="stat"><b>'+A(sol)+'</b><span>سؤال حليته</span></div><div class="stat"><b>'+A(d.n?Math.round(d.c/d.n*100):0)+'٪</b><span>دقتك</span></div><div class="stat"><b>'+A(TOTAL-sol)+'</b><span>متبقي</span></div></div>'+
-  '<div class="top"><span>موعد الاختبار: '+esc(d.examDate)+'</span><button type="button" class="x" onclick="examSelectView()">تغيير الاختبار / الموعد</button></div>'+
-  '<h3>اختر القسم</h3><div class="grid">'+h+'</div><button type="button" class="btn" onclick="setup(-1)">🏆 اختبار شامل (اختر عدد الأسئلة)</button>'+
-  '<footer>الأسئلة من تأليفنا لأغراض التدريب فقط، وليست من الاختبار الرسمي.</footer>');
-}
-function setup(t){
-  var d=st(),p=d.p||[],isAll=t<0,mx=isAll?TOTAL:N,def=isAll?20:10;
-  var title=isAll?'🏆 اختبار شامل':(IC[t]+' '+T[t]);
-  var sub=isAll?'أسئلة عشوائية من جميع الأقسام العشرة':'حلّيت '+A(Math.min(p[t]||0,N))+' من '+A(N)+' سؤال في هذا القسم';
-  var presets=isAll?[10,20,30,50]:[5,10,20,30];
-  var btns=presets.map(function(n){return '<button type="button" class="cnt-btn'+(n===def?' on':'')+'" onclick="setCnt('+n+',this)">'+A(n)+'</button>'}).join('');
-  render(tabs(1)+'<div class="card pad"><div class="top" style="margin-bottom:4px"><span>إعداد التدريب ('+(MODE==='train'?'التدريب':'القدرات العادية')+')</span><button type="button" class="x" onclick="home()">✕ رجوع</button></div>'+
-  '<h3 style="margin:4px 0 4px">'+title+'</h3><p style="color:var(--muted);margin:0 0 12px;font-size:14px">'+sub+'</p>'+
-  '<label>اختر عدد الأسئلة</label><div class="cnt-grid">'+btns+'</div>'+
-  '<label for="qcnt">أو اكتب عدد مخصص (من ١ إلى '+A(mx)+')</label>'+
-  '<input id="qcnt" type="number" inputmode="numeric" min="1" max="'+mx+'" value="'+def+'" oninput="clearCnt()">'+
-  '<div id="qer" role="alert" style="color:var(--bad);margin-top:8px;font-size:14px"></div>'+
-  '<button type="button" class="btn" onclick="goStart('+t+','+mx+')">ابدأ التدريب</button>'+
-  '<button type="button" class="btn alt" onclick="home()">رجوع للأقسام</button></div>');
-}
-function setCnt(n,el){
-  document.getElementById('qcnt').value=n;
-  document.querySelectorAll('.cnt-btn').forEach(function(b){b.classList.remove('on')});
-  el.classList.add('on');
-  var er=document.getElementById('qer');if(er)er.textContent='';
-}
-function clearCnt(){
-  var v=parseInt(document.getElementById('qcnt').value,10);
-  document.querySelectorAll('.cnt-btn').forEach(function(b){b.classList.toggle('on',parseInt(b.textContent.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}),10)===v)});
-}
-function goStart(t,mx){
-  var v=parseInt(document.getElementById('qcnt').value,10),er=document.getElementById('qer');
-  if(!(v>=1)||v>mx){er.textContent='اختر عدد بين ١ و '+A(mx)+'.';return}
-  start(t,v);
-}
-function start(t,cnt){
-  var d=st(),p=d.p||[],l=[],i,j,c=cnt||(t<0?20:10);
-  if(t<0){
-    var pool=[];
-    for(i=0;i<T.length;i++)pool.push({ti:i,off:p[i]||0,k:0});
-    for(i=0;i<c;i++){var item=pool[i%T.length];l.push(getQ(item.ti,(item.off+item.k)%N));item.k++}
-    for(i=l.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));var x=l[i];l[i]=l[j];l[j]=x}
-  }
-  else for(j=0;j<c;j++)l.push(getQ(t,((p[t]||0)+j)%N));
-  S={l:l,i:0,sc:0,by:{},ans:false,t:t,cnt:c};show();
-}
-function show(){
-  var x=S.l[S.i],pc=Math.round(S.i/S.l.length*100);S.ans=false;
-  render('<div class="top"><span>سؤال '+A(S.i+1)+' من '+A(S.l.length)+'</span><button type="button" class="x" onclick="quit()">✕ خروج</button></div><div class="bar"><i style="width:'+pc+'%"></i></div>'+
-  '<div class="qc"><span class="type">'+x.t+' · رقم '+A(x.n)+'</span><p class="q">'+A(x.q)+'</p>'+
-  x.o.map(function(o,k){return '<button type="button" class="opt" onclick="pick('+k+')">'+A(o)+'</button>'}).join('')+'<div id="fb" aria-live="polite"></div></div>');
-}
-function quit(){if(S.i===0&&!S.ans||confirm('تبغى تطلع من الاختبار؟ إجاباتك محفوظة.'))home()}
-function pick(k){
-  if(S.ans)return;S.ans=true;
-  var x=S.l[S.i],b=document.querySelectorAll('.opt'),g=k===x.a,d=st();
-  b.forEach(function(el,j){el.disabled=true;if(j===x.a)el.classList.add('ok')});
-  if(!g)b[k].classList.add('no');
-  var r=S.by[x.t]||(S.by[x.t]=[0,0]);r[1]++;if(g){S.sc++;r[0]++}
-  d.p=d.p||[];d.p[x.ti]=(d.p[x.ti]||0)+1;
-  d.n=(d.n||0)+1;d.c=(d.c||0)+(g?1:0);
-  d.t=d.t||{};var v=d.t[x.t]||[0,0];d.t[x.t]=[v[0]+(g?1:0),v[1]+1];
-  sv(d);
-  var expHtml=MODE==='train'?'<div class="exp">'+(g?'✅ صح. ':'❌ خطأ. ')+A(x.e)+'</div>':'<div class="exp">'+(g?'✅ تم تسجيل إجابتك.':'❌ تم تسجيل إجابتك.')+'</div>';
-  document.getElementById('fb').innerHTML=expHtml+'<button type="button" class="btn" id="nx" onclick="next()">'+(S.i==S.l.length-1?'عرض النتيجة':'التالي')+'</button>';
-  var nx=document.getElementById('nx');if(nx&&nx.scrollIntoView)nx.scrollIntoView({block:'nearest',behavior:'smooth'});
-}
-function next(){S.i++;S.i>=S.l.length?fin():show()}
-function fin(){
-  var n=S.l.length,p=Math.round(S.sc/n*100);
-  var rows=Object.keys(S.by).map(function(k){var v=S.by[k];return '<div class="row"><span>'+k+'</span><div class="bar"><i style="width:'+v[0]/v[1]*100+'%"></i></div><span>'+A(v[0])+'/'+A(v[1])+'</span></div>'}).join('');
-  render(tabs(1)+'<div class="qc" style="text-align:center"><h2 style="margin:0">نتيجتك</h2><div class="ring" style="--p:'+p+'"><div>'+A(p)+'٪</div></div><p>صح '+A(S.sc)+' من '+A(n)+' — '+(p>=80?'ممتاز 🔥':p>=60?'جيد، كمّل 💪':'راجع الشروحات وأعد 📚')+'</p><div style="text-align:right">'+rows+'</div><button type="button" class="btn" onclick="setup('+S.t+')">تدرّب مرة ثانية</button><button type="button" class="btn alt" onclick="home()">الرئيسية</button></div>');
-}
-function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function calc(P){
-  var t=new Date();t.setHours(0,0,0,0);
-  var p=String(P.date).split('-'),ex=new Date(+p[0],+p[1]-1,+p[2]);
-  var days=Math.round((ex-t)/864e5),rev=Math.min(7,Math.floor(days*.2)),sd=Math.max(1,days-rev),rem=Math.max(0,P.tot-P.done);
-  return{t:t,days:days,rev:rev,sd:sd,rem:rem,per:Math.ceil(rem/sd)};
-}
-function selStage(val,el){
-  document.getElementById('stage').value=val;
-  document.querySelectorAll('.stage-btn').forEach(function(b){b.classList.remove('on')});
-  el.classList.add('on');
-}
-function onSrcChange(){
-  var s=document.getElementById('srcSel').value,customWrap=document.getElementById('customSrcWrap');
-  customWrap.style.display=s==='أخرى'?'block':'none';
-}
-function plan(){
-  var d=st();if(!d.user)return loginView();if(!d.examDate)return examSelectView();
-  var P=d.plan,t=new Date();
-  if(!P||!(P.tot>0)||!P.date){
-    t.setDate(t.getDate()+60);
-    var opts=COURSES.map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join('');
-    render(tabs(0)+'<div class="card pad"><h3 style="margin-top:0">صمّم جدولك حسب دورتك</h3><p style="color:var(--muted);margin:0 0 8px;font-size:14px">اختر الدورة والمرحلة (تأسيس أو تدريب)، والجدول يتكيف معك ويتعدل كل ما سجلت إنجازك.</p>'+
-    '<label>المرحلة</label><div class="src-grid">'+
-    '<button type="button" class="stage-btn on" onclick="selStage(\'تأسيس\',this)">📘 تأسيس</button>'+
-    '<button type="button" class="stage-btn" onclick="selStage(\'تدريب\',this)">⚡ تدريب</button>'+
-    '</div><input type="hidden" id="stage" value="تأسيس">'+
-    '<label for="srcSel">اختر الدورة / المصدر</label><select id="srcSel" onchange="onSrcChange()">'+opts+'</select>'+
-    '<div id="customSrcWrap" style="display:none"><label for="src">اكتب اسم المصدر</label><input id="src" maxlength="60" placeholder="مثال: كتاب، قناة يوتيوب..."></div>'+
-    '<div class="two"><div><label for="un">نوع الوحدة</label><select id="un"><option>قسم</option><option>درس</option><option>فيديو</option><option>صفحة</option><option>تدريب</option></select></div><div><label for="tot">عددها الكلي</label><input id="tot" type="number" inputmode="numeric" min="1" placeholder="300"></div></div>'+
-    '<div class="two"><div><label for="dn">أنهيت منها</label><input id="dn" type="number" inputmode="numeric" min="0" value="0"></div><div><label for="hr">ساعات المذاكرة يوميًا</label><input id="hr" type="number" inputmode="decimal" min="0.5" step="0.5" value="2"></div></div>'+
-    '<label for="dt">تاريخ الاختبار</label><input id="dt" type="date" min="'+iso(new Date())+'" value="'+iso(t)+'"><button type="button" class="btn" onclick="mk()">ابنِ جدولي</button><div id="er" role="alert" style="color:var(--bad);margin-top:8px;font-size:14px"></div></div>');
-    return;
-  }
-  var c=calc(P),u=esc(P.u),pc=Math.min(100,P.done/P.tot*100),days='',i,fr,to,dl,w=null,mn=101,k;
-  if(c.days<=0){render(tabs(0)+'<div class="card pad"><h3 style="margin-top:0">حان موعد اختبارك 🎯</h3><p>بالتوفيق! راجع أخطاءك وتوكّل على الله.</p><button type="button" class="btn" onclick="rs()">إعداد جدول جديد</button></div>');return}
-  for(i=0;i<Math.min(7,c.sd);i++){
-    var dt=new Date(c.t.getTime()+i*864e5);
-    fr=P.done+i*c.per+1;to=Math.min(P.tot,fr+c.per-1);
-    dl=i===0?'اليوم':i===1?'غدًا':dt.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'short'});
-    days+='<div class="day"><span>'+dl+'</span><b>'+(fr>P.tot?'مراجعة':(u+' '+A(fr+(to>fr?' ← '+to:''))))+'</b></div>';
-  }
-  for(k in (d.t||{})){var v=d.t[k];if(v[1]>=5&&v[0]/v[1]<mn){mn=v[0]/v[1];w=k}}
-  var wi=w?T.indexOf(w):-1;
-  var stageTag=P.stage?'<span class="badge" style="margin-bottom:6px">'+(P.stage==='تأسيس'?'📘 تأسيس':'⚡ تدريب')+'</span>':'';
-  render(tabs(0)+'<div class="card pad">'+stageTag+'<div style="color:var(--muted);font-size:14px">جدول مذاكرتك من</div><h3 style="margin:0 0 8px">'+A(esc(P.src))+'</h3><div class="bar"><i style="width:'+pc+'%"></i></div><div style="font-size:14px;color:var(--muted)">أنجزت '+A(P.done)+' من '+A(P.tot)+' '+u+'</div></div>'+
-  '<div class="stats"><div class="card kp"><b>'+A(c.days)+'</b><span>يوم للاختبار</span></div><div class="card kp"><b>'+A(c.per)+'</b><span>'+u+' يوميًا</span></div><div class="card kp"><b>'+A(c.rem>0&&c.per>0?Math.round(P.h*60/c.per):0)+'</b><span>دقيقة لكل '+u+'</span></div></div>'+
-  (c.rem<=0?'<div class="note">🎉 خلصت المصدر كامل! ركّز الحين على المراجعة والتدريب بالأسئلة.</div>':c.per<=P.p0?'<div class="note">✅ ماشي على الخطة، كمّل بنفس الوتيرة.</div>':'<div class="note w">⚠️ زاد المطلوب من '+A(P.p0)+' إلى '+A(c.per)+' '+u+' يوميًا، حاول تعوّض هالأيام.</div>')+
-  (c.rem>0?'<h3>سجّل إنجاز اليوم</h3><div class="two"><input id="lg" type="number" inputmode="numeric" min="0" aria-label="عدد ما أنجزته اليوم" value="'+c.per+'"><button type="button" class="btn" style="margin:0" onclick="logDone()">سجّل</button></div>':'')+
-  '<h3>الأيام القادمة</h3><div class="card">'+days+'</div>'+
-  (c.rev>0?'<div class="note" style="background:var(--bg);border:1px dashed var(--line)">📌 آخر '+A(c.rev)+' أيام قبل الاختبار: مراجعة سريعة وحل اختبارات شاملة من المنصة.</div>':'')+
-  (w?'<div class="note w">🎯 أضعف قسم عندك: <b>'+w+'</b> ('+A(Math.round(mn*100))+'٪)<button type="button" class="btn" onclick="setup('+wi+')">تدرّب عليه الحين</button></div>':'')+
-  '<button type="button" class="btn alt" onclick="rs()">تعديل الجدول</button>');
-}
-function mk(){
-  function g(i){var el=document.getElementById(i);return el?el.value:''}
-  var sel=g('srcSel'),src=sel==='أخرى'?(g('src').trim()||'مصدري'):sel;
-  var er=document.getElementById('er'),P={src:src,stage:g('stage')||'تأسيس',u:g('un'),tot:parseInt(g('tot'),10),done:parseInt(g('dn'),10)||0,date:g('dt'),h:parseFloat(g('hr'))||1},c;
-  if(!(P.tot>0)||P.done<0||P.done>P.tot||!P.date){er.textContent='تأكد من العدد الكلي وما أنهيته وتاريخ الاختبار.';return}
-  c=calc(P);if(!(c.days>0)){er.textContent='اختر تاريخ اختبار قادم.';return}
-  P.p0=c.per||1;var d=st();d.plan=P;sv(d);plan();
-}
-function logDone(){var d=st(),v=parseInt(document.getElementById('lg').value,10)||0;if(!d.plan)return plan();d.plan.done=Math.min(d.plan.tot,d.plan.done+Math.max(0,v));sv(d);plan()}
-function rs(){var d=st();delete d.plan;sv(d);plan()}
-home();
-</script>
+  <div class="app">
+    <div id="setupScreen" class="card">
+      <h1>المايسترو</h1>
+      <p>اختر اختبارك، الدورة، النمط، وعدد الأسئلة للبدء</p>
+
+      <button class="zubda-btn" id="openZubdaBtn" type="button">قسم زبدة الكمي (مجاني)</button>
+
+      <h3>تحقق الإيميل أو الرقم</h3>
+      <input
+        id="contactInput"
+        class="input"
+        type="text"
+        inputmode="email"
+        autocomplete="email"
+        placeholder="مثال: student@domain.com أو 05XXXXXXXX"
+      />
+      <div id="contactStatus" class="status"></div>
+
+      <h3>اختر اختبارك</h3>
+      <div class="grid grid-3" id="exams">
+        <button class="btn active" data-val="ستيب" type="button">ستيب</button>
+        <button class="btn" data-val="قدرات" type="button">قدرات</button>
+        <button class="btn" data-val="تحصيلي" type="button">تحصيلي</button>
+      </div>
+
+      <h3>اختر الدورة</h3>
+      <div class="grid" id="courses">
+        <button class="btn active" data-val="المفكر" type="button">المفكر</button>
+        <button class="btn" data-val="المنصف" type="button">المنصف</button>
+        <button class="btn" data-val="عماد" type="button">عماد</button>
+        <button class="btn" data-val="اينشتاين" type="button">اينشتاين</button>
+      </div>
+
+      <h3>النمط</h3>
+      <div class="grid" id="modes">
+        <button class="btn active" data-val="تأسيس" type="button">تأسيس</button>
+        <button class="btn" data-val="تدريب" type="button">تدريب</button>
+      </div>
+
+      <h3>عدد الأسئلة</h3>
+      <div class="grid" id="counts">
+        <button class="btn" data-val="5" type="button">5 أسئلة</button>
+        <button class="btn active" data-val="10" type="button">10 أسئلة</button>
+        <button class="btn" data-val="15" type="button">15 سؤال</button>
+        <button class="btn" data-val="20" type="button">20 سؤال</button>
+      </div>
+
+      <button class="primary" id="startBtn" type="button">ابدأ الجلسة</button>
+    </div>
+
+    <div id="zubdaScreen" class="card hidden">
+      <div class="row">
+        <h1>زبدة الكمي</h1>
+        <span class="badge" style="color:var(--gold);">شرح مجاني</span>
+      </div>
+      <div class="luxury-banner">
+        <span class="luxury-title">قائمين عليه</span>
+        <p style="margin-top:10px;color:#f8fafc;">
+          فريق إعداد ومراجعة «المايسترو» — ملخصات مركّزة وشروحات مباشرة للكمي.
+        </p>
+      </div>
+      <div class="note-box">
+        • <strong>النسب والتخفيض:</strong> السعر بعد الخصم = الأصل × (1 − النسبة).<br />
+        • <strong>السرعة والمسافة:</strong> المسافة = السرعة × الزمن.<br />
+        • <strong>المتتابعات:</strong> راقب الفرق الثابت أو الضرب بين الحدود.
+      </div>
+      <button class="secondary" id="backFromZubdaBtn" type="button">العودة للرئيسية</button>
+    </div>
+
+    <div id="quizScreen" class="card hidden">
+      <div class="row">
+        <span class="badge" id="metaBadge"></span>
+        <span class="badge" id="progressBadge"></span>
+      </div>
+      <h2 id="questionText" style="margin:14px 0 6px;font-size:1.15rem;"></h2>
+      <div id="optionsBox"></div>
+      <button class="primary hidden" id="nextBtn" type="button">السؤال التالي</button>
+    </div>
+
+    <div id="resultScreen" class="card hidden">
+      <h2>انتهت الجلسة</h2>
+      <p id="scoreText" style="margin:10px 0 16px;font-size:1.05rem;color:#f8fafc;"></p>
+      <button class="primary" id="restartBtn" type="button">العودة للإعدادات</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      contact: '',
+      contactValid: false,
+      exam: 'ستيب',
+      course: 'المفكر',
+      mode: 'تأسيس',
+      count: 10,
+      index: 0,
+      score: 0,
+      questions: []
+    };
+
+    const banks = {
+      'قدرات': [
+        { q: 'إذا كان سعر سلعة 120 ريال وخُفّضت 25%، فكم سعرها الجديد؟', opts: ['80 ريال', '90 ريال', '95 ريال', '100 ريال'], ans: 1 },
+        { q: 'ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ...؟', opts: ['36', '40', '42', '48'], ans: 2 },
+        { q: 'محيط مربع 36 سم، فما مساحته؟', opts: ['64 سم²', '72 سم²', '81 سم²', '100 سم²'], ans: 2 },
+        { q: 'إذا سار شخص بسرعة 60 كم/س لمدة ساعتين ونصف، فما المسافة؟', opts: ['120 كم', '140 كم', '150 كم', '180 كم'], ans: 2 }
+      ],
+      'ستيب': [
+        { q: 'Choose the correct word: She ___ to the library every morning.', opts: ['go', 'goes', 'going', 'gone'], ans: 1 },
+        { q: 'What is the closest synonym for "rapid"?', opts: ['slow', 'fast', 'late', 'weak'], ans: 1 },
+        { q: 'Choose the correct form: They have lived here ___ 2022.', opts: ['for', 'since', 'at', 'in'], ans: 1 },
+        { q: 'Select the grammatically correct sentence:', opts: ['He don’t know.', 'He doesn’t knows.', 'He doesn’t know.', 'He not know.'], ans: 2 }
+      ],
+      'تحصيلي': [
+        { q: 'في الفيزياء، وحدة قياس القوة في النظام الدولي هي:', opts: ['الجول', 'الواط', 'النيوتن', 'الباسكال'], ans: 2 },
+        { q: 'ما قيمة مشتقة الدالة f(x) = x³؟', opts: ['x²', '3x²', '3x', '6x'], ans: 1 },
+        { q: 'أي مما يلي يُعد من المركبات الأيونية غالبًا؟', opts: ['NaCl', 'CO₂', 'CH₄', 'H₂O'], ans: 0 },
+        { q: 'العضية المسؤولة عن إنتاج الطاقة (ATP) في الخلية هي:', opts: ['الريبوسوم', 'الميتوكندريا', 'النواة', 'جهاز جولجي'], ans: 1 }
+      ]
+    };
+
+    const contactInput = document.getElementById('contactInput');
+    const contactStatus = document.getElementById('contactStatus');
+
+    function normalizeAndValidateContact(raw) {
+      const value = raw.trim();
+      if (!value) return { ok: false, normalized: '', msg: 'أدخل إيميلًا صحيحًا أو رقم جوال سعودي (05XXXXXXXX).' };
+
+      const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+      if (emailRegex.test(value)) {
+        return { ok: true, normalized: value.toLowerCase(), msg: `تم التحقق من الإيميل: ${value.toLowerCase()}` };
+      }
+
+      const digitsOnly = value.replace(/[\s()-]/g, '');
+      let phone = '';
+      if (/^05\d{8}$/.test(digitsOnly)) {
+        phone = '+966' + digitsOnly.slice(1);
+      } else if (/^9665\d{8}$/.test(digitsOnly)) {
+        phone = '+' + digitsOnly;
+      } else if (/^\+9665\d{8}$/.test(digitsOnly)) {
+        phone = digitsOnly;
+      }
+
+      if (phone) {
+        return { ok: true, normalized: phone, msg: `تم التحقق من الرقم: ${phone}` };
+      }
+
+      return { ok: false, normalized: '', msg: 'صيغة غير صحيحة — استخدم إيميل (name@domain.com) أو رقم 05XXXXXXXX.' };
+    }
+
+    function updateContactUI() {
+      const res = normalizeAndValidateContact(contactInput.value);
+      state.contactValid = res.ok;
+      state.contact = res.normalized;
+      contactStatus.textContent = res.msg;
+      contactStatus.className = 'status ' + (res.ok ? 'ok' : 'err');
+    }
+
+    contactInput.addEventListener('input', updateContactUI);
+
+    function bindGroup(id, key, isNum = false) {
+      document.querySelectorAll(`#${id} .btn`).forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll(`#${id} .btn`).forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[key] = isNum ? Number(btn.dataset.val) : btn.dataset.val;
+        });
+      });
+    }
+
+    bindGroup('exams', 'exam');
+    bindGroup('courses', 'course');
+    bindGroup('modes', 'mode');
+    bindGroup('counts', 'count', true);
+
+    const setupScreen = document.getElementById('setupScreen');
+    const zubdaScreen = document.getElementById('zubdaScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const nextBtn = document.getElementById('nextBtn');
+
+    document.getElementById('openZubdaBtn').addEventListener('click', () => {
+      setupScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      zubdaScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('backFromZubdaBtn').addEventListener('click', () => {
+      zubdaScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      updateContactUI();
+      if (!state.contactValid) {
+        contactInput.focus();
+        return;
+      }
+
+      const bank = banks[state.exam] || banks['قدرات'];
+      state.index = 0;
+      state.score = 0;
+      state.questions = Array.from({ length: state.count }, (_, i) => {
+        const item = bank[i % bank.length];
+        return { ...item, q: `${item.q} (${state.mode})` };
+      });
+      setupScreen.classList.add('hidden');
+      zubdaScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      const item = state.questions[state.index];
+      document.getElementById('metaBadge').textContent = `${state.exam} • ${state.course} • ${state.mode}`;
+      document.getElementById('progressBadge').textContent = `${state.index + 1} / ${state.questions.length}`;
+      document.getElementById('questionText').textContent = item.q;
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      nextBtn.classList.add('hidden');
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          document.querySelectorAll('.option').forEach(o => (o.disabled = true));
+          if (i === item.ans) {
+            btn.classList.add('correct');
+            state.score++;
+          } else {
+            btn.classList.add('wrong');
+            box.children[item.ans].classList.add('correct');
+          }
+          nextBtn.classList.remove('hidden');
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    nextBtn.addEventListener('click', () => {
+      state.index++;
+      if (state.index < state.questions.length) {
+        renderQuestion();
+      } else {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        document.getElementById('scoreText').textContent =
+          `درجتك في ${state.exam} — ${state.course} (${state.mode}): ${state.score} من ${state.questions.length} (${state.contact})`;
+      }
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+  </script>
 </body>
 </html>
