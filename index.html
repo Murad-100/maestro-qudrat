@@ -75,6 +75,7 @@
     }
     .btn.active { border-color: var(--purple); background: var(--purple-soft); }
     .btn.locked { opacity: 0.85; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .gold-pill {
       display: inline-block;
@@ -369,12 +370,18 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const CONFIG = {
       supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
       supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
       leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
     };
+
+    const supabaseClient = window.supabase.createClient(
+      CONFIG.supabaseUrl,
+      CONFIG.supabaseAnonKey
+    );
 
     const SECTIONS = [
       { id: 1, name: 'نسب مئوية', icon: '%', count: 300 },
@@ -405,9 +412,9 @@
     const state = {
       email: '',
       phone: '',
-      generatedOtp: '',
+      pendingEmail: '',
       emailVerified: false,
-      usingRemoteOtp: false,
+      otpSent: false,
       exam: 'قدرات',
       examDate: '',
       mode: 'تدريب',
@@ -429,55 +436,121 @@
     const otpMark = document.getElementById('otpMark');
     const emailMsg = document.getElementById('emailMsg');
     const authMsg = document.getElementById('authMsg');
+    const sendEmailOtpBtn = document.getElementById('sendEmailOtpBtn');
 
     function isValidEmail(v) {
       return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
+    }
+
+    function setEmailStatus(text, type = '') {
+      emailMsg.textContent = text;
+      emailMsg.className = 'msg ' + type;
     }
 
     function setOtpVerified(ok, text) {
       state.emailVerified = ok;
       otpMark.textContent = ok ? '✓' : (otpInput.value.trim() ? '✕' : '');
       otpMark.style.color = ok ? 'var(--ok)' : 'var(--err)';
-      emailMsg.textContent = text;
-      emailMsg.className = 'msg ' + (ok ? 'ok' : 'err');
+      setEmailStatus(text, ok ? 'ok' : 'err');
     }
 
-    document.getElementById('sendEmailOtpBtn').onclick = async () => {
-      const email = emailInput.value.trim().toLowerCase();
-      if (!isValidEmail(email)) {
-        setOtpVerified(false, 'اكتب بريدًا إلكترونيًا صحيحًا أولًا.');
+    async function sendMaestroOtp(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!isValidEmail(cleanEmail)) {
+        throw new Error('اكتب بريدًا إلكترونيًا صحيحًا أولًا.');
+      }
+
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: window.location.origin
+        }
+      });
+
+      if (error) {
+        throw new Error(error.message || 'فشل إرسال رسالة التحقق من Supabase.');
+      }
+
+      state.email = cleanEmail;
+      state.pendingEmail = cleanEmail;
+      state.otpSent = true;
+      state.emailVerified = false;
+      return cleanEmail;
+    }
+
+    async function verifyMaestroOtp(code) {
+      const cleanCode = String(code || '').trim();
+      if (!state.pendingEmail) {
+        throw new Error('اضغط تحقق لإرسال رسالة التحقق أولًا.');
+      }
+      if (!cleanCode) {
+        throw new Error('أدخل رمز التحقق.');
+      }
+
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: state.pendingEmail,
+        token: cleanCode,
+        type: 'email'
+      });
+
+      if (error) {
+        throw new Error(error.message || 'رمز التحقق غير صحيح أو منتهي.');
+      }
+
+      return data;
+    }
+
+    async function saveMaestroLead(payload) {
+      const row = {
+        email: state.pendingEmail || String(payload?.email || '').trim().toLowerCase(),
+        phone: String(payload?.phone || '').trim(),
+        email_verified: true,
+        created_at: new Date().toISOString()
+      };
+
+      if (CONFIG.leadEndpoint) {
+        const res = await fetch(CONFIG.leadEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: CONFIG.supabaseAnonKey,
+            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify(row)
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(errText || 'تعذر حفظ البيانات في جدول leads.');
+        }
         return;
       }
-      state.email = email;
-      state.emailVerified = false;
+
+      const { error } = await supabaseClient.from('leads').insert([row]);
+      if (error) {
+        throw new Error(error.message || 'تعذر حفظ البيانات في جدول leads.');
+      }
+    }
+
+    sendEmailOtpBtn.onclick = async () => {
+      setEmailStatus('');
       otpInput.value = '';
       otpMark.textContent = '';
+      sendEmailOtpBtn.disabled = true;
 
-      if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
-        try {
-          const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/otp`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: CONFIG.supabaseAnonKey,
-              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
-            },
-            body: JSON.stringify({ email, create_user: true })
-          });
-          if (!res.ok) throw new Error();
-          state.usingRemoteOtp = true;
-          emailMsg.textContent = `تم إرسال الكود إلى ${email}. اكتب الكود هنا للتحقق.`;
-          emailMsg.className = 'msg ok';
-          return;
-        } catch {
-          state.usingRemoteOtp = false;
-        }
+      try {
+        const targetEmail = await sendMaestroOtp(emailInput.value);
+        setEmailStatus(
+          `تم إرسال رسالة التحقق إلى ${targetEmail}. راجع البريد الوارد أو المزعج (القالب الحالي يرسل رابط دخول ما لم تربط SMTP وتعدّله).`,
+          'ok'
+        );
+      } catch (err) {
+        state.otpSent = false;
+        setOtpVerified(false, err.message);
+      } finally {
+        sendEmailOtpBtn.disabled = false;
       }
-
-      state.usingRemoteOtp = false;
-      state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      emailMsg.textContent = `وضع معاينة (بدون ربط): الكود ${state.generatedOtp}`;
-      emailMsg.className = 'msg ok';
     };
 
     otpInput.addEventListener('input', async () => {
@@ -485,35 +558,24 @@
       if (!code) {
         state.emailVerified = false;
         otpMark.textContent = '';
-        emailMsg.textContent = '';
+        setEmailStatus('');
         return;
       }
-      if (state.usingRemoteOtp && code.length === 6) {
-        try {
-          const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/verify`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: CONFIG.supabaseAnonKey,
-              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
-            },
-            body: JSON.stringify({ email: state.email, token: code, type: 'email' })
-          });
-          if (!res.ok) throw new Error();
-          setOtpVerified(true, '✓ تم التحقق من الإيميل بنجاح');
-          return;
-        } catch {
-          setOtpVerified(false, 'الكود غير صحيح أو منتهي.');
-          return;
-        }
+      if (!state.otpSent || !state.pendingEmail) {
+        setOtpVerified(false, 'اضغط تحقق لإرسال رسالة التحقق أولًا.');
+        return;
       }
-      if (state.generatedOtp && code === state.generatedOtp) {
-        setOtpVerified(true, '✓ تم التحقق من الإيميل');
-      } else if (code.length >= 6) {
-        setOtpVerified(false, 'الكود غير مطابق.');
-      } else {
+      if (code.length < 6) {
         state.emailVerified = false;
         otpMark.textContent = '';
+        return;
+      }
+
+      try {
+        await verifyMaestroOtp(code);
+        setOtpVerified(true, '✓ تم التحقق من الإيميل بنجاح');
+      } catch (err) {
+        setOtpVerified(false, err.message);
       }
     });
 
@@ -522,9 +584,13 @@
       const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
       const code = document.getElementById('countryCode').value;
       const pass = document.getElementById('passwordInput').value;
+      const submitBtn = document.getElementById('authSubmitBtn');
 
-      if (!isValidEmail(email) || !state.emailVerified) {
-        authMsg.textContent = 'اضغط تحقق على الإيميل وأدخل الكود الصحيح أولًا.';
+      authMsg.textContent = '';
+      authMsg.className = 'msg';
+
+      if (!isValidEmail(email) || !state.emailVerified || email !== state.pendingEmail) {
+        authMsg.textContent = 'اضغط تحقق على الإيميل وأكّده أولًا.';
         authMsg.className = 'msg err';
         return;
       }
@@ -541,33 +607,19 @@
 
       state.email = email;
       state.phone = `${code}${digits.replace(/^0+/, '')}`;
+      submitBtn.disabled = true;
 
-      if (CONFIG.leadEndpoint) {
-        try {
-          const res = await fetch(CONFIG.leadEndpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: CONFIG.supabaseAnonKey,
-              Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
-              Prefer: 'return=minimal'
-            },
-            body: JSON.stringify({
-              email: state.email,
-              phone: state.phone,
-              email_verified: true,
-              created_at: new Date().toISOString()
-            })
-          });
-          if (!res.ok) throw new Error();
-        } catch {
-          // يتجاهل فشل الشبكة المؤقت حتى لا يعطّل الدخول
-        }
+      try {
+        await saveMaestroLead({ email: state.email, phone: state.phone });
+        authMsg.textContent = '';
+        document.getElementById('userPill').textContent = `${state.email} • ${state.phone}`;
+        show('examScreen');
+      } catch (err) {
+        authMsg.textContent = err.message;
+        authMsg.className = 'msg err';
+      } finally {
+        submitBtn.disabled = false;
       }
-
-      authMsg.textContent = '';
-      document.getElementById('userPill').textContent = `${state.email} • ${state.phone}`;
-      show('examScreen');
     };
 
     const examNotice = document.getElementById('examNotice');
