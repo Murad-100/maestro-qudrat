@@ -17,6 +17,7 @@
       --border: rgba(255, 255, 255, 0.1);
       --ok: #34d399;
       --err: #f87171;
+      --rest: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -26,7 +27,7 @@
       color: var(--text);
       padding: 16px 14px 40px;
     }
-    .wrap { max-width: 520px; margin: 0 auto; }
+    .wrap { max-width: 540px; margin: 0 auto; }
     .hidden { display: none !important; }
 
     .card {
@@ -39,10 +40,9 @@
     h1, h2, h3 { margin: 0; }
     p { margin: 6px 0 0; color: var(--muted); line-height: 1.55; }
 
-    .row { display: flex; gap: 10px; align-items: center; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
     .input, .select {
       width: 100%;
@@ -82,9 +82,20 @@
       background: var(--gold);
       color: #1c1505;
       font-weight: 900;
-      font-size: 0.95rem;
-      padding: 6px 18px;
+      font-size: 0.92rem;
+      padding: 6px 16px;
       border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    .streak-badge {
+      background: rgba(243, 189, 45, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(243, 189, 45, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
     }
     .field-lbl { display: block; color: var(--muted); font-size: 0.9rem; margin: 12px 0 6px; font-weight: 700; }
     .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; word-break: break-word; }
@@ -97,8 +108,8 @@
       border-radius: 26px;
       padding: 8px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       margin-bottom: 14px;
     }
     .top-tab {
@@ -106,8 +117,8 @@
       background: transparent;
       color: var(--text);
       border-radius: 20px;
-      padding: 13px 10px;
-      font-size: 1.02rem;
+      padding: 12px 8px;
+      font-size: 0.94rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -154,13 +165,13 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 18px 10px;
+      padding: 16px 10px;
       text-align: center;
     }
-    .stat-num { font-size: 1.55rem; font-weight: 900; color: var(--purple); }
-    .stat-lbl { margin-top: 6px; font-size: 0.9rem; color: var(--muted); }
+    .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--purple); }
+    .stat-lbl { margin-top: 6px; font-size: 0.86rem; color: var(--muted); }
 
-    .section-heading { font-size: 1.45rem; font-weight: 800; margin: 18px 0 12px; }
+    .section-heading { font-size: 1.35rem; font-weight: 800; margin: 18px 0 12px; }
 
     .sec-card {
       background: var(--panel);
@@ -206,49 +217,106 @@
       font-weight: 700;
       line-height: 1.7;
     }
-    .plan-item {
+    .task-row {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px 14px;
-      margin-top: 10px;
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-top: 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .plan-item-title { font-weight: 800; font-size: 0.98rem; }
-    .plan-item-sub { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
-    .plan-badge {
-      background: var(--purple-soft);
-      color: var(--purple);
-      border: 1px solid rgba(155, 132, 243, 0.4);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-weight: 800;
+    .task-left { display: flex; align-items: center; gap: 10px; }
+    .task-done { text-decoration: line-through; opacity: 0.6; }
+    .mini-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-bottom: 10px; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+    .cal-weekdays div { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+    .cal-day {
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      min-height: 60px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
       font-size: 0.84rem;
-      white-space: nowrap;
+    }
+    .cal-day.today { border-color: var(--gold); }
+    .cal-day.done { border-color: var(--ok); }
+    .cal-day.missed { border-color: var(--err); }
+    .cal-day.rest { border-color: var(--rest); opacity: 0.8; }
+
+    .lb-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .formula-box {
+      background: var(--panel-2);
+      border-right: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      line-height: 1.65;
     }
     .zubda-empty {
-      min-height: 240px;
+      min-height: 180px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 28px 16px;
+      padding: 16px;
     }
-    .zubda-bold {
-      font-size: 1.55rem;
-      font-weight: 900;
-      line-height: 1.65;
-      color: var(--gold);
+    .zubda-bold { font-size: 1.35rem; font-weight: 900; line-height: 1.65; color: var(--gold); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow: auto;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- الخطوة 1: الإيميل + رقمك للتواصل + كلمة المرور -->
+    <!-- الخطوة 1 -->
     <section id="authScreen" class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>المايسترو</h2>
@@ -261,7 +329,7 @@
       <div id="emailMsg" class="msg"></div>
 
       <label class="field-lbl" for="phoneInput">رقمك للتواصل</label>
-      <div class="row">
+      <div class="row" style="flex-wrap:nowrap;">
         <select id="countryCode" class="select" style="max-width:148px;">
           <option value="+966">🇸🇦 السعودية (+966)</option>
           <option value="+971">🇦🇪 الإمارات (+971)</option>
@@ -284,7 +352,7 @@
       <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
     </section>
 
-    <!-- الخطوة 2: اختر اختبارك وموعدك -->
+    <!-- الخطوة 2 -->
     <section id="examScreen" class="card hidden">
       <div class="row" style="justify-content:space-between;">
         <h2>اختر اختبارك وموعدك</h2>
@@ -309,16 +377,18 @@
       <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب</button>
     </section>
 
-    <!-- الخطوة 3: واجهة المايسترو الأصلية -->
+    <!-- الخطوة 3 -->
     <section id="maestroScreen" class="hidden">
       <div class="top-bar">
         <button id="tabTrain" class="top-tab active" type="button">🧮 تدرّب</button>
-        <button id="tabPlan" class="top-tab" type="button">📅 جدولي الذكي</button>
+        <button id="tabPlan" class="top-tab" type="button">📅 جدولي</button>
+        <button id="tabLeader" class="top-tab" type="button">🔥 الصدارة</button>
       </div>
 
+      <!-- تدرّب + مهامي -->
       <div id="trainView">
         <div class="hero-card">
-          <span class="gold-pill">3000 سؤال</span>
+          <span class="gold-pill" style="cursor:default;">3000 سؤال</span>
           <div class="hero-title">المايسترو</div>
           <div class="hero-sub">قدرات الكمي: عشرة أقسام، وكل سؤال له شرح يعلّمك طريقة الحل</div>
         </div>
@@ -331,6 +401,15 @@
 
         <div id="barPanel" class="card hidden"></div>
 
+        <!-- مهامي تحت شريط التدريب -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3>مهامي اليوم</h3>
+            <span id="myTasksBadge" class="streak-badge">0 / 0</span>
+          </div>
+          <div id="myTasksList"></div>
+        </div>
+
         <div class="grid-3">
           <div class="stat-box">
             <div id="statSolved" class="stat-num">0</div>
@@ -341,8 +420,8 @@
             <div class="stat-lbl">دقتك</div>
           </div>
           <div class="stat-box">
-            <div id="statRem" class="stat-num">3000</div>
-            <div class="stat-lbl">متبقي</div>
+            <div id="statStreak" class="stat-num">0🔥</div>
+            <div class="stat-lbl">ستريكك</div>
           </div>
         </div>
 
@@ -352,53 +431,82 @@
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
 
-      <!-- الجدول الذكي: تأسيس/تدريب -> المصدر -> يمين/يسار (نوع + عدد) -> برمجة حسب موعد الاختبار -->
-      <div id="planView" class="card hidden">
+      <!-- جدولي الذكي + التقويم الشهري -->
+      <div id="planView" class="hidden">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2>جدولي الذكي</h2>
+            <button id="planExamDateBtn" class="gold-pill" type="button">بدون موعد</button>
+            <input id="planExamDateInput" class="hidden" type="date" />
+          </div>
+
+          <label class="field-lbl">النوع</label>
+          <div class="grid-2">
+            <button id="planTypeTasees" class="btn" type="button">تأسيس</button>
+            <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
+          </div>
+
+          <label class="field-lbl">المصدر (بدون جيزيري)</label>
+          <button id="sourceDropdownBtn" class="btn" style="text-align:right;" type="button">المصدر: المنصف ▾</button>
+
+          <label class="field-lbl">الوحدة والعدد</label>
+          <div class="grid-2">
+            <select id="planUnitType" class="select">
+              <option value="أقسام">أقسام</option>
+              <option value="مقاطع">مقاطع</option>
+              <option value="صفحات">صفحات</option>
+              <option value="أسئلة">أسئلة</option>
+              <option value="بنوك">بنوك</option>
+            </select>
+            <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
+          </div>
+
+          <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
+          <div id="planMetaBox" class="notice"></div>
+        </div>
+
+        <div class="card">
+          <div class="cal-head">
+            <button id="prevMonthBtn" class="mini-btn" type="button">‹ السابق</button>
+            <div id="monthTitle" style="font-weight:800;display:flex;align-items:center;justify-content:center;"></div>
+            <button id="nextMonthBtn" class="mini-btn" type="button">التالي ›</button>
+          </div>
+          <button id="restTodayBtn" class="btn" style="margin-bottom:10px;" type="button">أخذ اليوم راحة</button>
+
+          <div class="cal-weekdays">
+            <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
+          </div>
+          <div id="calendarGrid" class="cal-grid" style="margin-top:6px;"></div>
+          <p style="font-size:0.82rem;margin-top:10px;">
+            اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.
+          </p>
+        </div>
+      </div>
+
+      <!-- صدارة الستريك -->
+      <div id="leaderView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <h2>جدولي الذكي</h2>
-          <span id="planExamDateBadge" class="gold-pill" style="padding:5px 14px;font-size:0.84rem;">بدون موعد</span>
+          <h2>صدارة الستريك</h2>
+          <span id="myStreakPill" class="streak-badge">0 يوم متواصل</span>
         </div>
-
-        <label class="field-lbl">النوع</label>
-        <div class="grid-2">
-          <button id="planTypeTasees" class="btn" type="button">تأسيس</button>
-          <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
-        </div>
-
-        <label class="field-lbl">المصدر</label>
-        <div class="grid-4">
-          <button class="btn active" data-source="المنصف" type="button">المنصف</button>
-          <button class="btn" data-source="المفكر" type="button">المفكر</button>
-          <button class="btn" data-source="عماد" type="button">عماد</button>
-          <button class="btn" data-source="جيزيري" type="button">جيزيري</button>
-        </div>
-
-        <label class="field-lbl">الوحدة والعدد</label>
-        <div class="grid-2">
-          <select id="planUnitType" class="select">
-            <option value="أقسام">أقسام</option>
-            <option value="مقاطع">مقاطع</option>
-            <option value="صفحات">صفحات</option>
-            <option value="أسئلة">أسئلة</option>
-          </select>
-          <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
-        </div>
-
-        <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">برمجة الجدول حسب موعد الاختبار</button>
-
-        <div id="planMetaBox" class="notice"></div>
-        <div id="planDaysList" style="margin-top:10px;"></div>
-
-        <button id="backToTrainBtn" class="btn" style="margin-top:14px;" type="button">العودة إلى تدرّب</button>
+        <p>الترتيب يعتمد أولًا على استمرارية تنفيذ المهام (الستريك)، ثم عدد المهام المنجزة.</p>
+        <div id="leaderboardList"></div>
       </div>
     </section>
 
-    <!-- شاشة زبدة الكمي الفارغة -->
+    <!-- شاشة زبدة الكمي -->
     <section id="zubdaScreen" class="card hidden">
       <div class="zubda-empty">
-        <div class="zubda-bold">قائمين على الملف والشرح.<br />بينزل في أقرب وقت.</div>
+        <div class="zubda-bold">قائمين على الملف والشرح.<br />وهذا القالب الأولي لزبدة الكمي:</div>
       </div>
-      <button id="backFromZubdaBtn" class="btn" type="button">العودة إلى المايسترو</button>
+      <div class="formula-box">
+        <strong>1. التغير المئوي:</strong> |الجديد − الأصلي| ÷ الأصلي × 100.
+        <br /><span style="color:var(--muted);">فخ شائع: خصم 20% ثم زيادة 20% ينقص 4% ولا يرجع كما كان.</span>
+      </div>
+      <div class="formula-box">
+        <strong>2. الجزء والكل:</strong> إذا أعطاك النسبة والجزء وطلب الكل، اقسم الجزء على النسبة ولا تضرب.
+      </div>
+      <button id="backFromZubdaBtn" class="btn" style="margin-top:14px;" type="button">العودة إلى المايسترو</button>
     </section>
 
     <!-- شاشة حل الأسئلة -->
@@ -415,9 +523,32 @@
     </section>
   </div>
 
+  <!-- نافذة اختيار المصدر -->
+  <div id="sourceModal" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin-bottom:12px;">اختر المصدر</h3>
+      <button class="option" data-source-opt="المنصف" type="button">المنصف</button>
+      <button class="option" data-source-opt="المفكر" type="button">المفكر</button>
+      <button class="option" data-source-opt="عماد" type="button">عماد</button>
+      <button class="btn" style="margin-top:12px;" onclick="closeSourceModal()" type="button">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة مهام اليوم ونقلها -->
+  <div id="dayModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 id="dayModalTitle">مهام اليوم</h3>
+        <button class="mini-btn" onclick="closeDayModal()" type="button">إغلاق</button>
+      </div>
+      <div id="dayModalBody"></div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'maestro_session_v1';
+    const STORAGE_KEY = 'maestro_session_v2';
+    const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
 
     const CONFIG = {
       supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
@@ -437,18 +568,10 @@
     ]);
 
     const TYPO_DOMAIN_SUGGESTIONS = {
-      'gmial.com': 'gmail.com',
-      'gamil.com': 'gmail.com',
-      'gmai.com': 'gmail.com',
-      'gnail.com': 'gmail.com',
-      'gmail.con': 'gmail.com',
-      'hotnail.com': 'hotmail.com',
-      'hotmial.com': 'hotmail.com',
-      'yaho.com': 'yahoo.com',
-      'yahooo.com': 'yahoo.com',
-      'outlok.com': 'outlook.com',
-      'outloo.com': 'outlook.com',
-      'iclod.com': 'icloud.com'
+      'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com',
+      'gnail.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotnail.com': 'hotmail.com',
+      'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com',
+      'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'iclod.com': 'icloud.com'
     };
 
     const SECTIONS = [
@@ -477,6 +600,14 @@
       10: [{ q: 'احتمال سحب كرة حمراء من 3 حمراء و5 زرقاء:', opts: ['3/5', '3/8', '5/8', '1/2'], ans: 1, exp: '3 ÷ 8.' }]
     };
 
+    const toISO = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    const todayISO = () => toISO(new Date());
+
     const state = {
       screen: 'authScreen',
       activeTab: 'train',
@@ -494,18 +625,19 @@
       correctTotal: 0,
       attemptsTotal: 0,
       activeSectionId: 1,
-      qIndex: 0
+      qIndex: 0,
+      tasksByDate: {},
+      restDays: [],
+      viewMonth: todayISO().slice(0, 7)
     };
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maestro_session_v1');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed, {
@@ -514,6 +646,7 @@
             ...(parsed.solvedBySection || {})
           }
         });
+        if (!ALLOWED_SOURCES.includes(state.planSource)) state.planSource = 'المنصف';
       } catch {}
     }
 
@@ -525,275 +658,164 @@
       if (persist) saveState();
     };
 
+    // التحقق وحفظ leads
     const emailInput = document.getElementById('emailInput');
     const emailMsg = document.getElementById('emailMsg');
     const authMsg = document.getElementById('authMsg');
-
-    function setEmailStatus(text, type = '') {
-      emailMsg.textContent = text;
-      emailMsg.className = 'msg ' + type;
-    }
+    const setEmailStatus = (text, type = '') => { emailMsg.textContent = text; emailMsg.className = 'msg ' + type; };
 
     async function hasMxRecord(domain) {
       try {
-        const res = await fetch(
-          `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
-          { headers: { Accept: 'application/dns-json' } }
-        );
+        const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`, { headers: { Accept: 'application/dns-json' } });
         if (!res.ok) return true;
         const data = await res.json();
         return Array.isArray(data.Answer) && data.Answer.some(r => r.type === 15);
-      } catch {
-        return true;
-      }
+      } catch { return true; }
     }
 
     async function validateRealEmailFormat(rawEmail) {
       const email = String(rawEmail || '').trim().toLowerCase();
-      const basicRegex = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
-
-      if (!basicRegex.test(email)) {
-        return { ok: false, reason: 'صيغة البريد الإلكتروني غير صحيحة.' };
-      }
-
+      if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) return { ok: false, reason: 'صيغة البريد الإلكتروني غير صحيحة.' };
       const [local, domain] = email.split('@');
-      if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
-        return { ok: false, reason: 'اسم المستخدم في البريد غير صحيح.' };
-      }
-
-      if (TYPO_DOMAIN_SUGGESTIONS[domain]) {
-        return {
-          ok: false,
-          reason: `يبدو أن هناك خطأً إملائيًا؛ هل تقصد ${local}@${TYPO_DOMAIN_SUGGESTIONS[domain]}؟`
-        };
-      }
-
-      if (BLOCKED_DISPOSABLE_DOMAINS.has(domain)) {
-        return { ok: false, reason: 'البريد المؤقت غير مسموح؛ استخدم بريدًا حقيقيًا.' };
-      }
-
-      const mxOk = await hasMxRecord(domain);
-      if (!mxOk) {
-        return { ok: false, reason: 'هذا النطاق لا يملك خادم استقبال بريد (MX) فعلي.' };
-      }
-
+      if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) return { ok: false, reason: 'اسم المستخدم في البريد غير صحيح.' };
+      if (TYPO_DOMAIN_SUGGESTIONS[domain]) return { ok: false, reason: `هل تقصد ${local}@${TYPO_DOMAIN_SUGGESTIONS[domain]}؟` };
+      if (BLOCKED_DISPOSABLE_DOMAINS.has(domain)) return { ok: false, reason: 'البريد المؤقت غير مسموح.' };
+      if (!(await hasMxRecord(domain))) return { ok: false, reason: 'هذا النطاق لا يملك خادم استقبال بريد (MX) فعلي.' };
       return { ok: true, email };
     }
 
     async function fetchSavedExamDateFromDb(email) {
       try {
         const url = `${CONFIG.leadEndpoint}?email=eq.${encodeURIComponent(email)}&select=exam_date&order=created_at.desc&limit=1`;
-        const res = await fetch(url, {
-          headers: {
-            apikey: CONFIG.supabaseAnonKey,
-            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
-          }
-        });
+        const res = await fetch(url, { headers: { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` } });
         if (!res.ok) return '';
         const rows = await res.json();
         return rows?.[0]?.exam_date || '';
-      } catch {
-        return '';
-      }
+      } catch { return ''; }
     }
 
     async function saveMaestroLead(payload) {
-      const row = {
-        email: String(payload?.email || '').trim().toLowerCase(),
-        phone: String(payload?.phone || '').trim(),
-        email_verified: false,
-        created_at: new Date().toISOString()
-      };
-
+      const row = { email: payload.email, phone: payload.phone, email_verified: false, created_at: new Date().toISOString() };
       const res = await fetch(CONFIG.leadEndpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: CONFIG.supabaseAnonKey,
-          Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
-          Prefer: 'return=minimal'
-        },
+        headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}`, Prefer: 'return=minimal' },
         body: JSON.stringify(row)
       });
-
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        throw new Error(errText || 'تعذر حفظ البيانات في جدول leads.');
-      }
+      if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'تعذر حفظ البيانات في جدول leads.');
     }
 
     emailInput.addEventListener('blur', async () => {
       const raw = emailInput.value.trim();
-      if (!raw) {
-        setEmailStatus('');
-        return;
-      }
+      if (!raw) return setEmailStatus('');
       const check = await validateRealEmailFormat(raw);
-      if (check.ok) {
-        setEmailStatus('✓ صيغة النطاق سليمة', 'ok');
-      } else {
-        setEmailStatus(check.reason, 'err');
-      }
+      setEmailStatus(check.ok ? '✓ صيغة النطاق سليمة' : check.reason, check.ok ? 'ok' : 'err');
     });
 
     document.getElementById('authSubmitBtn').onclick = async () => {
       const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
       const code = document.getElementById('countryCode').value;
       const pass = document.getElementById('passwordInput').value;
-      const submitBtn = document.getElementById('authSubmitBtn');
-
-      authMsg.textContent = '';
-      authMsg.className = 'msg';
-      setEmailStatus('');
-
+      const btn = document.getElementById('authSubmitBtn');
+      authMsg.textContent = ''; authMsg.className = 'msg';
       const check = await validateRealEmailFormat(emailInput.value);
-      if (!check.ok) {
-        setEmailStatus(check.reason, 'err');
-        authMsg.textContent = check.reason;
-        authMsg.className = 'msg err';
-        return;
-      }
-      if (digits.length < 7 || digits.length > 12) {
-        authMsg.textContent = 'أدخل رقمك للتواصل بشكل صحيح.';
-        authMsg.className = 'msg err';
-        return;
-      }
-      if (pass.length < 6) {
-        authMsg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
-        authMsg.className = 'msg err';
-        return;
-      }
-
-      state.email = check.email;
-      state.phone = `${code}${digits.replace(/^0+/, '')}`;
-      submitBtn.disabled = true;
-
+      if (!check.ok) { setEmailStatus(check.reason, 'err'); authMsg.textContent = check.reason; authMsg.className = 'msg err'; return; }
+      if (digits.length < 7 || digits.length > 12) { authMsg.textContent = 'أدخل رقمك للتواصل بشكل صحيح.'; authMsg.className = 'msg err'; return; }
+      if (pass.length < 6) { authMsg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'; authMsg.className = 'msg err'; return; }
+      state.email = check.email; state.phone = `${code}${digits.replace(/^0+/, '')}`;
+      btn.disabled = true;
       try {
         await saveMaestroLead({ email: state.email, phone: state.phone });
         const dbDate = await fetchSavedExamDateFromDb(state.email);
         if (dbDate && !state.examDate) state.examDate = dbDate;
         state.loggedIn = true;
-        saveState();
-        syncUI();
-        show('examScreen');
+        saveState(); syncUI(); show('examScreen');
       } catch (err) {
-        authMsg.textContent = err.message;
-        authMsg.className = 'msg err';
-      } finally {
-        submitBtn.disabled = false;
-      }
+        authMsg.textContent = err.message; authMsg.className = 'msg err';
+      } finally { btn.disabled = false; }
     };
 
+    // الاختبار والموعد
     const examNotice = document.getElementById('examNotice');
     const qudratDateBox = document.getElementById('qudratDateBox');
-
     function applyExamSelection(ex) {
       state.exam = ex;
-      document.querySelectorAll('[data-exam]').forEach(b => {
-        b.classList.toggle('active', b.dataset.exam === ex);
-      });
-      if (ex === 'قدرات') {
-        examNotice.classList.add('hidden');
-        qudratDateBox.classList.remove('hidden');
-      } else {
-        qudratDateBox.classList.add('hidden');
-        examNotice.textContent = `${ex}: قائمين عليه`;
-        examNotice.classList.remove('hidden');
-      }
+      document.querySelectorAll('[data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === ex));
+      if (ex === 'قدرات') { examNotice.classList.add('hidden'); qudratDateBox.classList.remove('hidden'); }
+      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قائمين عليه`; examNotice.classList.remove('hidden'); }
     }
-
-    document.querySelectorAll('[data-exam]').forEach(btn => {
-      btn.onclick = () => {
-        applyExamSelection(btn.dataset.exam);
-        saveState();
-      };
-    });
-
+    document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
     document.getElementById('enterMaestroBtn').onclick = () => {
       state.examDate = document.getElementById('examDate').value || state.examDate || '';
-      state.activeTab = 'train';
-      saveState();
-      syncUI();
-      show('maestroScreen');
+      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+      state.activeTab = 'train'; saveState(); syncUI(); show('maestroScreen');
     };
-
-    document.getElementById('backToAuthBtn').onclick = () => {
-      state.loggedIn = false;
-      saveState();
-      show('authScreen');
-    };
-
+    document.getElementById('backToAuthBtn').onclick = () => { state.loggedIn = false; saveState(); show('authScreen'); };
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
 
+    // الأشرطة
     const barPanel = document.getElementById('barPanel');
     const setBar = (id, mode, openScreen = true) => {
       state.mode = mode;
       ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => document.getElementById(b).classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (mode === 'تأسيس') {
-        barPanel.innerHTML = `<span class="gold-pill">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`;
-        barPanel.classList.remove('hidden');
-      } else if (mode === 'زبدة الكمي') {
-        barPanel.classList.add('hidden');
-        if (openScreen) show('zubdaScreen');
-      } else {
-        barPanel.classList.add('hidden');
-      }
+      if (mode === 'تأسيس') { barPanel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; barPanel.classList.remove('hidden'); }
+      else if (mode === 'زبدة الكمي') { barPanel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
+      else barPanel.classList.add('hidden');
       saveState();
     };
-
     document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
     document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
     document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
-    document.getElementById('backFromZubdaBtn').onclick = () => {
-      setBar('barTadreeb', 'تدريب', false);
-      show('maestroScreen');
-    };
+    document.getElementById('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
 
+    // التبويبات الرئيسية
     function setTab(tab) {
       state.activeTab = tab;
-      const isPlan = tab === 'plan';
-      document.getElementById('tabTrain').classList.toggle('active', !isPlan);
-      document.getElementById('tabPlan').classList.toggle('active', isPlan);
-      document.getElementById('trainView').classList.toggle('hidden', isPlan);
-      document.getElementById('planView').classList.toggle('hidden', !isPlan);
-      if (isPlan) renderPlanBuilder();
+      document.getElementById('tabTrain').classList.toggle('active', tab === 'train');
+      document.getElementById('tabPlan').classList.toggle('active', tab === 'plan');
+      document.getElementById('tabLeader').classList.toggle('active', tab === 'leader');
+      document.getElementById('trainView').classList.toggle('hidden', tab !== 'train');
+      document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
+      document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
+      if (tab === 'plan') { renderPlanUI(); renderCalendar(); }
+      if (tab === 'leader') renderLeaderboard();
       saveState();
     }
-
     document.getElementById('tabTrain').onclick = () => setTab('train');
     document.getElementById('tabPlan').onclick = () => setTab('plan');
-    document.getElementById('backToTrainBtn').onclick = () => setTab('train');
+    document.getElementById('tabLeader').onclick = () => setTab('leader');
 
-    function setPlanType(type) {
-      state.planType = type;
-      document.getElementById('planTypeTasees').classList.toggle('active', type === 'تأسيس');
-      document.getElementById('planTypeTadreeb').classList.toggle('active', type === 'تدريب');
-      saveState();
-    }
-
-    document.getElementById('planTypeTasees').onclick = () => { setPlanType('تأسيس'); renderPlanBuilder(); };
-    document.getElementById('planTypeTadreeb').onclick = () => { setPlanType('تدريب'); renderPlanBuilder(); };
-
-    document.querySelectorAll('[data-source]').forEach(btn => {
+    // المصدر (قائمة منبثقة بدون جيزيري)
+    window.closeSourceModal = () => document.getElementById('sourceModal').classList.remove('open');
+    document.getElementById('sourceDropdownBtn').onclick = () => document.getElementById('sourceModal').classList.add('open');
+    document.querySelectorAll('[data-source-opt]').forEach(btn => {
       btn.onclick = () => {
-        state.planSource = btn.dataset.source;
-        document.querySelectorAll('[data-source]').forEach(b => b.classList.toggle('active', b.dataset.source === state.planSource));
-        saveState();
-        renderPlanBuilder();
+        state.planSource = btn.dataset.sourceOpt;
+        saveState(); renderPlanUI(); closeSourceModal();
       };
     });
 
-    document.getElementById('planUnitType').onchange = e => {
-      state.planUnitType = e.target.value;
-      saveState();
-      renderPlanBuilder();
+    // تعديل موعد الاختبار مباشرة
+    const planDateBtn = document.getElementById('planExamDateBtn');
+    const planDateInput = document.getElementById('planExamDateInput');
+    planDateBtn.onclick = () => {
+      planDateInput.value = state.examDate || todayISO();
+      planDateInput.classList.remove('hidden');
+      planDateInput.showPicker ? planDateInput.showPicker() : planDateInput.focus();
+    };
+    planDateInput.onchange = () => {
+      if (planDateInput.value) {
+        state.examDate = planDateInput.value;
+        document.getElementById('examDate').value = state.examDate;
+        buildSmartPlan();
+      }
+      planDateInput.classList.add('hidden');
     };
 
-    document.getElementById('planUnitCount').oninput = e => {
-      state.planUnitCount = Math.max(1, Number(e.target.value) || 1);
-      saveState();
-    };
+    document.getElementById('planTypeTasees').onclick = () => { state.planType = 'تأسيس'; saveState(); renderPlanUI(); };
+    document.getElementById('planTypeTadreeb').onclick = () => { state.planType = 'تدريب'; saveState(); renderPlanUI(); };
+    document.getElementById('planUnitType').onchange = e => { state.planUnitType = e.target.value; saveState(); renderPlanUI(); };
+    document.getElementById('planUnitCount').oninput = e => { state.planUnitCount = Math.max(1, Number(e.target.value) || 1); saveState(); };
 
     function getExamDaysRemaining() {
       if (!state.examDate) return 30;
@@ -804,75 +826,198 @@
       return Math.max(1, Math.ceil((target - today) / 86400000));
     }
 
-    function renderPlanBuilder() {
-      const dateVal = state.examDate || document.getElementById('examDate').value || '';
-      state.examDate = dateVal;
+    function buildSmartPlan() {
+      state.planUnitCount = Math.max(1, Number(document.getElementById('planUnitCount').value) || state.planUnitCount || 1);
       const daysLeft = getExamDaysRemaining();
-      const totalUnits = Math.max(1, Number(state.planUnitCount) || 1);
-      const unitType = state.planUnitType || 'أقسام';
-
-      document.getElementById('planExamDateBadge').textContent =
-        dateVal ? `الموعد: ${dateVal} (${daysLeft} يوم)` : 'بدون موعد (30 يوم)';
-      document.getElementById('planUnitType').value = unitType;
-      document.getElementById('planUnitCount').value = totalUnits;
-      document.querySelectorAll('[data-source]').forEach(b => {
-        b.classList.toggle('active', b.dataset.source === state.planSource);
-      });
-      setPlanType(state.planType || 'تدريب');
-
-      const perDayExact = totalUnits / daysLeft;
-      const perDayDisplay = perDayExact >= 1 ? Math.ceil(perDayExact) : `${totalUnits} كل ${Math.ceil(daysLeft / totalUnits)} أيام`;
-
-      document.getElementById('planMetaBox').innerHTML =
-        `النوع: ${state.planType} • المصدر: ${state.planSource}<br />` +
-        `المطلوب: ${totalUnits} ${unitType} • المعدل: ${perDayDisplay} ${unitType}`;
-
-      const listEl = document.getElementById('planDaysList');
-      listEl.innerHTML = '';
-
-      const previewDays = Math.min(daysLeft, 14);
+      const totalUnits = state.planUnitCount;
+      const unitType = state.planUnitType;
+      const tasksByDate = {};
       let cursor = 0;
 
-      for (let d = 1; d <= previewDays; d++) {
-        const nextCursor = Math.min(totalUnits, Math.round((d * totalUnits) / daysLeft));
+      for (let d = 0; d < daysLeft; d++) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + d);
+        const key = toISO(dt);
+        if (state.restDays.includes(key)) { tasksByDate[key] = []; continue; }
+        const nextCursor = Math.min(totalUnits, Math.round(((d + 1) * totalUnits) / daysLeft));
         const chunk = Math.max(0, nextCursor - cursor);
-        const startVal = cursor + 1;
-        const endVal = nextCursor;
-        cursor = nextCursor;
-
-        const row = document.createElement('div');
-        row.className = 'plan-item';
-        const rangeText = chunk > 0 ? `${unitType} ${startVal} – ${endVal}` : 'مراجعة وتثبيت';
-        row.innerHTML = `
-          <div>
-            <div class="plan-item-title">اليوم ${d} • ${state.planSource}</div>
-            <div class="plan-item-sub">${state.planType} — ${rangeText}</div>
-          </div>
-          <span class="plan-badge">${chunk} ${unitType}</span>
-        `;
-        listEl.appendChild(row);
+        if (chunk > 0) {
+          tasksByDate[key] = [{
+            id: `${key}-${d}-${Math.random().toString(36).slice(2, 6)}`,
+            title: `${state.planType} · ${state.planSource} (${unitType} ${cursor + 1}–${nextCursor})`,
+            count: chunk,
+            done: false
+          }];
+          cursor = nextCursor;
+        } else {
+          tasksByDate[key] = [{
+            id: `${key}-rev-${d}`,
+            title: `${state.planType} · ${state.planSource} (مراجعة وتثبيت)`,
+            count: 1,
+            done: false
+          }];
+        }
       }
+      state.tasksByDate = tasksByDate;
+      saveState();
+      renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
+    }
 
-      if (daysLeft > previewDays) {
-        const note = document.createElement('div');
-        note.className = 'notice';
-        note.textContent = `موزّع على كامل ${daysLeft} يومًا حتى موعد الاختبار.`;
-        listEl.appendChild(note);
+    document.getElementById('buildPlanBtn').onclick = buildSmartPlan;
+
+    function renderPlanUI() {
+      const daysLeft = getExamDaysRemaining();
+      planDateBtn.textContent = state.examDate ? `الموعد: ${state.examDate} (${daysLeft} يوم) ✎` : 'تحديد موعد الاختبار ✎';
+      document.getElementById('planTypeTasees').classList.toggle('active', state.planType === 'تأسيس');
+      document.getElementById('planTypeTadreeb').classList.toggle('active', state.planType === 'تدريب');
+      document.getElementById('sourceDropdownBtn').textContent = `المصدر: ${state.planSource} ▾`;
+      document.getElementById('planUnitType').value = state.planUnitType;
+      document.getElementById('planUnitCount').value = state.planUnitCount;
+      const perDay = Math.max(1, Math.ceil(state.planUnitCount / daysLeft));
+      document.getElementById('planMetaBox').innerHTML =
+        `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${perDay} ${state.planUnitType}/يوم`;
+    }
+
+    // حساب الستريك
+    function computeStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = toISO(d);
+        if (state.restDays.includes(key)) { d.setDate(d.getDate() - 1); continue; }
+        const tasks = state.tasksByDate[key] || [];
+        if (tasks.length > 0 && tasks.every(t => t.done)) { streak++; d.setDate(d.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+
+    // مهامي تحت شريط التدريب
+    function renderMyTasks() {
+      const key = todayISO();
+      const tasks = state.tasksByDate[key] || [];
+      const done = tasks.filter(t => t.done).length;
+      document.getElementById('myTasksBadge').textContent = `${done} / ${tasks.length}`;
+      const list = document.getElementById('myTasksList');
+      if (state.restDays.includes(key)) { list.innerHTML = `<p>اليوم راحة في جدولك.</p>`; return; }
+      if (!tasks.length) { list.innerHTML = `<p>لا توجد مهام لليوم؛ ابنِ جدولك من تبويب «جدولي».</p>`; return; }
+      list.innerHTML = tasks.map(t => `
+        <div class="task-row">
+          <div class="task-left">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" />
+            <span class="${t.done ? 'task-done' : ''}">${t.title}</span>
+          </div>
+          <button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button>
+        </div>
+      `).join('');
+    }
+
+    // التقويم الشهري + نقل المهام
+    function renderCalendar() {
+      const [y, m] = state.viewMonth.split('-').map(Number);
+      const first = new Date(y, m - 1, 1);
+      const lastDay = new Date(y, m, 0).getDate();
+      document.getElementById('monthTitle').textContent = first.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < first.getDay(); i++) grid.innerHTML += `<div></div>`;
+      for (let day = 1; day <= lastDay; day++) {
+        const key = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const tasks = state.tasksByDate[key] || [];
+        const done = tasks.filter(t => t.done).length;
+        const isRest = state.restDays.includes(key);
+        const isToday = key === todayISO();
+        const isPast = key < todayISO();
+        let cls = 'cal-day';
+        if (isToday) cls += ' today';
+        if (isRest) cls += ' rest';
+        else if (tasks.length && done === tasks.length) cls += ' done';
+        else if (isPast && tasks.length && done < tasks.length) cls += ' missed';
+        const sub = isRest ? 'راحة' : tasks.length ? `${done}/${tasks.length}` : '—';
+        grid.innerHTML += `
+          <div class="${cls}" draggable="true" ondragover="event.preventDefault()" ondrop="dropTaskToDay(event,'${key}')" onclick="openDayModal('${key}')">
+            <strong>${day}</strong><span style="font-size:0.74rem;color:var(--muted);">${sub}</span>
+          </div>`;
       }
     }
 
-    document.getElementById('buildPlanBtn').onclick = () => {
-      state.planUnitCount = Math.max(1, Number(document.getElementById('planUnitCount').value) || 1);
-      saveState();
-      renderPlanBuilder();
+    document.getElementById('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    document.getElementById('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    document.getElementById('restTodayBtn').onclick = () => {
+      const k = todayISO();
+      state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k];
+      saveState(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard();
     };
 
+    window.toggleTaskDone = (dateKey, taskId) => {
+      const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId);
+      if (item) item.done = !item.done;
+      saveState(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard();
+      if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey);
+    };
+
+    function moveTask(fromDate, taskId, toDate) {
+      const src = state.tasksByDate[fromDate] || [];
+      const idx = src.findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+      const [task] = src.splice(idx, 1);
+      state.tasksByDate[toDate] = state.tasksByDate[toDate] || [];
+      state.tasksByDate[toDate].push(task);
+      saveState(); renderMyTasks(); renderCalendar(); openDayModal(toDate);
+    }
+
+    window.promptMoveTask = (fromDate, taskId) => {
+      const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO());
+      if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target);
+    };
+
+    window.dropTaskToDay = (e, toDate) => {
+      e.preventDefault();
+      const raw = e.dataTransfer.getData('text/plain');
+      if (!raw) return;
+      const { fromDate, taskId } = JSON.parse(raw);
+      if (fromDate !== toDate) moveTask(fromDate, taskId, toDate);
+    };
+
+    window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
+    window.openDayModal = (dateKey) => {
+      const tasks = state.tasksByDate[dateKey] || [];
+      document.getElementById('dayModalTitle').textContent = `مهام ${dateKey}`;
+      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `
+        <div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))">
+          <div class="task-left">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" />
+            <span class="${t.done ? 'task-done' : ''}">${t.title}</span>
+          </div>
+          <button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button>
+        </div>
+      `).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+      document.getElementById('dayModal').classList.add('open');
+    };
+
+    // صدارة الستريك
+    function renderLeaderboard() {
+      const myStreak = computeStreak();
+      const myTasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
+      document.getElementById('myStreakPill').textContent = `${myStreak} يوم متواصل`;
+      const rows = [
+        { name: `${state.email ? state.email.split('@')[0] : 'أنت'} (أنت)`, streak: myStreak, tasks: myTasksDone },
+        { name: 'فهد ع.', streak: 14, tasks: 29 },
+        { name: 'سارة م.', streak: 14, tasks: 24 },
+        { name: 'نواف ق.', streak: 9, tasks: 18 }
+      ].sort((a, b) => (b.streak - a.streak) || (b.tasks - a.tasks));
+      document.getElementById('leaderboardList').innerHTML = rows.map((r, i) => `
+        <div class="lb-row"><div><strong>#${i + 1}</strong> ${r.name}</div><div>🔥 ${r.streak} · ${r.tasks} مهام</div></div>
+      `).join('');
+    }
+
+    // الإحصائيات والأقسام والأسئلة
     function updateStats() {
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
       const acc = state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0;
       document.getElementById('statSolved').textContent = solved;
       document.getElementById('statAcc').textContent = `${acc}%`;
-      document.getElementById('statRem').textContent = Math.max(0, 3000 - solved);
+      document.getElementById('statStreak').textContent = `${computeStreak()}🔥`;
     }
 
     function renderSections() {
@@ -882,65 +1027,36 @@
         const solved = state.solvedBySection[sec.id] || 0;
         const pct = Math.min(100, (solved / sec.count) * 100);
         const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'sec-card';
-        card.innerHTML = `
-          <div class="sec-top">
-            <span class="sec-title">${sec.name}</span>
-            <span style="font-size:1.25rem;">${sec.icon}</span>
-          </div>
-          <div>
-            <div class="sec-count">${solved} / ${sec.count} سؤال</div>
-            <div class="meter"><i style="width:${pct}%"></i></div>
-          </div>
-        `;
+        card.type = 'button'; card.className = 'sec-card';
+        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} / ${sec.count} سؤال</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
         card.onclick = () => startSection(sec.id);
         grid.appendChild(card);
       });
     }
 
-    function startSection(secId) {
-      state.activeSectionId = secId;
-      state.qIndex = 0;
-      saveState();
-      show('quizScreen');
-      renderQ();
-    }
+    function startSection(secId) { state.activeSectionId = secId; state.qIndex = 0; saveState(); show('quizScreen'); renderQ(); }
 
     function renderQ() {
       const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
-      const list = BANK[sec.id];
-      const item = list[state.qIndex % list.length];
+      const item = BANK[sec.id][state.qIndex % BANK[sec.id].length];
       document.getElementById('quizMeta').textContent = `${sec.name} • ${state.mode}`;
       document.getElementById('quizProg').textContent = `${state.qIndex + 1} / ${sec.count}`;
       document.getElementById('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
       const box = document.getElementById('quizOpts');
       const exp = document.getElementById('quizExplain');
       const nextBtn = document.getElementById('nextQBtn');
-      box.innerHTML = '';
-      exp.classList.add('hidden');
-      nextBtn.classList.add('hidden');
-
+      box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
       item.opts.forEach((opt, i) => {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'option';
-        btn.textContent = opt;
+        btn.type = 'button'; btn.className = 'option'; btn.textContent = opt;
         btn.onclick = () => {
           box.querySelectorAll('.option').forEach(o => (o.disabled = true));
           state.attemptsTotal++;
           state.solvedBySection[sec.id] = Math.min(sec.count, (state.solvedBySection[sec.id] || 0) + 1);
-          if (i === item.ans) {
-            btn.classList.add('ok');
-            state.correctTotal++;
-          } else {
-            btn.classList.add('bad');
-            box.children[item.ans].classList.add('ok');
-          }
+          if (i === item.ans) { btn.classList.add('ok'); state.correctTotal++; }
+          else { btn.classList.add('bad'); box.children[item.ans].classList.add('ok'); }
           saveState();
-          exp.textContent = `الشرح: ${item.exp}`;
-          exp.classList.remove('hidden');
-          nextBtn.classList.remove('hidden');
+          exp.textContent = `الشرح: ${item.exp}`; exp.classList.remove('hidden'); nextBtn.classList.remove('hidden');
           updateStats();
         };
         box.appendChild(btn);
@@ -950,13 +1066,8 @@
     document.getElementById('nextQBtn').onclick = () => {
       const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
       state.qIndex++;
-      if (state.qIndex < sec.count) {
-        saveState();
-        renderQ();
-      } else {
-        renderSections();
-        show('maestroScreen');
-      }
+      if (state.qIndex < sec.count) { saveState(); renderQ(); }
+      else { renderSections(); show('maestroScreen'); }
     };
     document.getElementById('exitQBtn').onclick = () => { renderSections(); show('maestroScreen'); };
 
@@ -965,9 +1076,7 @@
       if (state.examDate) document.getElementById('examDate').value = state.examDate;
       document.getElementById('userPill').textContent = state.email ? `${state.email} • ${state.phone}` : '';
       applyExamSelection(state.exam || 'قدرات');
-      renderSections();
-      updateStats();
-      renderPlanBuilder();
+      renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
       else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
