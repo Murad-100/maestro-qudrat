@@ -316,13 +316,16 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- الخطوة 1 -->
+    <!-- الخطوة 1: الاسم + الإيميل + رقم التواصل + كلمة المرور -->
     <section id="authScreen" class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>المايسترو</h2>
         <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
       </div>
-      <p>أدخل بريدًا إلكترونيًا صحيحًا، ثم رقمك للتواصل وكلمة المرور.</p>
+      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم بريدك الإلكتروني، رقم التواصل، وكلمة المرور.</p>
+
+      <label class="field-lbl" for="displayNameInput">اسمك في الصدارة</label>
+      <input id="displayNameInput" class="input" type="text" maxlength="20" placeholder="مثال: مراد، أبو خالد..." />
 
       <label class="field-lbl" for="emailInput">البريد الإلكتروني</label>
       <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
@@ -446,7 +449,7 @@
             <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
           </div>
 
-          <label class="field-lbl">المصدر (بدون جيزيري)</label>
+          <label class="field-lbl">المصدر</label>
           <button id="sourceDropdownBtn" class="btn" style="text-align:right;" type="button">المصدر: المنصف ▾</button>
 
           <label class="field-lbl">الوحدة والعدد</label>
@@ -483,13 +486,13 @@
         </div>
       </div>
 
-      <!-- صدارة الستريك -->
+      <!-- صدارة الستريك (حقيقية من Supabase) -->
       <div id="leaderView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
           <h2>صدارة الستريك</h2>
           <span id="myStreakPill" class="streak-badge">0 يوم متواصل</span>
         </div>
-        <p>الترتيب يعتمد أولًا على استمرارية تنفيذ المهام (الستريك)، ثم عدد المهام المنجزة.</p>
+        <p>الترتيب مباشر من طلاب الموقع: أولًا حسب الستريك، ثم عدد المهام المنجزة.</p>
         <div id="leaderboardList"></div>
       </div>
     </section>
@@ -547,7 +550,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'maestro_session_v2';
+    const STORAGE_KEY = 'maestro_session_v3';
     const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
 
     const CONFIG = {
@@ -555,6 +558,8 @@
       supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
       leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
     };
+
+    const LEADERBOARD_ENDPOINT = `${CONFIG.supabaseUrl}/rest/v1/leaderboard_profiles`;
 
     const supabaseClient = window.supabase.createClient(
       CONFIG.supabaseUrl,
@@ -612,6 +617,7 @@
       screen: 'authScreen',
       activeTab: 'train',
       loggedIn: false,
+      displayName: '',
       email: '',
       phone: '',
       exam: 'قدرات',
@@ -637,7 +643,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maestro_session_v1');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maestro_session_v2') || localStorage.getItem('maestro_session_v1');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed, {
@@ -658,7 +664,102 @@
       if (persist) saveState();
     };
 
+    // دوال الصدارة الحقيقية (Supabase)
+    function getSafeDisplayName() {
+      const chosen = String(state.displayName || '').trim();
+      if (chosen) return chosen.slice(0, 20);
+      const local = String(state.email || '').split('@')[0].trim();
+      return local ? local.slice(0, 14) : 'طالب';
+    }
+
+    async function hashEmailKey(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function syncLeaderboardProfile() {
+      if (!state.email) return;
+      const streak = computeStreak();
+      const tasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
+      const emailKey = await hashEmailKey(state.email);
+      const payload = {
+        email_key: emailKey,
+        display_name: getSafeDisplayName(),
+        streak,
+        tasks_done: tasksDone,
+        exam_date: state.examDate || null,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        await fetch(`${LEADERBOARD_ENDPOINT}?on_conflict=email_key`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: CONFIG.supabaseAnonKey,
+            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+    }
+
+    async function fetchRealLeaderboard() {
+      const url = `${LEADERBOARD_ENDPOINT}?select=email_key,display_name,streak,tasks_done&order=streak.desc,tasks_done.desc&limit=30`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: CONFIG.supabaseAnonKey,
+          Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
+        }
+      });
+      if (!res.ok) throw new Error('تعذر جلب الصدارة');
+      return res.json();
+    }
+
+    async function renderLeaderboard() {
+      const myStreak = computeStreak();
+      const myTasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
+      const myKey = state.email ? await hashEmailKey(state.email) : '';
+      document.getElementById('myStreakPill').textContent = `${myStreak} يوم متواصل`;
+
+      let rows = [];
+      try {
+        rows = await fetchRealLeaderboard();
+      } catch {
+        rows = [];
+      }
+
+      if (state.email && !rows.some(r => r.email_key === myKey)) {
+        rows.push({
+          email_key: myKey,
+          display_name: getSafeDisplayName(),
+          streak: myStreak,
+          tasks_done: myTasksDone
+        });
+      }
+
+      rows.sort((a, b) => (b.streak - a.streak) || (b.tasks_done - a.tasks_done));
+
+      const listEl = document.getElementById('leaderboardList');
+      if (!rows.length) {
+        listEl.innerHTML = `<p>لا يوجد متصدرون بعد؛ ابدأ بإتمام مهامك لتظهر أولًا.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map((r, i) => {
+        const isMe = myKey && r.email_key === myKey;
+        return `
+          <div class="lb-row" style="${isMe ? 'border-color:var(--gold);' : ''}">
+            <div><strong>#${i + 1}</strong> ${r.display_name} ${isMe ? '<span style="color:var(--gold);font-size:0.8rem;">(أنت)</span>' : ''}</div>
+            <div>🔥 ${r.streak} · ${r.tasks_done} مهام</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     // التحقق وحفظ leads
+    const displayNameInput = document.getElementById('displayNameInput');
     const emailInput = document.getElementById('emailInput');
     const emailMsg = document.getElementById('emailMsg');
     const authMsg = document.getElementById('authMsg');
@@ -712,23 +813,36 @@
     });
 
     document.getElementById('authSubmitBtn').onclick = async () => {
+      const nameVal = displayNameInput.value.trim();
       const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
       const code = document.getElementById('countryCode').value;
       const pass = document.getElementById('passwordInput').value;
       const btn = document.getElementById('authSubmitBtn');
       authMsg.textContent = ''; authMsg.className = 'msg';
+
+      if (nameVal.length < 2) {
+        authMsg.textContent = 'اكتب اسمك الذي سيظهر في الصدارة (حرفين على الأقل).';
+        authMsg.className = 'msg err';
+        return;
+      }
       const check = await validateRealEmailFormat(emailInput.value);
       if (!check.ok) { setEmailStatus(check.reason, 'err'); authMsg.textContent = check.reason; authMsg.className = 'msg err'; return; }
       if (digits.length < 7 || digits.length > 12) { authMsg.textContent = 'أدخل رقمك للتواصل بشكل صحيح.'; authMsg.className = 'msg err'; return; }
       if (pass.length < 6) { authMsg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'; authMsg.className = 'msg err'; return; }
-      state.email = check.email; state.phone = `${code}${digits.replace(/^0+/, '')}`;
+
+      state.displayName = nameVal.slice(0, 20);
+      state.email = check.email;
+      state.phone = `${code}${digits.replace(/^0+/, '')}`;
       btn.disabled = true;
       try {
         await saveMaestroLead({ email: state.email, phone: state.phone });
         const dbDate = await fetchSavedExamDateFromDb(state.email);
         if (dbDate && !state.examDate) state.examDate = dbDate;
         state.loggedIn = true;
-        saveState(); syncUI(); show('examScreen');
+        saveState();
+        syncLeaderboardProfile();
+        syncUI();
+        show('examScreen');
       } catch (err) {
         authMsg.textContent = err.message; authMsg.className = 'msg err';
       } finally { btn.disabled = false; }
@@ -747,7 +861,7 @@
     document.getElementById('enterMaestroBtn').onclick = () => {
       state.examDate = document.getElementById('examDate').value || state.examDate || '';
       if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
-      state.activeTab = 'train'; saveState(); syncUI(); show('maestroScreen');
+      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
     };
     document.getElementById('backToAuthBtn').onclick = () => { state.loggedIn = false; saveState(); show('authScreen'); };
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
@@ -778,7 +892,7 @@
       document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
       document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
       if (tab === 'plan') { renderPlanUI(); renderCalendar(); }
-      if (tab === 'leader') renderLeaderboard();
+      if (tab === 'leader') { syncLeaderboardProfile().finally(renderLeaderboard); }
       saveState();
     }
     document.getElementById('tabTrain').onclick = () => setTab('train');
@@ -860,6 +974,7 @@
       }
       state.tasksByDate = tasksByDate;
       saveState();
+      syncLeaderboardProfile();
       renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
     }
 
@@ -946,13 +1061,13 @@
     document.getElementById('restTodayBtn').onclick = () => {
       const k = todayISO();
       state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k];
-      saveState(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard();
+      saveState(); syncLeaderboardProfile(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard();
     };
 
     window.toggleTaskDone = (dateKey, taskId) => {
       const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId);
       if (item) item.done = !item.done;
-      saveState(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard();
+      saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard();
       if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey);
     };
 
@@ -994,22 +1109,6 @@
       `).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
       document.getElementById('dayModal').classList.add('open');
     };
-
-    // صدارة الستريك
-    function renderLeaderboard() {
-      const myStreak = computeStreak();
-      const myTasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
-      document.getElementById('myStreakPill').textContent = `${myStreak} يوم متواصل`;
-      const rows = [
-        { name: `${state.email ? state.email.split('@')[0] : 'أنت'} (أنت)`, streak: myStreak, tasks: myTasksDone },
-        { name: 'فهد ع.', streak: 14, tasks: 29 },
-        { name: 'سارة م.', streak: 14, tasks: 24 },
-        { name: 'نواف ق.', streak: 9, tasks: 18 }
-      ].sort((a, b) => (b.streak - a.streak) || (b.tasks - a.tasks));
-      document.getElementById('leaderboardList').innerHTML = rows.map((r, i) => `
-        <div class="lb-row"><div><strong>#${i + 1}</strong> ${r.name}</div><div>🔥 ${r.streak} · ${r.tasks} مهام</div></div>
-      `).join('');
-    }
 
     // الإحصائيات والأقسام والأسئلة
     function updateStats() {
@@ -1072,9 +1171,10 @@
     document.getElementById('exitQBtn').onclick = () => { renderSections(); show('maestroScreen'); };
 
     function syncUI() {
+      if (state.displayName) displayNameInput.value = state.displayName;
       if (state.email) emailInput.value = state.email;
       if (state.examDate) document.getElementById('examDate').value = state.examDate;
-      document.getElementById('userPill').textContent = state.email ? `${state.email} • ${state.phone}` : '';
+      document.getElementById('userPill').textContent = state.displayName ? `${state.displayName}` : (state.email ? state.email.split('@')[0] : '');
       applyExamSelection(state.exam || 'قدرات');
       renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
