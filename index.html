@@ -341,7 +341,22 @@
       max-height: 85vh;
       overflow: auto;
     }
+  
+    /* الواجهة الجديدة */
+    * { font-family: 'Tajawal', system-ui, sans-serif; }
+    body { background: radial-gradient(circle at 15% 0%, #3b2378 0%, transparent 45%), radial-gradient(circle at 100% 30%, #14345c 0%, transparent 40%), var(--bg); background-attachment: fixed; }
+    .card, .hero-card, .stat-box { background: linear-gradient(160deg, rgba(48,40,80,.85), rgba(25,21,42,.92)); box-shadow: 0 10px 30px rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
+    .hero-title { background: linear-gradient(90deg, #f3bd2d, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn, .option, .bar-btn { transition: transform .15s, border-color .15s, filter .15s; }
+    .btn:hover, .option:hover:not(:disabled), .bar-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .btn.primary { background: linear-gradient(135deg, #c4b5fd, #8b6cf0); box-shadow: 0 6px 18px rgba(139,108,240,.35); }
+    #sectionsGrid > * { border-radius: 20px; }
+    .meter { height: 8px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 10px; }
+    .meter i { display: block; height: 100%; background: linear-gradient(90deg, #f3bd2d, #34d399); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .btn, .option, .bar-btn { transition: none; } }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 </head>
 <body>
   <div class="wrap">
@@ -434,7 +449,7 @@
         <div class="hero-card">
           <span class="gold-pill" style="cursor:default;">مولّد لا نهائي</span>
           <div class="hero-title">المايسترو</div>
-          <div class="hero-sub">أسئلة متجددة بدون تكرار في 10 أقسام (سهل، متوسط، صعب، وتريكات)</div>
+          <div class="hero-sub">كمي ولفظي في 16 قسم، بأسئلة متجددة (سهل، متوسط، صعب، وتريكات)</div>
         </div>
 
         <div class="three-bars">
@@ -472,7 +487,8 @@
           <h3 class="section-heading" style="margin:0;">اختر القسم</h3>
           <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
         </div>
-        <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (صمّمه على كيفك)</button>
+        <div id="analysisBox" class="card"></div>
+<button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (صمّمه على كيفك)</button>
 <div id="sectionsGrid" class="grid-2"></div>
 
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
@@ -614,7 +630,7 @@
 
     const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
     let userId = null, cloudReady = false, pushTimer, lastSnap = '';
-    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays'];
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','perf','mistakes','tasksByDate','restDays'];
     const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -645,8 +661,9 @@
       { id: 11, name: 'لفظي: التناظر', icon: '🔗', count: 400 },
       { id: 12, name: 'لفظي: المفردة الشاذة', icon: '🧩', count: 2000 },
       { id: 13, name: 'لفظي: المعاني والأضداد', icon: '📖', count: 64 },
-      { id: 14, name: 'لفظي: إكمال الجمل', icon: '✍️', count: 14 },
-      { id: 15, name: 'لفظي: الخطأ السياقي', icon: '🔍', count: 12 }
+      { id: 14, name: 'لفظي: إكمال الجمل', icon: '✍️', count: 22 },
+      { id: 15, name: 'لفظي: الخطأ السياقي', icon: '🔍', count: 18 },
+      { id: 16, name: 'لفظي: استيعاب المقروء', icon: '📚', count: 12 }
     ];
 
     const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -689,10 +706,17 @@
     const SYN = P('الجود:الكرم،الغيث:المطر،الوجل:الخوف،السرور:الفرح،الدجى:الظلام،الحسام:السيف،العلقم:المر،النأي:البعد،الوسن:النعاس،الهزبر:الأسد،الأريج:العطر،السغب:الجوع،الثرى:التراب،الجذل:الابتهاج،الحِلم:الأناة،الديمومة:الاستمرار');
     const ANT = P('الكرم:البخل،الشجاعة:الجبن،الصدق:الكذب،العسر:اليسر،الظاهر:الباطن،الإسهاب:الإيجاز،الوفاء:الغدر،التواضع:الكبر،الثراء:الفقر،الأمل:اليأس،النشاط:الخمول،الإقدام:الإحجام،القبول:الرفض،المدح:الذم،الوضوح:الغموض،الاتحاد:الفرقة');
     // الإجابة الصحيحة أولًا
-    const COMPLETE = ['من جدّ ....|وجد|نام|فقد|ندم','في التأني السلامة وفي العجلة ....|الندامة|الكرامة|الراحة|النجاة','العلم يرفع بيوتًا لا عماد لها، والجهل .... بيت العز والشرف|يهدم|يبني|يزين|يحمي','إذا كان الكلام من فضة فالسكوت من ....|ذهب|حديد|نحاس|خشب','الصديق وقت ....|الضيق|اللعب|السفر|النوم','الوقاية خير من ....|العلاج|الغذاء|الرياضة|الراحة','القراءة .... العقل كما يغذي الطعام الجسد|تغذي|ترهق|تحجب|تعطل','رغم .... الطريق، واصل المسافر رحلته|وعورة|سهولة|قصر|جمال','لا يُدرك النجاح بالتمني، وإنما بـ....|العمل|الانتظار|الحظ|الأحلام','كلما ازداد العالم علمًا ازداد ....|تواضعًا|غرورًا|جهلًا|كسلًا','ترشيد الاستهلاك يحفظ الموارد من ....|النفاد|الزيادة|النمو|التجدد','التعاون يجعل المهمة الصعبة ....|يسيرة|مستحيلة|معقدة|طويلة','من شبّ على شيء .... عليه|شاب|نام|ضحك|غاب','خير الكلام ما قلّ و....|دلّ|طال|ضلّ|ملّ'];
-    const CONTEXT = ['المجتهد يحصد ثمرة كسله في نهاية العام|كسله|المجتهد|ثمرة|العام','تشرق الشمس من الغرب كل صباح|الغرب|تشرق|الشمس|صباح','الصدق خلق ذميم يرفع قدر صاحبه|ذميم|الصدق|قدر|صاحبه','تساعد الرياضة على إضعاف الجسم وتنشيط الذهن|إضعاف|الرياضة|تنشيط|الذهن','يلجأ الناس إلى الظل هربًا من برودة الشمس|برودة|الظل|الناس|هربًا','الإسراف في الماء يؤدي إلى وفرته ونقص المخزون|وفرته|الإسراف|نقص|المخزون','القائد الحكيم يتسرع في دراسة الأمر قبل أن يقرر|يتسرع|الحكيم|دراسة|يقرر','كثرة السهر تمنح الإنسان التعب وقوة التركيز|قوة|السهر|التعب|الإنسان','المكتبة مكان هادئ يقصده الباحثون عن الضجيج والمعرفة|الضجيج|هادئ|الباحثون|المعرفة','زرع الفلاح البذور فحصد الندم قمحًا وفيرًا|الندم|الفلاح|البذور|وفيرًا','التلوث يحسّن صحة الإنسان ويضر بالبيئة|يحسّن|التلوث|يضر|البيئة','الكريم يمسك ماله عن المحتاج ويكرم ضيفه|يمسك|الكريم|المحتاج|ضيفه'];
+    const COMPLETE = ['من جدّ ....|وجد|نام|فقد|ندم','في التأني السلامة وفي العجلة ....|الندامة|الكرامة|الراحة|النجاة','العلم يرفع بيوتًا لا عماد لها، والجهل .... بيت العز والشرف|يهدم|يبني|يزين|يحمي','إذا كان الكلام من فضة فالسكوت من ....|ذهب|حديد|نحاس|خشب','الصديق وقت ....|الضيق|اللعب|السفر|النوم','الوقاية خير من ....|العلاج|الغذاء|الرياضة|الراحة','القراءة .... العقل كما يغذي الطعام الجسد|تغذي|ترهق|تحجب|تعطل','رغم .... الطريق، واصل المسافر رحلته|وعورة|سهولة|قصر|جمال','لا يُدرك النجاح بالتمني، وإنما بـ....|العمل|الانتظار|الحظ|الأحلام','كلما ازداد العالم علمًا ازداد ....|تواضعًا|غرورًا|جهلًا|كسلًا','ترشيد الاستهلاك يحفظ الموارد من ....|النفاد|الزيادة|النمو|التجدد','التعاون يجعل المهمة الصعبة ....|يسيرة|مستحيلة|معقدة|طويلة','من شبّ على شيء .... عليه|شاب|نام|ضحك|غاب','خير الكلام ما قلّ و....|دلّ|طال|ضلّ|ملّ','العقل السليم في الجسم ....|السليم|الضعيف|الخامل|المريض','لا تؤجل عمل اليوم إلى ....|الغد|الأمس|الصباح|البيت','من زرع ....|حصد|نام|خسر|هرب','الحاجة أمّ ....|الاختراع|الكسل|الراحة|النسيان','اتحاد الجهود يورث القوة، وتفرقها يورث ....|الضعف|العزة|النماء|الثبات','المطالعة المستمرة .... مدارك الإنسان|توسّع|تضيّق|تعطّل|تحجب','من كثر كلامه كثر ....|خطؤه|صمته|علمه|هدوؤه','الصبر مفتاح ....|الفرج|الضيق|التعب|الحزن'];
+    const CONTEXT = ['المجتهد يحصد ثمرة كسله في نهاية العام|كسله|المجتهد|ثمرة|العام','تشرق الشمس من الغرب كل صباح|الغرب|تشرق|الشمس|صباح','الصدق خلق ذميم يرفع قدر صاحبه|ذميم|الصدق|قدر|صاحبه','تساعد الرياضة على إضعاف الجسم وتنشيط الذهن|إضعاف|الرياضة|تنشيط|الذهن','يلجأ الناس إلى الظل هربًا من برودة الشمس|برودة|الظل|الناس|هربًا','الإسراف في الماء يؤدي إلى وفرته ونقص المخزون|وفرته|الإسراف|نقص|المخزون','القائد الحكيم يتسرع في دراسة الأمر قبل أن يقرر|يتسرع|الحكيم|دراسة|يقرر','كثرة السهر تمنح الإنسان التعب وقوة التركيز|قوة|السهر|التعب|الإنسان','المكتبة مكان هادئ يقصده الباحثون عن الضجيج والمعرفة|الضجيج|هادئ|الباحثون|المعرفة','زرع الفلاح البذور فحصد الندم قمحًا وفيرًا|الندم|الفلاح|البذور|وفيرًا','التلوث يحسّن صحة الإنسان ويضر بالبيئة|يحسّن|التلوث|يضر|البيئة','الكريم يمسك ماله عن المحتاج ويكرم ضيفه|يمسك|الكريم|المحتاج|ضيفه','الأمين يضيّع الأمانة ويؤديها إلى أهلها|يضيّع|الأمين|يؤديها|أهلها','الأشجار تنقي الهواء وتزيد من تلوث المدن|تزيد|الأشجار|تنقي|المدن','النوم المبكر يورث الجسم الإرهاق والنشاط|الإرهاق|النوم|المبكر|النشاط','العاقل يفكر بعد أن يتكلم حتى لا يندم|بعد|العاقل|يفكر|يندم','الحوار الهادئ يزيد الخلاف ويقرب وجهات النظر|يزيد|الحوار|الهادئ|يقرب','التخطيط الجيد سبب في ضياع الوقت وتحقيق الأهداف|ضياع|التخطيط|الجيد|الأهداف'];
     const vPick = a => a[randInt(0, a.length - 1)];
     const vSome = (a, n) => [...a].sort(() => Math.random() - 0.5).slice(0, n);
+
+    const PASSAGES = [
+      ['النخلة من أقدم الأشجار التي عرفها العرب، تتحمل الحرارة وقلة الماء، ولا يقتصر نفعها على التمر، فسعفها وجذعها استُعملا في البناء والصناعات اليدوية.', ['ما الفكرة الرئيسة؟|تعدد منافع النخلة وقدرتها على التحمل|طرق صناعة السعف|أنواع التمور|أسباب قلة الماء','استُعمل جذع النخلة في:|البناء|العلاج|الري|الوقود فقط','نفهم من النص أن النخلة:|تناسب البيئة الصحراوية|تحتاج ماءً غزيرًا|حديثة المعرفة|لا ينفع منها إلا ثمرها']],
+      ['يظن بعض الناس أن تعدد المهام يوفر الوقت، غير أن الانتقال المتكرر بينها يشتت الانتباه ويزيد الأخطاء، فيعود المرء لتصحيح ما أنجزه.', ['ما الفكرة الرئيسة؟|تعدد المهام قد يضيّع الوقت|الأخطاء لا يمكن تصحيحها|تعدد المهام أسرع دائمًا|الانتباه لا يتشتت','سبب زيادة الأخطاء:|الانتقال المتكرر بين المهام|كثرة النوم|بطء العمل|التركيز على مهمة','كلمة «غير أن» تفيد:|الاستدراك|التعليل|الترتيب|التشبيه']],
+      ['القمر لا يضيء بنفسه، وإنما يعكس ضوء الشمس. وتختلف أشكاله خلال الشهر لأن الجزء المضاء الذي نراه من الأرض يتغير مع دورانه حولها.', ['مصدر ضوء القمر:|الشمس|الأرض|النجوم البعيدة|القمر نفسه','سبب اختلاف أشكال القمر:|تغير الجزء المضاء الذي نراه|تغير حجمه|انطفاء ضوئه|بعده عن النجوم','أنسب عنوان:|ضوء القمر وأشكاله|كواكب المجموعة الشمسية|حرارة الشمس|دوران الأرض']],
+      ['القراءة السريعة مهارة نافعة عند البحث عن معلومة محددة، لكنها لا تناسب النصوص العميقة التي تحتاج إلى تأمل وربط بين الأفكار.', ['القراءة السريعة تناسب:|البحث عن معلومة محددة|النصوص العميقة|التأمل الطويل|ربط الأفكار المعقدة','موقف الكاتب من القراءة السريعة:|نافعة في مواضع دون أخرى|ضارة دائمًا|تناسب كل نص|لا فائدة منها','عكس «العميقة»:|السطحية|الطويلة|القديمة|الصعبة']]
+    ];
 
     function verbalQuestion(id) {
       const make = (key, q, right, wrong, exp) => ({ sig: `${id}-v-${key}`, diff: 'متوسط', q, exp, ...buildOptions(right, wrong) });
@@ -703,6 +727,8 @@
         return make([...three, odd].sort().join('-'), 'ما المفردة الشاذة؟', odd, three, `البقية من مجموعة واحدة: ${three.join('، ')}.`); }
       if (id === 13) { const isSyn = Math.random() < 0.5, list = isSyn ? SYN : ANT, rev = Math.random() < 0.5 ? 1 : 0, p = vPick(list);
         return make(`${isSyn}-${p[rev]}`, `${isSyn ? 'ما مرادف' : 'ما ضد'} «${p[rev]}»؟`, p[1 - rev], vSome(list.filter(o => o !== p), 3).map(o => o[1 - rev]), `${p[rev]} ${isSyn ? '=' : '×'} ${p[1 - rev]}.`); }
+      if (id === 16) { const p = randInt(0, PASSAGES.length - 1), j = randInt(0, 2), [q, right, ...wrong] = PASSAGES[p][1][j].split('|');
+        return make(`${p}-${j}`, `${PASSAGES[p][0]} — ${q}`, right, wrong, `الإجابة من النص: ${right}.`); }
       const list = id === 14 ? COMPLETE : CONTEXT, i = randInt(0, list.length - 1), [q, right, ...wrong] = list[i].split('|');
       return make(i, id === 14 ? `أكمل: ${q}` : `حدد الكلمة التي لا تناسب السياق: «${q}»`, right, wrong, id === 14 ? `الإجابة: ${right}.` : `الكلمة «${right}» تخالف المعنى.`);
     }
@@ -1028,7 +1054,7 @@
     async function loadCloud(user) {
       const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
       const newHere = state.userId !== user.id;
-      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
       userId = state.userId = user.id;
       Object.assign(state, { isGuest: false, loggedIn: true, phone: '', email: user.email, displayName: user.user_metadata?.display_name || state.displayName });
       if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
@@ -1266,10 +1292,17 @@
     function recordMistake(sec, item) {
       const key = item.sig;
       const existing = state.mistakes.find(m => m.key === key);
-      if (existing) existing.wrongCount += 1;
+      if (existing) { existing.wrongCount += 1; existing.step = 0; existing.due = 0; }
       else state.mistakes.unshift({ key, secId: sec.id, secName: sec.name, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff, wrongCount: 1 });
     }
-    function resolveMistake(key) { state.mistakes = state.mistakes.filter(m => m.key !== key); }
+    // مراجعة متباعدة: يرجع السؤال بعد يوم ثم 3 ثم 7، وبعدها ينحذف
+    function resolveMistake(key) {
+      const m = state.mistakes.find(x => x.key === key);
+      if (!m) return;
+      const days = [1, 3, 7][m.step || 0];
+      if (!days) { state.mistakes = state.mistakes.filter(x => x !== m); return; }
+      m.step = (m.step || 0) + 1; m.due = Date.now() + days * 86400000;
+    }
 
     function renderMistakes() {
       const pill = document.getElementById('weakestTopicPill'), summary = document.getElementById('mistakesSummary'), list = document.getElementById('mistakesList');
@@ -1278,7 +1311,7 @@
       const topTopic = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0];
       pill.textContent = `أكثر موضوع: ${topTopic[0]}`;
       summary.textContent = `لديك ${state.mistakes.length} سؤال مسجل في الأخطاء (${topTopic[1]} محاولة خاطئة في ${topTopic[0]}).`;
-      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${m.secName}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${m.q}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
+      list.innerHTML = [...state.mistakes].sort((a, b) => (a.due || 0) - (b.due || 0)).map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${m.secName}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة${m.due > Date.now() ? ` • مراجعته بعد ${Math.ceil((m.due - Date.now()) / 86400000)} يوم` : ' • راجعه اليوم'}</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${m.q}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
     }
 
     window.retryMistake = (key) => {
@@ -1290,7 +1323,25 @@
       saveState(); show('quizScreen'); renderQ();
     };
 
+    function trackAnswer(secId, ok) {
+      state.perf ||= {};
+      const p = state.perf[secId] || [0, 0];
+      state.perf[secId] = [p[0] + (ok ? 1 : 0), p[1] + 1];
+    }
+
+    function renderAnalysis() {
+      const rows = SECTIONS.map(x => ({ x, p: state.perf?.[x.id] })).filter(r => r.p)
+        .map(r => ({ ...r, pct: Math.round(r.p[0] / r.p[1] * 100) })).sort((a, b) => a.pct - b.pct);
+      const xp = (state.correctTotal || 0) * 10, level = Math.floor(xp / 500) + 1;
+      const box = document.getElementById('analysisBox');
+      box.innerHTML = `<h3>📈 تحليلي • المستوى ${level}</h3><p>${xp} نقطة، وباقي ${level * 500 - xp} للمستوى الجاي</p><div class="meter"><i style="width:${(xp % 500) / 5}%"></i></div>`
+        + (rows.length ? rows.slice(0, 3).map(r => `<div>${r.x.name}: ${r.pct}%</div><div class="meter"><i style="width:${r.pct}%"></i></div>`).join('') + '<button type="button" class="btn primary">🎯 درّبني على أضعف قسم</button>' : '<p>حل أسئلة ويطلع لك هنا أضعف أقسامك.</p>');
+      const btn = box.querySelector('button');
+      if (btn) btn.onclick = () => startSection(rows[0].x.id);
+    }
+
     function updateStats() {
+      renderAnalysis();
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
       const acc = state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0;
       document.getElementById('statSolved').textContent = solved;
@@ -1375,6 +1426,7 @@
             btn.type = 'button'; btn.className = 'option'; btn.textContent = o;
             btn.onclick = () => {
               state.attemptsTotal++;
+              trackAnswer(item.sec.id, i === item.ans);
               state.solvedBySection[item.sec.id] = Math.min(item.sec.count, (state.solvedBySection[item.sec.id] || 0) + 1);
               if (i === item.ans) { score++; state.correctTotal++; } else { wrong.push(item); recordMistake(item.sec, item); }
               n++; saveState(); draw();
@@ -1418,6 +1470,7 @@
         btn.onclick = () => {
           box.querySelectorAll('.option').forEach(o => (o.disabled = true));
           state.attemptsTotal++;
+          trackAnswer(sec.id, i === item.ans);
           if (!state.reviewKey) {
             state.solvedBySection[sec.id] = Math.min(sec.count, (state.solvedBySection[sec.id] || 0) + 1);
             if (!state.seenSignatures.includes(item.sig)) state.seenSignatures.push(item.sig);
