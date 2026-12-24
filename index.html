@@ -1,1 +1,1855 @@
-PLACEHOLDER_INDEX
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المايسترو</title>
+  <style>
+    :root {
+      --bg: #120f1d;
+      --panel: #1d192e;
+      --panel-2: #241f38;
+      --purple: #9b84f3;
+      --purple-soft: rgba(155, 132, 243, 0.16);
+      --gold: #f3bd2d;
+      --text: #f5f3ff;
+      --muted: #a69ec2;
+      --border: rgba(255, 255, 255, 0.1);
+      --ok: #34d399;
+      --err: #f87171;
+      --rest: #64748b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #241a3d 0%, var(--bg) 58%);
+      color: var(--text);
+      padding: 16px 14px 40px;
+    }
+    .wrap { max-width: 540px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0; }
+    p { margin: 6px 0 0; color: var(--muted); line-height: 1.55; }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .input, .select {
+      width: 100%;
+      background: #141122;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--purple); }
+
+    .btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 13px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--purple);
+      color: #161128;
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .btn.active { border-color: var(--purple); background: var(--purple-soft); }
+    .btn.locked { opacity: 0.85; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .gold-pill {
+      display: inline-block;
+      background: var(--gold);
+      color: #1c1505;
+      font-weight: 900;
+      font-size: 0.92rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    .streak-badge {
+      background: rgba(243, 189, 45, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(243, 189, 45, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .diff-badge {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid rgba(155, 132, 243, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .guest-banner {
+      background: rgba(243, 189, 45, 0.14);
+      border: 1px solid rgba(243, 189, 45, 0.45);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .field-lbl { display: block; color: var(--muted); font-size: 0.9rem; margin: 12px 0 6px; font-weight: 700; }
+    .msg { margin-top: 8px; font-size: 0.88rem; min-height: 20px; word-break: break-word; }
+    .msg.ok { color: var(--ok); font-weight: 700; }
+    .msg.err { color: var(--err); font-weight: 700; }
+
+    .top-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .top-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 19px;
+      padding: 11px 4px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .top-tab.active { background: var(--purple); color: #171229; }
+
+    .hero-card {
+      background: var(--purple);
+      color: #171229;
+      border-radius: 28px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .hero-title { font-size: 2.1rem; font-weight: 900; margin-top: 10px; }
+    .hero-sub {
+      margin: 8px auto 0;
+      max-width: 390px;
+      color: rgba(23, 18, 41, 0.88);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .three-bars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bar-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 12px 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bar-btn.active { border-color: var(--purple); background: var(--purple-soft); color: #fff; }
+    .bar-btn.gold-bar { border-color: rgba(243, 189, 45, 0.55); color: var(--gold); }
+
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--purple); }
+    .stat-lbl { margin-top: 6px; font-size: 0.86rem; color: var(--muted); }
+
+    .section-heading { font-size: 1.35rem; font-weight: 800; margin: 18px 0 12px; }
+
+    .sec-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 124px;
+    }
+    .sec-card:hover { border-color: rgba(155, 132, 243, 0.55); }
+    .sec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sec-title { font-size: 1.08rem; font-weight: 800; }
+    .sec-count { margin-top: 14px; font-size: 0.92rem; color: var(--muted); }
+    .meter { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .meter > i { display: block; height: 100%; width: 0%; background: var(--purple); }
+
+    .option {
+      width: 100%;
+      text-align: right;
+      margin-top: 10px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    .option.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.18); }
+    .option.bad { border-color: var(--err); background: rgba(248, 113, 113, 0.18); }
+
+    .notice {
+      background: var(--panel-2);
+      border: 1px solid rgba(243, 189, 45, 0.45);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+      color: #fde68a;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    .task-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .task-left { display: flex; align-items: center; gap: 10px; }
+    .task-done { text-decoration: line-through; opacity: 0.6; }
+    .mini-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-bottom: 10px; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+    .cal-weekdays div { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+    .cal-day {
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      min-height: 60px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+    .cal-day.today { border-color: var(--gold); }
+    .cal-day.done { border-color: var(--ok); }
+    .cal-day.missed { border-color: var(--err); }
+    .cal-day.rest { border-color: var(--rest); opacity: 0.8; }
+
+    .lb-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .mistake-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .formula-box {
+      background: var(--panel-2);
+      border-right: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      line-height: 1.65;
+    }
+    .zubda-empty {
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+    .zubda-bold { font-size: 1.3rem; font-weight: 900; line-height: 1.65; color: var(--gold); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- الخطوة 1 -->
+    <section id="authScreen" class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>المايسترو</h2>
+        <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
+      </div>
+      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم رقم جوالك وكلمة المرور.</p>
+
+      <label class="field-lbl" for="displayNameInput">اسمك في الصدارة</label>
+      <input id="displayNameInput" class="input" type="text" maxlength="20" placeholder="مثال: مراد، أبو خالد..." />
+
+      <label class="field-lbl" for="phoneInput">رقم الجوال</label>
+      <div class="row" style="flex-wrap:nowrap;">
+        <select id="countryCode" class="select" style="max-width:148px;">
+          <option value="+966">🇸🇦 السعودية (+966)</option>
+          <option value="+971">🇦🇪 الإمارات (+971)</option>
+          <option value="+965">🇰🇼 الكويت (+965)</option>
+          <option value="+974">🇶🇦 قطر (+974)</option>
+          <option value="+973">🇧🇭 البحرين (+973)</option>
+          <option value="+968">🇴🇲 عُمان (+968)</option>
+          <option value="+20">🇪🇬 مصر (+20)</option>
+          <option value="+1">🇺🇸 أمريكا (+1)</option>
+          <option value="+44">🇬🇧 بريطانيا (+44)</option>
+          <option value="+90">🇹🇷 تركيا (+90)</option>
+        </select>
+        <input id="phoneInput" class="input" type="tel" placeholder="5XXXXXXXX" />
+      </div>
+
+      <label class="field-lbl" for="passwordInput">كلمة المرور</label>
+      <input id="passwordInput" class="input" type="password" placeholder="6 أحرف فأكثر" />
+      <div id="authMsg" class="msg"></div>
+      <div id="otpBox" class="hidden">
+        <label class="field-lbl" for="otpInput">رمز التحقق</label>
+        <input id="otpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+        <button id="otpBtn" class="btn primary" style="margin-top:10px;" type="button">تأكيد الرمز</button>
+      </div>
+      <button id="resetPhoneBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور (ادخل برقمك وكلمة مرور جديدة)</button>
+
+      <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
+      <button id="guestEnterBtn" class="btn" style="margin-top:10px;" type="button">👀 دخول كزائر (معاينة المميزات)</button>
+    </section>
+
+    <!-- الخطوة 2 -->
+    <section id="examScreen" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h2>اختر اختبارك وموعدك</h2>
+        <span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span>
+      </div>
+      <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
+        <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
+        <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
+      </div>
+
+      <div id="examNotice" class="notice hidden"></div>
+
+      <div id="qudratDateBox" style="margin-top:14px;">
+        <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
+        <input id="examDate" class="input" type="date" />
+        <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
+      </div>
+
+      <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>
+    </section>
+
+    <!-- الخطوة 3 -->
+    <section id="maestroScreen" class="hidden">
+      <div id="guestBanner" class="guest-banner hidden">
+        <span style="font-size:0.88rem;font-weight:700;color:#fde68a;">أنت في وضع الزائر — جرّب المميزات ثم سجّل لحفظ ستريكك.</span>
+        <button id="guestRegisterBtn" class="mini-btn" style="background:var(--gold);color:#1c1505;border:none;" type="button">سجّل الآن</button>
+      </div>
+
+      <div class="top-bar">
+        <button id="tabTrain" class="top-tab active" type="button">🧮 تدرّب</button>
+        <button id="tabPlan" class="top-tab" type="button">📅 جدولي</button>
+        <button id="tabMistakes" class="top-tab" type="button">❌ أخطائي</button>
+        <button id="tabLeader" class="top-tab" type="button">🔥 الصدارة</button>
+      </div>
+
+      <div id="trainView">
+        <div class="hero-card">
+          <span class="gold-pill" style="cursor:default;">مولّد لا نهائي</span>
+          <div class="hero-title">المايسترو</div>
+          <div class="hero-sub">أسئلة متجددة بدون تكرار في 10 أقسام (سهل، متوسط، صعب، وتريكات)</div>
+        </div>
+
+        <div class="three-bars">
+          <button id="barTasees" class="bar-btn" type="button">تأسيس</button>
+          <button id="barTadreeb" class="bar-btn active" type="button">تدريب</button>
+          <button id="barZubda" class="bar-btn gold-bar" type="button">زبدة الكمي</button>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+          <button id="barQuant" class="btn active" type="button">قسم الكمي</button>
+          <button id="barVerbal" class="btn" type="button">قسم اللفظي</button>
+        </div>
+
+        <div id="barPanel" class="card hidden"></div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3>مهامي اليوم</h3>
+            <span id="myTasksBadge" class="streak-badge">0 / 0</span>
+          </div>
+          <div id="myTasksList"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-box">
+            <div id="statSolved" class="stat-num">0</div>
+            <div class="stat-lbl">سؤال حليته</div>
+          </div>
+          <div class="stat-box">
+            <div id="statAcc" class="stat-num">0%</div>
+            <div class="stat-lbl">دقتك</div>
+          </div>
+          <div class="stat-box">
+            <div id="statStreak" class="stat-num">0🔥</div>
+            <div class="stat-lbl">ستريكك</div>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;margin:18px 0 12px;">
+          <h3 class="section-heading" style="margin:0;">اختر القسم</h3>
+          <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
+        </div>
+        <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (10 أسئلة في 10 دقائق)</button>
+<div id="sectionsGrid" class="grid-2"></div>
+
+        <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
+      </div>
+
+      <div id="planView" class="hidden">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2>جدولي الذكي</h2>
+            <button id="planExamDateBtn" class="gold-pill" type="button">بدون موعد</button>
+            <input id="planExamDateInput" class="hidden" type="date" />
+          </div>
+
+          <label class="field-lbl">النوع</label>
+          <div class="grid-2">
+            <button id="planTypeTasees" class="btn" type="button">تأسيس</button>
+            <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
+          </div>
+
+          <label class="field-lbl">المصدر</label>
+          <button id="sourceDropdownBtn" class="btn" style="text-align:right;" type="button">المصدر: المنصف ▾</button>
+
+          <label class="field-lbl">الوحدة والعدد</label>
+          <div class="grid-2">
+            <select id="planUnitType" class="select">
+              <option value="أقسام">أقسام</option>
+              <option value="مقاطع">مقاطع</option>
+              <option value="صفحات">صفحات</option>
+              <option value="أسئلة">أسئلة</option>
+              <option value="بنوك">بنوك</option>
+            </select>
+            <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
+          </div>
+
+          <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
+          <div id="planMetaBox" class="notice"></div>
+        </div>
+
+        <div class="card">
+          <div class="cal-head">
+            <button id="prevMonthBtn" class="mini-btn" type="button">‹ السابق</button>
+            <div id="monthTitle" style="font-weight:800;display:flex;align-items:center;justify-content:center;"></div>
+            <button id="nextMonthBtn" class="mini-btn" type="button">التالي ›</button>
+          </div>
+          <button id="restTodayBtn" class="btn" style="margin-bottom:10px;" type="button">أخذ اليوم راحة</button>
+
+          <div class="cal-weekdays">
+            <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
+          </div>
+          <div id="calendarGrid" class="cal-grid" style="margin-top:6px;"></div>
+          <p style="font-size:0.82rem;margin-top:10px;">
+            اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.
+          </p>
+        </div>
+      </div>
+
+      <div id="mistakesView" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <h2>أخطائي</h2>
+          <span id="weakestTopicPill" class="streak-badge">لا توجد أخطاء</span>
+        </div>
+        <p id="mistakesSummary">كل سؤال تغلط فيه يتجمع هنا عشان تعيد حله وتثبّت فكرته.</p>
+        <div id="mistakesList"></div>
+      </div>
+
+      <div id="leaderView" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <h2>صدارة الستريك</h2>
+          <div class="row" style="gap:6px;">
+            <button id="refreshLeaderBtn" class="mini-btn" type="button">تحديث</button>
+            <span id="myStreakPill" class="streak-badge">0 يوم متواصل</span>
+          </div>
+        </div>
+        <p id="leaderStatus">الترتيب مباشر من طلاب الموقع: أولًا حسب الستريك، ثم عدد المهام المنجزة.</p>
+        <div id="leaderboardList"></div>
+      </div>
+    </section>
+
+    <section id="zubdaScreen" class="card hidden">
+      <div class="zubda-empty">
+        <div class="zubda-bold">قائمين على الملف والشرح.<br />وهذا القالب الأولي لزبدة الكمي:</div>
+      </div>
+      <div class="formula-box">
+        <strong>1. التغير المئوي:</strong> |الجديد − الأصلي| ÷ الأصلي × 100.
+        <br /><span style="color:var(--muted);">فخ شائع: خصم 20% ثم زيادة 20% ينقص 4% ولا يرجع كما كان.</span>
+      </div>
+      <div class="formula-box">
+        <strong>2. الجزء والكل:</strong> إذا أعطاك النسبة والجزء وطلب الكل، اقسم الجزء على النسبة ولا تضرب.
+      </div>
+      <button id="backFromZubdaBtn" class="btn" style="margin-top:14px;" type="button">العودة إلى المايسترو</button>
+    </section>
+
+    <section id="quizScreen" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <span id="quizMeta" style="color:var(--purple);font-weight:800;"></span>
+        <div class="row" style="gap:6px;">
+          <span id="quizDiff" class="diff-badge">متوسط</span>
+          <span id="quizProg" style="color:var(--gold);font-weight:800;"></span>
+        </div>
+      </div>
+      <h2 id="quizQ" style="margin-top:14px;font-size:1.15rem;line-height:1.6;"></h2>
+      <div id="quizOpts"></div>
+      <div id="quizExplain" class="notice hidden"></div>
+      <button id="nextQBtn" class="btn primary hidden" style="margin-top:14px;" type="button">سؤال جديد غير مكرر</button>
+      <button id="exitQBtn" class="btn" style="margin-top:10px;" type="button">العودة للأقسام</button>
+    </section>
+  </div>
+
+  <div id="sourceModal" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin-bottom:12px;">اختر المصدر</h3>
+      <button class="option" data-source-opt="المنصف" type="button">المنصف</button>
+      <button class="option" data-source-opt="المفكر" type="button">المفكر</button>
+      <button class="option" data-source-opt="عماد" type="button">عماد</button>
+      <button class="btn" style="margin-top:12px;" onclick="closeSourceModal()" type="button">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="dayModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 id="dayModalTitle">مهام اليوم</h3>
+        <button class="mini-btn" onclick="closeDayModal()" type="button">إغلاق</button>
+      </div>
+      <div id="dayModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const STORAGE_KEY = 'maestro_session_v7';
+    const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
+
+    const CLOUD_PHONE = 'https://cloudflare-dns.com/dns-query?name=MYMFYSC3.mailgw.net&type=MX';
+    const CONFIG = {
+      supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
+      supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
+      leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
+    };
+
+    const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+    let userId = null, cloudReady = false, pushTimer, lastSnap = '';
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays'];
+    const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+    const PHONE_ONLY_MODE = true; // الدخول برقم الجوال بدل البريد
+    const BLOCKED_DISPOSABLE_DOMAINS = new Set([
+      'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
+      'yopmail.com', 'trashmail.com', 'getnada.com', 'throwawaymail.com',
+      'fakeinbox.com', 'sharklasers.com', 'dispostable.com', 'mohmal.com'
+    ]);
+
+    const TYPO_DOMAIN_SUGGESTIONS = {
+      'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com',
+      'gnail.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotnail.com': 'hotmail.com',
+      'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com',
+      'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'iclod.com': 'icloud.com'
+    };
+
+    const SECTIONS = [
+      { id: 1, name: 'نسب مئوية', icon: '%', bank: 'percent' },
+      { id: 2, name: 'جبر', icon: '𝑥', bank: 'algebra' },
+      { id: 3, name: 'سرعة وزمن', icon: '🚗', bank: 'speed' },
+      { id: 4, name: 'هندسة', icon: '📐', bank: 'geometry' },
+      { id: 5, name: 'المتوسط', icon: '⚖️', bank: 'average' },
+      { id: 6, name: 'المتتاليات', icon: '🔢', bank: 'sequence' },
+      { id: 7, name: 'نسبة وتناسب', icon: '🍰', bank: 'ratio' },
+      { id: 8, name: 'خصم وربح', icon: '🏷️', bank: 'discount' },
+      { id: 9, name: 'مقارنات', icon: '📊', bank: 'compare' },
+      { id: 10, name: 'احتمالات', icon: '🎲', bank: 'probability' }
+    ];
+    const VERBAL_SECTIONS = [
+      { id: 101, name: 'التناظر اللفظي', icon: '🧩', bank: 'analogy' },
+      { id: 102, name: 'إكمال الجمل', icon: '✍️', bank: 'sentence' },
+      { id: 103, name: 'استيعاب المقروء', icon: '📖', bank: 'reading' },
+      { id: 104, name: 'المفردة الشاذة', icon: '🔍', bank: 'oddword' },
+      { id: 105, name: 'ارتباط الكلمات', icon: '🔗', bank: 'pairing' },
+      { id: 106, name: 'الخطأ السياقي', icon: '🎯', bank: 'contexterr' },
+      { id: 107, name: 'الجملة الواحدة', icon: '🧷', bank: 'cloze' }
+    ];
+    const ALL_SECTIONS = [...SECTIONS, ...VERBAL_SECTIONS];
+    const SEC = id => ALL_SECTIONS.find(s => s.id === id) || SECTIONS[0];
+    const isVerbal = id => Number(id) >= 101;
+    const VB = {
+      analogy: [
+        ['سهل', () => { const x = pick(A_PAIRS); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
+        ['متوسط', () => { const x = pick(A_PAIRS); return { q: `حدّد العلاقة: ${x[0]} : ${x[1]}`, answer: x[5], distractors: A_REL, exp: `بينهما ${x[5]}.` }; }]
+      ],
+      sentence: [
+        ['سهل', () => { const x = pick(S_FILL); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: `الأنسب ${x[1]}؛ ${x[3]}.` }; }],
+        ['متوسط', () => { const x = pick(S_FILL); return { q: `أي كلمة تكمل الجملة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      reading: [
+        ['سهل', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
+        ['متوسط', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nأي عنوان أنسب لهذا النص؟`, answer: x.a, distractors: x.d, exp: 'العنوان يعكس الفكرة العامة.' }; }],
+        ['صعب', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
+      ],
+      oddword: [
+        ['سهل', () => { const x = pick(O_SET); return { q: `المفردة الشاذة: ${shuffle(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+        ['متوسط', () => { const x = pick(O_SET); return { q: `ثلاث كلمات تشترك في معنى واحد، فما الكلمة المختلفة؟ ${shuffle(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
+      ],
+      pairing: [
+        ['سهل', () => { const x = pick(P_SET); return { q: `أي الكلمات الآتية لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['متوسط', () => { const x = pick(P_SET); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      contexterr: [
+        ['سهل', () => { const x = pick(C_ERR); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['صعب', () => { const x = pick(C_ERR); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      cloze: [
+        ['سهل', () => { const x = pick(K_SETS); return { q: `الفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['متوسط', () => { const x = pick(K_SETS); return { q: `اختر الفعل المناسب: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ]
+    };
+    function bankVerbal(section, level) {
+      const list = VB[section].filter(t => !level || t[0] === level);
+      for (let i = 0; list.length && i < 40; i++) {
+        const x = pick(list)[1]();
+        const opts = shuffle([x.answer, ...x.distractors.slice(0, 3)]);
+        const q = { sig: `${VERBAL_SECTIONS.find(v => v.bank === section).id}`, diff: level || pick(list)[0], q: x.q, opts, ans: opts.indexOf(x.answer), exp: x.exp };
+        if (new Set(opts).size === 4 && q.ans >= 0) return q;
+      }
+      return null;
+    }
+    function verbalLevelQuestion(secId) {
+      const sec = SEC(secId), level = pick(['سهل', 'متوسط', 'صعب']);
+      for (let i = 0; i < 4; i++) {
+        const x = bankVerbal(sec.bank, i < 2 ? level : null);
+        if (x && !(state.seenSignatures || []).includes(x.sig)) return x;
+      }
+      return bankVerbal(sec.bank, null);
+    }
+
+    const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayISO = () => toISO(new Date());
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const buildOptions = (correct, distractors) => {
+      const unique = [...new Set(distractors.map(String).filter(x => x !== String(correct)))];
+      let k = 1;
+      while (unique.length < 3) {
+        const candidate = typeof correct === 'number' ? correct + k * 5 : `${correct} (${k})`;
+        if (!unique.includes(String(candidate)) && String(candidate) !== String(correct)) unique.push(String(candidate));
+        k++;
+      }
+      const opts = shuffle([String(correct), ...unique.slice(0, 3)]);
+      return { opts, ans: opts.indexOf(String(correct)) };
+    };
+
+// ===== بنك الأسئلة المدمج (كمي + لفظي) =====
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const PB = a => a[R(0, a.length - 1)];
+const G = (a, b) => b ? G(b, a % b) : a;
+const F = (a, b) => `${a / G(a, b)}/${b / G(a, b)}`;
+const C = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
+const cmp = (a, b) => a > b ? C[0] : a < b ? C[1] : C[2];
+// q السؤال، a الجواب، d خيارات خاطئة شائعة، e الشرح
+const Q = (q, a, d, e) => ({ q, a, d, e });
+const T = {
+percent: [
+ ['سهل', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20; return Q(`ما قيمة ${p}% من ${n}؟`, p * n / 100, [n - p * n / 100, p * n / 100 + n / 20], `${n} × ${p} ÷ 100`); }],
+ ['متوسط', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20, x = p * n / 100; return Q(`إذا كان ${p}% من عدد يساوي ${x}، فما العدد؟`, n, [n + 20, n - x, n + x], `${x} ÷ ${p} × 100`); }],
+ ['تريكات', () => { const n = R(1, 20) * 100, p = R(1, 6) * 10, r = R(1, 6) * 10; return Q(`زاد العدد ${n} بنسبة ${p}% ثم نقص الناتج بنسبة ${r}%، فكم أصبح؟`, n * (100 + p) * (100 - r) / 1e4, [n * (100 + p - r) / 100, n], `النسبة الثانية تُحسب من الناتج الجديد: ${n * (100 + p) / 100} × ${100 - r} ÷ 100`); }]],
+algebra: [
+ ['سهل', () => { const a = R(2, 12), x = R(2, 20), b = R(1, 30); return Q(`إذا كان ${a}س + ${b} = ${a * x + b}، فما قيمة س؟`, x, [x + 1, x - 1, x + 2], `اطرح ${b} ثم اقسم على ${a}`); }],
+ ['متوسط', () => { const y = R(1, 20), x = y + R(1, 15); return Q(`إذا كان س + ص = ${x + y} و س − ص = ${x - y}، فما قيمة س × ص؟`, x * y, [(x + y) * (x - y), x * y + y, x * y - x], `س = ${x} و ص = ${y}`); }],
+ ['صعب', () => { const y = R(1, 20), x = y + R(2, 15); return Q(`إذا كان س² − ص² = ${x * x - y * y} و س − ص = ${x - y}، فما قيمة س + ص؟`, x + y, [x, x + y + 2, x + y - 1], `فرق مربعين: ${x * x - y * y} ÷ ${x - y}`); }]],
+speed: [
+ ['سهل', () => { const v = R(8, 28) * 5, t = R(2, 9); return Q(`سيارة سرعتها ${v} كم/س، كم ساعة تحتاج لقطع ${v * t} كم؟`, t, [t + 1, t - 1, t + 2], `الزمن = ${v * t} ÷ ${v}`); }],
+ ['متوسط', () => { const a = R(8, 22) * 5, b = a + R(1, 8) * 5, t = R(2, 6); return Q(`سيارتان المسافة بينهما ${(a + b) * t} كم، تتحركان باتجاه بعضهما بسرعة ${a} و ${b} كم/س. بعد كم ساعة تلتقيان؟`, t, [t + 1, t - 1, t + 2], `اجمع السرعتين: ${(a + b) * t} ÷ ${a + b}`); }],
+ ['صعب', () => { const a = R(6, 22) * 5, b = a + R(1, 10) * 5, h = R(1, 5), t = a * h / (b - a); return t % 1 || t > 15 ? null : Q(`انطلقت سيارة بسرعة ${a} كم/س، وبعد زمن قدره ${h} ساعة انطلقت خلفها ثانية بسرعة ${b} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟`, t, [t + h, t + 1, t + 2], `مسافة السبق ${a * h} ÷ فرق السرعتين ${b - a}`); }],
+ ['تريكات', () => { const a = R(4, 30) * 5, b = a + R(1, 24) * 5, v = 2 * a * b / (a + b); return v % 1 ? null : Q(`ذهب شخص بسرعة ${a} كم/س وعاد من الطريق نفسه بسرعة ${b} كم/س. ما متوسط سرعته للرحلة كاملة؟`, v, [(a + b) / 2, a, b], `2 × ${a} × ${b} ÷ ${a + b}، وليس متوسط السرعتين`); }]],
+geometry: [
+ ['سهل', () => { const w = R(2, 20), l = w + R(1, 15); return Q(`مستطيل محيطه ${2 * (w + l)} سم وطوله ${l} سم، فما مساحته بالسنتيمتر المربع؟`, w * l, [2 * (w + l), l * (w + l), w * l + l], `العرض ${w}، والمساحة ${l} × ${w}`); }],
+ ['متوسط', () => { const [a, b, c] = PB([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 12); return Q(`مثلث قائم طولا ضلعي القائمة ${a * k} سم و ${b * k} سم، فما طول الوتر بالسنتيمتر؟`, c * k, [(a + b) * k, (c + 1) * k, (c + 2) * k], `فيثاغورس: مضاعف ${a}، ${b}، ${c}`); }],
+ ['صعب', () => { const a = R(1, 8), b = R(a, 9), c = R(b, 12), s = a + b + c; return 180 % s || c === b ? null : Q(`النسبة بين زوايا مثلث ${a} : ${b} : ${c}، فما قياس أكبر زاوية بالدرجات؟`, 180 / s * c, [180 / s * b, 180 / s * (a + b), 180 / s * a], `الجزء = 180 ÷ ${s}`); }],
+ ['تريكات', () => { const s = R(2, 25), k = R(2, 6); return Q(`مربع طول ضلعه ${s} سم. إذا أصبح طول ضلعه ${k} أمثاله، فكم تزيد مساحته بالسنتيمتر المربع؟`, s * s * (k * k - 1), [s * s * k * k, s * s * k, s * s * (k - 1)], `المساحة الجديدة ${s * s * k * k} ناقص القديمة ${s * s}`); }]],
+average: [
+ ['سهل', () => { const m = R(10, 60), a = R(1, 9), b = R(1, 9); return Q(`ما متوسط الأعداد ${m - a}، ${m + a + b}، ${m - b}؟`, m, [m + 1, m - 1, m + 2], `المجموع ${3 * m} ÷ 3`); }],
+ ['متوسط', () => { const n = R(3, 9), m = R(10, 50), k = R(1, 6); return Q(`متوسط أعداد عددها ${n} هو ${m}. أُضيف إليها عدد فأصبح المتوسط ${m + k}، فما العدد المضاف؟`, m + k * (n + 1), [m + k, m + k * n, m + 2 * k], `المجموع الجديد ${(n + 1) * (m + k)} ناقص القديم ${n * m}`); }],
+ ['صعب', () => { const n = PB([3, 5, 7, 9]), m = R(6, 60) * 2; return Q(`مجموع أعداد زوجية متتالية عددها ${n} يساوي ${n * m}، فما أكبرها؟`, m + n - 1, [m, m + n + 1, m + n - 3], `الأوسط ${n * m} ÷ ${n} = ${m}`); }]],
+sequence: [
+ ['سهل', () => { const a = R(1, 30), d = R(2, 15); return Q(`ما الحد التالي: ${[0, 1, 2, 3].map(i => a + i * d).join('، ')}، ...؟`, a + 4 * d, [a + 5 * d, a + 4 * d + 1, a + 4 * d - 1], `نضيف ${d} كل مرة`); }],
+ ['متوسط', () => { const a = R(1, 20), d = R(2, 12), n = R(10, 40); return Q(`متتابعة حسابية حدها الأول ${a} وأساسها ${d}، فما الحد رقم ${n}؟`, a + (n - 1) * d, [a + n * d, n * d, a + (n - 2) * d], `${a} + ${n - 1} × ${d}`); }],
+ ['صعب', () => { const s = [R(1, 9)], r = R(2, 4), c = R(1, 9); for (let i = 0; i < 4; i++) s.push(s[i] * r + c); return Q(`ما الحد التالي: ${s.slice(0, 4).join('، ')}، ...؟`, s[4], [s[4] - c, s[4] + r, s[4] + c], `اضرب في ${r} ثم أضف ${c}`); }]],
+ratio: [
+ ['سهل', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(3, 40); return G(a, b) > 1 ? null : Q(`قُسم مبلغ ${(a + b) * k} ريال بين شخصين بنسبة ${a} : ${b}، فكم نصيب الأكبر؟`, b * k, [a * k, (b + 1) * k, (b - a) * k], `قيمة الجزء ${(a + b) * k} ÷ ${a + b} = ${k}`); }],
+ ['متوسط', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(2, 30); return G(a, b) > 1 ? null : Q(`النسبة بين عددين ${a} : ${b} والفرق بينهما ${(b - a) * k}، فما مجموعهما؟`, (a + b) * k, [b * k, a * k, (a + b + 1) * k], `قيمة الجزء ${(b - a) * k} ÷ ${b - a} = ${k}`); }],
+ ['صعب', () => { const w = R(2, 20), d = R(3, 30), x = R(2, 30), t = w * d / x; return t % 1 || x === w || t < 2 ? null : Q(`عدد العمال ${w} ينجزون عملًا في مدة ${d} يوم. إذا أصبح عددهم ${x} بالكفاءة نفسها، فكم يومًا يحتاجون؟`, t, [d * x / w, t + 1, t + 2], `تناسب عكسي: ${w} × ${d} ÷ ${x}`); }]],
+discount: [
+ ['سهل', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5; return Q(`سلعة سعرها ${n} ريال عليها خصم ${p}%، فكم سعرها بعد الخصم؟`, n * (100 - p) / 100, [n * p / 100, n - p, n * (105 - p) / 100], `${n} × ${100 - p} ÷ 100`); }],
+ ['متوسط', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5, s = n * (100 - p) / 100; return Q(`بعد خصم ${p}% أصبح سعر سلعة ${s} ريال، فكم سعرها الأصلي؟`, n, [s * (100 + p) / 100, n + 20, s + p], `${s} ÷ ${100 - p} × 100`); }],
+ ['تريكات', () => { const a = R(1, 7) * 10, b = R(1, 7) * 10, x = a + b - a * b / 100; return Q(`خصم ${a}% يليه خصم ${b}% على السعر الجديد، يعادل خصمًا واحدًا نسبته كم %؟`, x, [a + b, (a + b) / 2, x + 5], `المتبقي ${100 - x}% من السعر الأصلي`); }],
+ ['صعب', () => { const c = R(2, 40) * 20, p = R(1, 12) * 5; return Q(`اشترى تاجر سلعة بمبلغ ${c} ريال وباعها بمبلغ ${c * (100 + p) / 100} ريال، فما نسبة ربحه المئوية؟`, p, [p + 5, p + 10, c * p / 100], `الربح ÷ سعر الشراء ${c} × 100`); }]],
+compare: [
+ ['سهل', () => { const p = R(1, 19) * 5, n = R(1, 20) * 20, q = R(1, 19) * 5, m = R(1, 20) * 20; return p === q || n === m ? null : Q(`قارن: القيمة الأولى ${p}% من ${n}، القيمة الثانية ${q}% من ${m}`, cmp(p * n, q * m), C, `الأولى ${p * n / 100}، الثانية ${q * m / 100}`); }],
+ ['متوسط', () => { const a = R(1, 11), b = R(a + 1, 13), c = R(1, 11), d = R(c + 1, 13); return a === c && b === d ? null : Q(`قارن: القيمة الأولى ${a}/${b}، القيمة الثانية ${c}/${d}`, cmp(a * d, c * b), C, `الضرب التبادلي: ${a * d} مقابل ${c * b}`); }],
+ ['تريكات', () => { const k = R(2, 15), m = R(-20, 20); return Q(`إذا كان س² = ${k * k}، قارن: القيمة الأولى س، القيمة الثانية ${m}`, m > k ? C[1] : m < -k ? C[0] : C[3], C, `س قد تكون ${k} أو −${k}`); }]],
+probability: [
+ ['سهل', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال أن تكون حمراء؟`, F(r, s), [F(b, s), F(r, b + g), F(b + g, s)], `${r} من ${s}`); }],
+ ['متوسط', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال ألا تكون زرقاء؟`, F(r + g, s), [F(b, s), F(r, s), F(g, s)], `${r + g} من ${s}`); }],
+ ['صعب', () => { const r = R(2, 15), b = R(2, 15), s = r + b; return Q(`صندوق فيه ${r} كرات حمراء و ${b} زرقاء. سُحبت كرتان دون إرجاع، ما احتمال أن تكونا حمراوين؟`, F(r * (r - 1), s * (s - 1)), [F(r * r, s * s), F(r, s), F(r - 1, s - 1)], `${r}/${s} × ${r - 1}/${s - 1}`); }]]
+};
+const KEY = 'maestro_seen_v2';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const seen = {};
+const bankShuffle = a => { for (let i = a.length - 1; i; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let a = 5381, b = 52711; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a, 33) ^ x; b = Math.imul(b, 31) ^ x; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+function next(section, level) {
+  const list = T[section].filter(t => !level || t[0] === level);
+  const used = seen[section] ||= new Set(store[section] || []);
+  for (let i = 0; list.length && i < 5000; i++) {
+    const [lv, make] = PB(list), x = make();
+    if (!x) continue;
+    const id = hash(x.q);
+    if (used.has(id)) continue;
+    const opts = new Set([x.a]);
+    for (const d of x.d) if (opts.size < 4 && (typeof d === 'string' || (d > 0 && d % 1 === 0))) opts.add(d);
+    for (let k = 1; opts.size < 4; k++) opts.add(typeof x.a === 'number' ? x.a + k : F(k, k + 4));
+    used.add(id);
+    store[section] = [...used];
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {}
+    const options = section === 'compare' ? C : bankShuffle([...opts]);
+    return { id, section, level: lv, question: x.q, options, correctIndex: options.indexOf(x.a), explanation: x.e };
+  }
+  return null; // انتهت الأسئلة الجديدة
+}
+function reset(section) { delete store[section]; delete seen[section]; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+
+// ===== بنك اللفظي: قوالب تولّد أسئلة جديدة بأرقام وكلمات متغيرة =====
+const VERB_NAMES = ['أحمد','خالد','سعود','نورة','ليان','فهد','ريم','عبدالله','سارة','يوسف','مي','حسن'];
+const VERB_PLACES = ['المكتبة','المدرسة','المستشفى','المطار','السوق','المعمل','الحديقة','الملعب','الميناء','المصنع'];
+const VERB_VERBS = ['قرأ','كتب','شرح','بنى','أصلح','نظّم','حلّل','قاد','زرع','درّب'];
+const VERB_OBJECTS = ['الدرس','التقرير','المشكلة','الآلة','الخطة','البحث','المباراة','الرحلة','السؤال','التجربة'];
+const BANKV = {
+  analogy: [
+    ['سهل', () => { const x = PB(VA); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
+    ['متوسط', () => { const x = PB(VA); return { q: `حدّد العلاقة بين: ${x[0]} و ${x[1]}`, answer: x[5], distractors: VA_REL, exp: `بينهما ${x[5]}.` }; }],
+    ['صعب', () => { const x = PB(VA); return { q: `${x[0]} : ${x[1]} = ؟ : ${x[3]}`, answer: x[2], distractors: [x[0], x[1], PB(VA)[0]], exp: `نفس العلاقة معكوسة: ${x[5]}.` }; }]
+  ],
+  sentence: [
+    ['سهل', () => { const x = PB(VS); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+    ['متوسط', () => { const x = PB(VS); return { q: `الكلمة الأنسب للفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+    ['صعب', () => { const x = PB(VS); return { q: `أكمل الجملة أكمل إكمال: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+  ],
+  reading: [
+    ['سهل', () => { const x = PB(VR); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
+    ['متوسط', () => { const x = PB(VR); return { q: `${x.p}\n\nأي عنوان أنسب لهذا النص؟`, answer: x.a, distractors: x.d, exp: 'العنوان يعكس الفكرة العامة.' }; }],
+    ['صعب', () => { const x = PB(VR); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
+  ],
+  oddword: [
+    ['سهل', () => { const x = PB(VO); return { q: `المفردة الشاذة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+    ['متوسط', () => { const x = PB(VO); return { q: `ثلاث كلمات تشترك في معنى، فما المختلفة؟ ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+    ['صعب', () => { const x = PB(VP2); return { q: `أي كلمة لا تنتمي للمجموعة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
+  ],
+  pairing: [
+    ['سهل', () => { const x = PB(VP); return { q: `أي الكلمات لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+    ['متوسط', () => { const x = PB(VP); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+    ['صعب', () => { const x = PB(VP); return { q: `ما الرابط الذي يجمع: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+  ],
+  contexterr: [
+    ['سهل', () => { const x = PB(VC); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+    ['صعب', () => { const x = PB(VC); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+  ],
+  cloze: [
+    ['سهل', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS), pl = PB(VERB_PLACES); return { q: `لم ___ ${n} ${o} في ${pl}.`, answer: v + 'ْ'.repeat(v.slice(-1) !== 'ى' ? 1 : 0), distractors: [v + 'ُ', v.slice(0, -1), 'سوف ' + v], exp: 'لم تجزم الفعل، فيسكن آخره.' }; }],
+    ['متوسط', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS); return { q: `كان ${n} قد ___ ${o} قبل وصول الفريق.`, answer: 'أنجزَ', distractors: ['أنجزْ', 'ينجز', 'إنجاز'], exp: 'بعد «قد» يأتي الفعل الماضي.' }; }],
+    ['صعب', () => { const n = PB(VERB_NAMES), pl = PB(VERB_PLACES); return { q: `سوف ___ ${n} إلى ${pl} غدًا.`, answer: 'يذهبُ', distractors: ['يذهبْ', 'ذهب', 'ذهاب'], exp: 'سوف تبقي المضارع مرفوعًا.' }; }]
+  ]
+};
+const VA = [
+  ['سيف','غمد','قلم','جراب',['ورقة','محبرة','ممحاة'],'آلة وحافظها'],
+  ['عالم','مختبر','طبيب','مستشفى',['صيدلية','تمريض','عملية'],'مكان العمل'],
+  ['ماء','عطش','طعام','جوع',['شرب','شبع','ملح'],'يزيل الحاجة'],
+  ['شمس','نهار','قمر','ليل',['نجم','سماء','صبح'],'مصدر الضوء وزمنه'],
+  ['بذرة','نبتة','بيضة','طائر',['عش','قشرة','مرقاب'],'مرحلة العمر'],
+  ['قاضٍ','حكم','مدرب','تدريب',['لاعب','ملعب','فوز'],'إصدار قرار'],
+  ['مطرقة','حديد','منشار','خشب',['مسمار','نجار','ورشة'],'أداة ومادتها'],
+  ['قفاز','يد','حذاء','قدم',['جورب','مشي','رِجل'],'ما يلبس على العضو'],
+  ['مستمع','إصغاء','مشاهد','متابعة',['نظارة','مقعد','شاشة'],'فعل الحواس'],
+  ['ديك','صياح','أسد','زئير',['غزال','ركض','فرو'],'صوت الحيوان'],
+  ['قصر','أمير','خلية','نحلة',['عسل','أزيز','شمع'],'مأوى ومالكه'],
+  ['صاروخ','وقود','سيارة','بنزين',['طريق','عجلة','سائق'],'ما يمنح الحركة'],
+  ['نهر','جدول','بحر','خليج',['محيط','شاطئ','سفينة'],'تدرّج المساحة'],
+  ['معلمة','درس','ممرضة','حقنة',['دواء','سرير','طبيب'],'خدمة عملها'],
+  ['ساعة','وقت','ميزان','وزن',['طول','حرارة','كتلة'],'وحدة القياس'],
+  ['ثمرة','شجرة','حبة','سنبلة',['حقل','ماء','تراب'],'ما تنتجه النبتة'],
+  ['مفتاح','باب','كلمة مرور','حساب',['شبكة','هاتف','صورة'],'أداة الوصول'],
+  ['فنان','لوحة','شاعر','قصيدة',['قافية','كتاب','ورق'],'إنتاجه'],
+  ['ثلج','برودة','نار','حرارة',['ضوء','دخان','حطب'],'أثر مباشر'],
+  ['رصيف','شارع','ضفة','نهر',['سفينة','ماء','مرسى'],'محاذاة وموقع'],
+  ['معلّم','سبورة','خطاط','قلم',['ورق','مكتب','حبر'],'أداة مهنته'],
+  ['بحّار','مرساة','نجّار','منشار',['خشب','مسمار','ورشة'],'أداة مهنته']
+];
+const VA_REL = ['آلة وحافظها','سبب ونتيجة','جزء وكل','متضادان'];
+const VS = [
+  ['كان القائد ___ على جنوده.','حريصًا',['حرصًا','حرص','حارص'],'خبر كان منصوب بالفتحة.'],
+  ['لم ___ الطالب الدرس.','يُذاكرْ',['يذاكر','يذاكرُ','ذاكر'],'لم تجزم الفعل، والمضارع المجزوم ساكن الآخر.'],
+  ['إنّ الطلاب ___.','مجتهدون',['مجتهدين','مجتهدًا','مجتهد'],'اسم إن مرفوع بالواو.'],
+  ['إنّ المعلمين ___ في الشرح.','متمكنين',['متمكنون','متمكنًا','متمكن'],'اسم إن منصوب بالياء.'],
+  ['بين الفريقين ___ قوي.','تنافسٌ',['تنافسًا','تنافس','تنافسون'],'الفاعل مرفوع بالضمة.'],
+  ['سافر أخي ___ أبيه.','مع',['عن','في','من'],'المعنى يقتضي المصاحبة.'],
+  ['نجح الطالب ___ اجتهاد.','بسبب',['من','إلى','على'],'سببية النجاح.'],
+  ['كان الجو ___ فخرجنا.','معتدلًا',['معتدل','معتدلٌ','اعتدال'],'خبر كان منصوب.'],
+  ['___ أفضل من الكسل.','العملُ',['العملَ','العملِ','العملْ'],'المبتدأ مرفوع.'],
+  ['ما ___ أحدًا.','رأيت',['رأى','رأوا','ترى'],'تاء الفاعل للمتكلم.'],
+  ['لا ___ في الامتحان.','تتسرّعْ',['تتسرّعُ','تسرّع','متسرّع'],'لا الناهية تجزم المضارع.'],
+  ['كلما ___ الوقت زاد الإنجاز.','نظّمنا',['ننظم','منظّم','تنظيم'],'كلما تجزم فعلين ماضيين.']
+];
+const VR = [
+  { p:'الماء نعمة لا تُقدَّر بثمن، فبه تحيا الأرض والأنفس، ومن دون ترشيد استهلاكه تتعرض البلاد للجفاف، ولهذا دعت الجهات المعنية إلى نشر الوعي بأهمية كل قطرة.', a:'الترشيد ضرورة للحفاظ على الماء', i:'نشر الوعي مسؤولية مشتركة', d:['تاريخ آبار المدينة','أنواع الصخور','أسعار المياه','طريقة حفر الآبار'] },
+  { p:'القراءة تبني العقل كما تبني الرياضة الجسد، ومن يقرأ كثيرًا يجد في نفسه قدرة أكبر على التعبير وترتيب الأفكار، ولو كانت الكتب قليلة في بدايته فإنه سرعان ما يجد طريقه.', a:'أثر القراءة في بناء العقل', i:'البداية القليلة لا تمنع التقدم', d:['أسعار الكتب','أنواع المكتبات','تجارة الورق','عدد صفحات الكتب'] },
+  { p:'في المدينة القديمة بقي الحيّ على حاله؛ الطريق ضيق والحجر صغير، ورغم ذلك صار مقصدًا للزوار بعد أن رُمم، إذ رأى فيه الناس ذاكرةً لا يجمعها كتاب.', a:'الحي القديم رمز للذاكرة', i:'الترميم أحيا المكان', d:['تكلفة الترميم','خرائط المدن','أسماء المقاولين','عدد المتاجر'] },
+  { p:'العمل الجماعي يوزّع الجهد ويسرّع الإنجاز، لكنه يشترط وضوح المهمة وتوزيع الأدوار؛ وكم من فريق قوي ضاع وقته لأن الأدوار كانت متداخلة.', a:'وضوح الأدوار شرط للعمل الجماعي', i:'الفريق القوي قد يفشل دون تنظيم', d:['عدد أعضاء الفريق','أنواع الشركات','أجور الموظفين','أسماء القادة'] },
+  { p:'الصبر مفتاح الفرج؛ فمن ثابر على عمله وجد ثمرته ولو تأخرت، ومن استعجل النتائج ضاع جهده في الطريق، والتجارب تدل على أن الخطوات الصغيرة المتتابعة تبلغ ما لا تبلغه القفزة الواحدة.', a:'المثابرة تبلغ ما لا تبلغه القفزة', i:'الخطوات الصغيرة المتتابعة فعّالة', d:['سرعة الإنجاز','عدد الخطوات','تقسيم الوقت','أنواع الأعمال'] }
+];
+const VO = [
+  [['شجاع','جسور','مقدام','جَبان'],'جَبان','جَبان ضد الجرأة، وبقية الكلمات مترادفة.'],
+  [['كثير','وفير','غزير','شحيح'],'شحيح','شحيح ضد الكثرة.'],
+  [['عالم','فقيه','باحث','جاهل'],'جاهل','جاهل ضد العالِم.'],
+  [['صعب','عسير','شديد','هيّن'],'هيّن','هيّن ضد الصعوبة.'],
+  [['طويل','ممتد','باسق','قصير'],'قصير','قصير ضد الطول.'],
+  [['سريع','عاجل','وشيك','بطيء'],'بطيء','بطيء ضد السرعة.'],
+  [['غني','ثري','موسر','فقير'],'فقير','فقير ضد الغنى.'],
+  [['ذكي','نبيه','فَطِن','غافل'],'غافل','غافل ضد الفطنة.']
+];
+const VP2 = [
+  [['نجّار','حدّاد','خيّاط','طبيب'],'طبيب','البقية حرف يدوية.'],
+  [['مطرقة','منشار','مقص','قلم'],'قلم','البقية أدوات قص أو طرق.'],
+  [['تفاح','برتقال','عنب','جزر'],'جزر','الجزر خضار لا فاكهة.'],
+  [['ماء','حليب','عصير','رمل'],'رمل','الرمل ليس شرابًا.'],
+  [['يناير','مارس','يوليو','رمضان'],'رمضان','رمضان شهر هجري لا ميلادي.']
+];
+const VP = [
+  ['أدوات الكتابة','مسمار',['قلم','محبرة','ممحاة'],'المسمار أداة نجارة لا كتابة.'],
+  ['أدوات المطبخ','منشار',['مِلعقة','قدر','مقلاة'],'المنشار أداة نجارة.'],
+  ['وسائل النقل','مرقاب',['قطار','طائرة','سفينة'],'المرقاب أداة رصد.'],
+  ['فصول السنة','رمضان',['ربيع','صيف','شتاء'],'رمضان شهر لا فصلًا.'],
+  ['أعضاء النطق','أذن',['لسان','شفتان','حنجرة'],'الأذن للسمع لا للنطق.'],
+  ['مصادر الطاقة','حديد',['نفط','غاز','فحم'],'الحديد مادة بناء.'],
+  ['وحدات القياس','ريال',['متر','كيلوغرام','لتر'],'الريال عملة لا وحدة قياس.']
+];
+const VC = [
+  ['قرأت كتابٌ مفيد','كتابٌ',['قرأت','مفيد','الكتاب'],'الصواب: كتابًا، مفعول به منصوب.'],
+  ['ذهبوا الطلاب إلى المدرسة','ذهبوا',['الطلاب','إلى','المدرسة'],'الصواب: ذهب الطلاب؛ الفعل يطابق الفاعل في التقديم.'],
+  ['هذا الكتب جديدة','هذا',['الكتب','جديدة','هذا الكتب'],'الصواب: هذه الكتب جديدة.'],
+  ['إن الطالب مجتهدٌ','مجتهدٌ',['إن','الطالب','إن الطالب مجتهدٌ'],'الصواب: مجتهدًا؛ اسم إن منصوب.'],
+  ['كان الطلاب حاضرين','حاضرين',['كان','الطلاب','حاضرين'],'الصواب: حاضرون؛ خبر كان مرفوع.']
+];
+const S = a => { const b=[...a]; for(let i=b.length-1;i;i--){const j=R(0,i);[b[i],b[j]]=[b[j],b[i]];} return b; };
+globalThis.MaestroBank.V = BANKV;
+
+globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[s].map(t => t[0]))], next, reset, _T: T, V: TV };
+
+    // ===== قوالب اللفظي وربطها بالبنك =====
+    const A_PAIRS = [
+      ['سيف', 'غمد', 'قلم', 'جراب', ['ورقة', 'محبرة', 'ممحاة'], 'آلة وحافظها'],
+      ['عالم', 'مختبر', 'طبيب', 'مستشفى', ['صيدلية', 'تمريض', 'عملية'], 'مكان العمل'],
+      ['ماء', 'عطش', 'طعام', 'جوع', ['شرب', 'شبع', 'ملح'], 'يزيل الحاجة'],
+      ['شمس', 'نهار', 'قمر', 'ليل', ['نجم', 'سماء', 'صبح'], 'مصدر الضوء وزمنه'],
+      ['بذرة', 'نبتة', 'بيضة', 'طائر', ['عش', 'قشرة', 'عفش'], 'مرحلة العمر'],
+      ['قاضٍ', 'حكم', 'مدرب', 'تدريب', ['لاعب', 'ملعب', 'فوز'], 'إصدار قرار'],
+      ['مطرقة', 'حديد', 'منشار', 'خشب', ['مسمار', 'نجار', 'ورشة'], 'أداة ومادتها'],
+      ['قفاز', 'يد', 'حذاء', 'قدم', ['جورب', 'مشي', 'رِجل'], 'ما يلبس على العضو'],
+      ['مستمع', 'إصغاء', 'مشاهد', 'متابعة', ['نظارة', 'مقعد', 'شاشة'], 'فعل الحواس'],
+      ['ديك', 'صياح', 'أسد', 'زئير', ['غزال', 'ركض', 'فرو'], 'صوت الحيوان'],
+      ['قصر', 'أمير', 'خلية', 'نحلة', ['عسل', 'أزيز', 'شمع'], 'مأوى ومالكه'],
+      ['صاروخ', 'وقود', 'سيارة', 'بنزين', ['طريق', 'عجلة', 'سائق'], 'ما يمنح الحركة'],
+      ['نهر', 'جدول', 'بحر', 'خليج', ['محيط', 'شاطئ', 'سفينة'], 'تدرّج المساحة'],
+      ['معلمة', 'درس', 'ممرضة', 'حقنة', ['دواء', 'سرير', 'طبيب'], 'خدمة عملها'],
+      ['ساعة', 'وقت', 'ميزان', 'وزن', ['طول', 'حرارة', 'كتلة'], 'وحدة القياس'],
+      ['ثمرة', 'شجرة', 'حبة', 'سنبلة', ['حقل', 'ماء', 'تراب'], 'ما تنتجه النبتة'],
+      ['مفتاح', 'باب', 'كلمة مرور', 'حساب', ['شبكة', 'هاتف', 'صورة'], 'أداة الوصول'],
+      ['فنان', 'لوحة', 'شاعر', 'قصيدة', ['قافية', 'كتاب', 'ورق'], 'إنتاجه'],
+      ['ثلج', 'برودة', 'نار', 'حرارة', ['ضوء', 'دخان', 'حطب'], 'أثر مباشر'],
+      ['رصيف', 'شارع', 'ضفة', 'نهر', ['سفينة', 'ماء', 'مرسى'], 'محاذاة وموقع']
+    ];
+    const A_REL = ['آلة وحافظها', 'سبب ونتيجة', 'جزء وكل', 'متضادان'];
+    const S_FILL = [
+      ['كان القائد ___ على جنوده.', 'حريصًا', ['حرصًا', 'حرص', 'حارص'], 'خبر كان منصوب بالفتحة.'],
+      ['لم ___ الطالب الدرس.', 'يُذاكرْ', ['يذاكر', 'يذاكرُ', 'ذاكر'], 'لم تجزم الفعل، والمضارع المجزوم ساكن الآخر.'],
+      ['إنّ الطلاب ___.', 'مجتهدون', ['مجتهدين', 'مجتهدًا', 'مجتهد'], 'اسم إن مرفوع بالواو.'],
+      ['إنّ المعلمين ___ في الشرح.', 'متمكنين', ['متمكنون', 'متمكنًا', 'متمكن'], 'اسم إن منصوب بالياء.'],
+      ['بين الفريقين ___ قوي.', 'تنافسٌ', ['تنافسًا', 'تنافس', 'تنافسون'], 'الفاعل مرفوع بالضمة.'],
+      ['سافر أخي ___ أبيه.', 'مع', ['عَنْ', 'في', 'مِن'], 'المعنى يقتضي المصاحبة.'],
+      ['نجح الطالب ___ اجتهاد.', 'بسبب', ['من', 'إلى', 'على'], 'سببيه النجاح.'],
+      ['كان الجو ___ فخرجنا.', 'معتدلًا', ['معتدل', 'معتدلٌ', 'اعتدال'], 'خبر كان منصوب.'],
+      ['___ أفضل من الكسل.', 'العملُ', ['العملَ', 'العملِ', 'العملْ'], 'المبتدأ مرفوع.'],
+      ['ما ___ أحدًا.', 'رأيت', ['رأى', 'رأوا', 'ترى'], 'تاء الفاعل للمتكلم.']
+    ];
+    const R_MAIN = [
+      { p: 'الماء نعمة لا تُقدَّر بثمن، فبه تحيا الأرض والأنفس، ومن دون ترشيد استهلاكه تتعرض البلاد للجفاف، ولهذا دعت الجهات المعنية إلى نشر الوعي بأهمية كل قطرة.', a: 'الترشيد ضرورة للحفاظ على الماء', i: 'نشر الوعي مسؤولية مشتركة', d: ['تاريخ آبار المدينة', 'أنواع الصخور', 'أسعار المياه', 'طريقة حفر الآبار'] },
+      { p: 'القراءة تبني العقل كما تبني الرياضة الجسد، ومن يقرأ كثيرًا يجد في نفسه قدرة أكبر على التعبير وترتيب الأفكار، ولو كانت الكتب قليلة في بدايته فإنه سرعان ما يجد طريقه.', a: 'أثر القراءة في بناء العقل', i: 'البداية القليلة لا تمنع التقدم', d: ['أسعار الكتب', 'أنواع المكتبات', 'تجارة الورق', 'عدد صفحات الكتب'] },
+      { p: 'في المدينة القديمة بقي الحيّ على حاله؛ الطريق ضيق والحجر صغير، ورغم ذلك صار مقصدًا للزوار بعد أن رُمم، إذ رأى فيه الناس ذاكرةً لا يجمعها كتاب.', a: 'الحي القديم رمز للذاكرة', i: 'الترميم أحيا المكان', d: ['تكلفة الترميم', 'خرائط المدن', 'أسماء المقاولين', 'عدد المتاجر'] },
+      { p: 'العمل الجماعي يوزّع الجهد ويسرّع الإنجاز، لكنه يشترط وضوح المهمة وتوزيع الأدوار؛ وكم من فريق قوي ضاع وقته لأن الأدوار كانت متداخلة.', a: 'وضوح الأدوار شرط للعمل الجماعي', i: 'الفريق القوي قد يفشل دون تنظيم', d: ['عدد أعضاء الفريق', 'أنواع الشركات', 'أجور الموظفين', 'أسماء القادة'] }
+    ];
+    const O_SET = [
+      [['شجاع', 'جسور', 'مقدام', 'جَبَان'], 'جبان', 'جبان ضد الجرأة، وبقية الكلمات مترادفة.'],
+      [['كثير', 'وفير', 'غزير', 'شحيح'], 'شحيح', 'شحيح ضد الكثرة.'],
+      [['عالم', 'فقيه', 'باحث', 'جاهل'], 'جاهل', 'جاهل ضد العالِم.'],
+      [['صعب', 'عسير', 'شديد', 'هيّن'], 'هيّن', 'هيّن ضد الصعوبة.'],
+      [['طويل', 'ممتد', 'باسق', 'قصير'], 'قصير', 'قصير ضد الطول.'],
+      [['سريع', 'عاجل', 'وشيك', 'بطيء'], 'بطيء', 'بطيء ضد السرعة.'],
+      [['غني', 'ثري', 'موسر', 'فقير'], 'فقير', 'فقير ضد الغنى.']
+    ];
+    const P_SET = [
+      ['أدوات الكتابة', 'مسمار', ['قلم', 'محبرة', 'ممحاة'], 'المسمار أداة نجارة لا كتابة.'],
+      ['أدوات المطبخ', 'منشار', ['مِلعقة', 'قدر', 'مقلاة'], 'المنشار أداة نجارة.'],
+      ['وسائل النقل', 'مرقاب', ['قطار', 'طائرة', 'سفينة'], 'المرقاب أداة رصد.'],
+      ['فصول السنة', 'رمضان', ['ربيع', 'صيف', 'شتاء'], 'رمضان شهر لا فصلًا.'],
+      ['أعضاء النطق', 'أذن', ['لسان', 'شفتان', 'حنجرة'], 'الأذن للسمع لا للنطق.'],
+      ['مصادر الطاقة', 'حديد', ['نفط', 'غاز', 'فحم'], 'الحديد مادة بناء.'],
+      ['وحدات القياس', 'ريال', ['متر', 'كيلوغرام', 'لتر'], 'الريال عملة لا وحدة قياس.']
+    ];
+    const C_ERR = [
+      ['قرأت كتابٌ مفيد', 'كتابٌ', ['قرأت', 'مفيد', 'الكتاب'], 'الصواب: كتابًا، مفعول به منصوب.'],
+      ['ذهبوا الطلاب إلى المدرسة', 'ذهبوا', ['الطلاب', 'إلى', 'المدرسة'], 'الصواب: ذهب الطلاب؛ الفعل يطابق الفاعل في التقديم.'],
+      ['هذا الكتب جديدة', 'هذا', ['الكتب', 'جديدة', 'هذا الكتب'], 'الصواب: هذه الكتب جديدة.'],
+      ['المعلمون مجتهدون في عملهم دائمًا', 'المعلمون', ['مجتهدون', 'عملهم', 'دائمًا'], 'الجملة سليمة، والخطأ المقصود في التقديم.', 'الجملة صحيحة أصلًا.'],
+      ['إن الطالب مجتهدٌ', 'مجتهدٌ', ['إن', 'الطالب', 'إن الطالب مجتهدٌ'], 'الصواب: مجتهدًا؛ اسم إن منصوب.'],
+      ['كان الطلاب حاضرين', 'حاضرين', ['كان', 'الطلاب', 'حاضرين'], 'الصواب: حاضرون؛ خبر كان مرفوع.']
+    ];
+    const K_SETS = [
+      ['لم ___ اللاعب الكرة.', 'يُسددْ', ['يسدد', 'سدد', 'تسديد'], 'مضارع مجزوم ساكن الآخر.'],
+      ['سوف ___ المسافر غدًا.', 'يسافرُ', ['يسافرْ', 'سافر', 'سفر'], 'سوف تبقي المضارع مرفوعًا.'],
+      ['الطلاب ___ في القاعة.', 'يجلسون', ['يجلسوا', 'يجلس', 'جلوس'], 'الفعل مرفوع بثبوت النون.'],
+      ['لمّا ___ الوقت.', 'يحنِ', ['يحن', 'حان', 'حنين'], 'الفعل المنقوص تُحذف ياؤه.']
+    ];
+
+    // ===== المولّد الجديد: بنك أسئلة ضخم بدون تكرار =====
+    const bankCtx = () => {
+      const split = (state.seenSignatures || []).filter(x => typeof x === 'string' && x.includes(':'));
+      const part = k => split.filter(x => x.startsWith(k + ':'));
+      return {
+        percent: part('p'), algebra: part('a'), speed: part('s'), geometry: part('g'), average: part('v'),
+        sequence: part('q'), ratio: part('r'), discount: part('d'), compare: part('c'), probability: part('b'),
+        analogy: part('y'), sentence: part('n'), reading: part('t'), oddword: part('o'),
+        pairing: part('i'), contexterr: part('u'), cloze: part('z')
+      };
+    };
+    const bankChecked = q => {
+      const list = [String(q.answer), ...q.options.map(String)];
+      if (new Set(list).size !== list.length) return false;
+      if (typeof q.answer === 'number' && (!Number.isFinite(q.answer) || q.answer <= 0 || q.answer % 1 !== 0)) return false;
+      return true;
+    };
+    function bankQuestion(section, level) {
+      if (!window.MaestroBank) return null;
+      const ctx = bankCtx();
+      for (let i = 0; i < 60; i++) {
+        const raw = MaestroBank.next(section, ctx[section], level);
+        if (!raw || !bankChecked(raw)) continue;
+        const opts = raw.options.slice(0, 4).map(String);
+        return { sig: `${section === 'probability' ? 'b' : section[0]}:${raw.id}`, diff: raw.level, q: raw.question, opts, ans: opts.indexOf(String(raw.answer)), exp: raw.explanation };
+      }
+      return null;
+    }
+    const sectionKey = id => (SECTIONS.find(s => s.id === id) || {}).bank || null;
+
+    // مولّد أسئلة واسع ومتنوع بدون تكرار
+    function generateQuestionForSection(secId) {
+      return solveQuestion(sectionKey(secId) || 'percent', null, secId) || fallbackQuestion(secId);
+    }
+
+    // قوالب بأرقام واسعة عشان ما تتكرر الأسئلة
+    function wideQuestion(id) {
+      const make = (key, diff, q, right, wrong, exp) => ({ sig: `${id}-x-${key}`, diff, q, exp, ...buildOptions(right, wrong) });
+      const a = randInt(2, 9), b = randInt(2, 11), k = randInt(2, 15);
+      if (id === 1) { const p = 5 * randInt(1, 19), n = 20 * randInt(2, 60), r = p * n / 100;
+        return make(`${p}-${n}`, 'سهل', `ما قيمة ${p}% من ${n}؟`, r, [r + 10, r + n / 20, r * 2], `${p} ÷ 100 × ${n} = ${r}.`); }
+      if (id === 3) { const v = randInt(35, 140), t = randInt(2, 9);
+        return make(`${v}-${t}`, 'متوسط', `قطعت سيارة ${v * t} كم في ${t} ساعات بسرعة ثابتة، ما سرعتها (كم/س)؟`, v, [v + 5, v - 5, v + 10], `${v * t} ÷ ${t} = ${v}.`); }
+      if (id === 4) { const w = randInt(3, 25), l = w + randInt(1, 25);
+        return make(`${l}-${w}`, 'متوسط', `مستطيل محيطه ${2 * (l + w)} سم وطوله ${l} سم، ما مساحته (سم²)؟`, l * w, [l * w + l, 2 * (l + w), l * l], `العرض = ${l + w} − ${l} = ${w}، المساحة = ${l * w}.`); }
+      if (id === 5) { const m = randInt(20, 60), x = m + randInt(-9, 9), y = m + randInt(-9, 9), z = 3 * m - x - y;
+        return make(`${m}-${x}-${y}`, 'متوسط', `متوسط ثلاثة أعداد ${m}، اثنان منها ${x} و ${y}، فما الثالث؟`, z, [z + 3, z - 3, m === z ? z + 6 : m], `${3 * m} − ${x} − ${y} = ${z}.`); }
+      if (id === 6) { const f = randInt(2, 30), d = randInt(2, 12), n = randInt(8, 20), r = f + (n - 1) * d;
+        return make(`${f}-${d}-${n}`, 'صعب', `متتالية حدها الأول ${f} وأساسها ${d}، ما حدها رقم ${n}؟`, r, [r + d, r - d, f + n], `${f} + (${n} − 1) × ${d} = ${r}.`); }
+      if (id === 7) { const c = a === b ? b + 1 : b, r = c * k;
+        return make(`${a}-${c}-${k}`, 'متوسط', `النسبة بين الأولاد والبنات ${a} : ${c}، وعدد الأولاد ${a * k}، فكم عدد البنات؟`, r, [r + c, r - a, a * k + c], `الجزء = ${k}، البنات = ${c} × ${k} = ${r}.`); }
+      if (id === 8) { const d = 5 * randInt(1, 12), o = 20 * randInt(3, 50), now = o * (100 - d) / 100;
+        return make(`${d}-${o}`, 'صعب', `بعد خصم ${d}% صار سعر سلعة ${now} ريال، كم سعرها الأصلي؟`, o, [o + 20, o - 20, now + d], `${now} ÷ ${(100 - d) / 100} = ${o}.`); }
+      if (id === 9) { const m = randInt(6, 30), n = randInt(6, 30), c = m + randInt(-3, 3), e = n + randInt(-3, 3), x = m * n, y = c * e;
+        const names = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان'];
+        return make(`${m}-${n}-${c}-${e}`, 'متوسط', `قارن: الأولى ${m} × ${n}، الثانية ${c} × ${e}`, names[x > y ? 0 : y > x ? 1 : 2], [...names, 'المعطيات غير كافية'], `الأولى = ${x}، الثانية = ${y}.`); }
+      if (id === 10) { const r = randInt(2, 10), g = randInt(2, 10), w = randInt(2, 10), t = r + g + w;
+        return make(`${r}-${g}-${w}`, 'صعب', `كيس فيه ${r} كرات حمراء و ${g} خضراء و ${w} بيضاء، ما احتمال سحب كرة ليست بيضاء؟`, `${r + g}/${t}`, [`${w}/${t}`, `${r}/${t}`, `${r + g}/${t + 1}`, `${t}/${t + w}`], `${r} + ${g} = ${r + g} من ${t}.`); }
+      return baseQuestion(id);
+    }
+
+    function baseQuestion(secId) {
+      if (secId === 1) {
+        const kind = randInt(0, 3);
+        if (kind === 0) {
+          const p = pick([5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 60, 75]);
+          const base = pick([20, 40, 50, 60, 80, 120, 160, 200, 240, 300, 400, 500]);
+          const val = (p * base) / 100;
+          const { opts, ans } = buildOptions(val, [val + 10, Math.max(1, val - 8), val * 2, val / 2]);
+          return { sig: `1-p-${p}-${base}`, diff: 'سهل', q: `${p}% من ${base} تساوي؟`, opts, ans, exp: `${p}/100 × ${base} = ${val}.` };
+        }
+        if (kind === 1) {
+          const oldP = pick([60, 80, 100, 120, 150, 200]);
+          const pct = pick([10, 20, 25, 50]);
+          const newP = oldP + (oldP * pct) / 100;
+          const { opts, ans } = buildOptions(`${pct}%`, [`${pct + 10}%`, `${Math.max(5, pct - 5)}%`, `${pct * 2}%`]);
+          return { sig: `1-inc-${oldP}-${newP}`, diff: 'متوسط', q: `ارتفع سعر منتج من ${oldP} إلى ${newP} ريال، ما نسبة الزيادة؟`, opts, ans, exp: `الفرق ${newP - oldP} ÷ ${oldP} × 100 = ${pct}%.` };
+        }
+        if (kind === 2) {
+          const pct = pick([10, 20, 25, 30]);
+          const finalVal = (100 - pct) * (100 + pct) / 100;
+          const drop = (100 - finalVal).toFixed(1).replace(/\.0$/, '');
+          const { opts, ans } = buildOptions(`نقص ${drop}%`, ['لم يتغير', `زيادة ${drop}%`, `نقص ${pct}%`]);
+          return { sig: `1-trick-${pct}`, diff: 'تريك', q: `خُصم ${pct}% من سعر سلعة ثم زيد ${pct}% على السعر الجديد، ماذا حدث؟`, opts, ans, exp: `التغير المتتالي لا يعود للأصل؛ الناتج ${finalVal}% أي نقص ${drop}%.` };
+        }
+        const pct = pick([20, 25, 40, 50]);
+        const part = pick([24, 30, 40, 50, 60, 80, 100]);
+        const total = Math.round((part * 100) / pct);
+        const { opts, ans } = buildOptions(total, [total + 40, Math.max(10, total - 30), part * 2]);
+        return { sig: `1-rev-${pct}-${part}`, diff: 'متوسط', q: `${pct}% من عدد يساوي ${part}، فما العدد؟`, opts, ans, exp: `العدد = ${part} ÷ (${pct}/100) = ${total}.` };
+      }
+      if (secId === 2) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const a = randInt(2, 9), x = randInt(3, 15), b = randInt(2, 20);
+          const rhs = a * x + b;
+          const { opts, ans } = buildOptions(x, [x + 1, Math.max(1, x - 1), x + 3, rhs]);
+          return { sig: `2-lin-${a}-${b}-${x}`, diff: 'سهل', q: `إذا كان ${a}س + ${b} = ${rhs}، فما قيمة س؟`, opts, ans, exp: `${a}س = ${rhs - b} ⇒ س = ${x}.` };
+        }
+        if (kind === 1) {
+          const x = randInt(4, 12);
+          const { opts, ans } = buildOptions(x, [x * 2, x + 2, Math.max(1, x - 2)]);
+          return { sig: `2-sq-${x}`, diff: 'متوسط', q: `إذا كان س² − ${x * x} = 0 و س > 0، فما قيمة س؟`, opts, ans, exp: `س² = ${x * x} ⇒ س = ${x}.` };
+        }
+        const s = randInt(5, 12);
+        const { opts, ans } = buildOptions(s * s, [s * 2, s * 4, s * s + s]);
+        return { sig: `2-id-${s}`, diff: 'تريك', q: `إذا كان س + ص = ${s}، فما قيمة (س + ص)²؟`, opts, ans, exp: `تعويض مباشر: ${s}² = ${s * s}.` };
+      }
+      if (secId === 3) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const v = pick([50, 60, 70, 80, 90, 100, 110, 120]);
+          const t = pick([1.5, 2, 2.5, 3, 4]);
+          const d = v * t;
+          const { opts, ans } = buildOptions(`${d} كم`, [`${d + 20} كم`, `${Math.max(10, d - 25)} كم`, `${v} كم`]);
+          return { sig: `3-dist-${v}-${t}`, diff: 'سهل', q: `سيارة تسير بسرعة ${v} كم/س لمدة ${t} ساعة، كم تقطع؟`, opts, ans, exp: `المسافة = ${v} × ${t} = ${d} كم.` };
+        }
+        if (kind === 1) {
+          const v1 = pick([40, 60, 80]), v2 = pick([60, 80, 120]);
+          const avg = ((2 * v1 * v2) / (v1 + v2)).toFixed(1).replace(/\.0$/, '');
+          const { opts, ans } = buildOptions(`${avg} كم/س`, [`${(v1 + v2) / 2} كم/س`, `${v1} كم/س`, `${v2} كم/س`]);
+          return { sig: `3-harm-${v1}-${v2}`, diff: 'تريك', q: `ذهاب بسرعة ${v1} كم/س وعودة بنفس المسافة بسرعة ${v2} كم/س، ما متوسط السرعة؟`, opts, ans, exp: `2×v1×v2 ÷ (v1+v2) = ${avg} كم/س.` };
+        }
+        const vSum = pick([100, 120, 150, 180]), h = pick([2, 3, 4]);
+        const dist = vSum * h;
+        const { opts, ans } = buildOptions(`${h} ساعات`, [`${h + 1} ساعات`, `${Math.max(1, h - 1)} ساعة`, `${h * 2} ساعات`]);
+        return { sig: `3-meet-${vSum}-${h}`, diff: 'صعب', q: `سيارتان متقابلتان مجموع سرعتيهما ${vSum} كم/س على مسافة ${dist} كم، متى تلتقيان؟`, opts, ans, exp: `الزمن = ${dist} ÷ ${vSum} = ${h} ساعات.` };
+      }
+      if (secId === 4) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const side = randInt(4, 15);
+          const { opts, ans } = buildOptions(side * side, [side * 4, side * 2, side * side + 4]);
+          return { sig: `4-sq-${side}`, diff: 'سهل', q: `مربع محيطه ${side * 4} سم، ما مساحته؟`, opts, ans, exp: `الضلع = ${side}، المساحة = ${side}² = ${side * side}.` };
+        }
+        if (kind === 1) {
+          const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]);
+          const { opts, ans } = buildOptions(c, [a + b, c + 2, Math.abs(b - a)]);
+          return { sig: `4-pyt-${a}-${b}`, diff: 'متوسط', q: `مثلث قائم الزاوية ضلعاه ${a} و ${b}، ما طول وتره؟`, opts, ans, exp: `ثلاثية فيثاغورس: ${a}، ${b}، ${c}.` };
+        }
+        const ang = randInt(25, 130);
+        const { opts, ans } = buildOptions(`${180 - ang}°`, [`${90 - (ang % 90)}°`, `${ang}°`, `${360 - ang}°`]);
+        return { sig: `4-supp-${ang}`, diff: 'سهل', q: `زاويتان متكاملتان إحداهما ${ang}°، فما قياس الأخرى؟`, opts, ans, exp: `180 − ${ang} = ${180 - ang}°.` };
+      }
+      if (secId === 5) {
+        const n = pick([3, 4, 5, 6]), avg = randInt(8, 25);
+        const kind = randInt(0, 1);
+        if (kind === 0) {
+          const sum = n * avg;
+          const { opts, ans } = buildOptions(sum, [sum + avg, Math.max(1, sum - avg), avg]);
+          return { sig: `5-sum-${n}-${avg}`, diff: 'سهل', q: `متوسط ${n} أعداد يساوي ${avg}، فما مجموعها؟`, opts, ans, exp: `المجموع = ${n} × ${avg} = ${sum}.` };
+        }
+        const add = randInt(2, 9);
+        const { opts, ans } = buildOptions(avg + add, [avg, avg * add, Math.max(1, avg - add)]);
+        return { sig: `5-shift-${avg}-${add}`, diff: 'تريك', q: `مجموعة متوسطها ${avg}، أضفنا ${add} إلى كل عدد فيها، كم يصبح المتوسط؟`, opts, ans, exp: `الجمع الثابت يضاف مباشرة للمتوسط: ${avg + add}.` };
+      }
+      if (secId === 6) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const a1 = randInt(2, 12), d = randInt(3, 9);
+          const seq = [0, 1, 2, 3].map(i => a1 + i * d);
+          const next = a1 + 4 * d;
+          const { opts, ans } = buildOptions(next, [next + d, next - 2, next + 5]);
+          return { sig: `6-arith-${a1}-${d}`, diff: 'سهل', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الزيادة الثابتة +${d}.` };
+        }
+        if (kind === 1) {
+          const a1 = pick([2, 3, 5]), r = pick([2, 3]);
+          const seq = [0, 1, 2, 3].map(i => a1 * (r ** i));
+          const next = a1 * (r ** 4);
+          const { opts, ans } = buildOptions(next, [seq[3] + r, next * r, next - r]);
+          return { sig: `6-geo-${a1}-${r}`, diff: 'متوسط', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الضرب في ${r}.` };
+        }
+        const base = randInt(6, 12);
+        const seq = [base ** 2, (base - 1) ** 2, (base - 2) ** 2];
+        const next = (base - 3) ** 2;
+        const { opts, ans } = buildOptions(next, [seq[2] - base, next + 6, next - 4]);
+        return { sig: `6-sq-${base}`, diff: 'صعب', q: `أكمل المتتالية: ${seq.join('، ')}، __`, opts, ans, exp: `مربعات أعداد متناقصة: (${base - 3})² = ${next}.` };
+      }
+      if (secId === 7) {
+        const r1 = randInt(2, 5), r2 = randInt(3, 7), mult = randInt(3, 9);
+        const total = (r1 + r2) * mult, big = Math.max(r1, r2) * mult;
+        const { opts, ans } = buildOptions(big, [Math.min(r1, r2) * mult, total, big + mult]);
+        return { sig: `7-ratio-${r1}-${r2}-${mult}`, diff: 'متوسط', q: `نسبة عددين ${r1} : ${r2} ومجموعهما ${total}، ما قيمة العدد الأكبر؟`, opts, ans, exp: `الجزء = ${total} ÷ ${r1 + r2} = ${mult}، الأكبر = ${big}.` };
+      }
+      if (secId === 8) {
+        const cost = pick([100, 120, 160, 200, 250, 300, 400]);
+        const pct = pick([10, 15, 20, 25, 30]);
+        const isProfit = randInt(0, 1) === 0;
+        const price = isProfit ? cost + (cost * pct) / 100 : cost - (cost * pct) / 100;
+        const { opts, ans } = buildOptions(price, [cost, price + 20, Math.max(10, price - 15)]);
+        return { sig: `8-${isProfit ? 'p' : 'd'}-${cost}-${pct}`, diff: 'سهل', q: `سلعة بـ ${cost} ريال، ${isProfit ? 'ربح' : 'خصم'} ${pct}%، كم يصبح السعر؟`, opts, ans, exp: `${cost} × ${isProfit ? (100 + pct) / 100 : (100 - pct) / 100} = ${price}.` };
+      }
+      if (secId === 9) {
+        const mode = randInt(0, 2);
+        if (mode === 0) {
+          const p1 = pick([10, 20, 25]), b1 = pick([100, 200, 300]);
+          const p2 = pick([10, 20, 25]), b2 = pick([100, 200, 300]);
+          const v1 = (p1 * b1) / 100, v2 = (p2 * b2) / 100;
+          const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
+          const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
+          return { sig: `9-pct-${p1}-${b1}-${p2}-${b2}`, diff: 'تريك', q: `قارن بين (${p1}% من ${b1}) و (${p2}% من ${b2}):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
+        }
+        const a = randInt(2, 6), b = randInt(3, 8);
+        const v1 = a * b * 2, v2 = (a + b) * 3;
+        const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
+        const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
+        return { sig: `9-cmp-${a}-${b}`, diff: 'متوسط', q: `قارن بين (2 × ${a} × ${b}) و (3 × (${a} + ${b})):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
+      }
+      const red = randInt(2, 7), blue = randInt(3, 9), total = red + blue;
+      const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `${red}/${total + 2}`, `${red + 1}/${total}`]);
+      return { sig: `10-prob-${red}-${blue}`, diff: 'سهل', q: `كيس فيه ${red} كرات حمراء و ${blue} زرقاء، ما احتمال سحب كرة حمراء؟`, opts, ans, exp: `الاحتمال = ${red} ÷ ${total}.` };
+    }
+
+    const state = {
+      screen: 'authScreen',
+      activeTab: 'train',
+      loggedIn: false,
+      isGuest: false,
+      displayName: '',
+      email: '',
+      phone: '',
+      exam: 'قدرات',
+      examDate: '',
+      mode: 'تدريب',
+      planType: 'تدريب',
+      planSource: 'المنصف',
+      planUnitType: 'أقسام',
+      planUnitCount: 10,
+      solvedBySection: Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
+      correctTotal: 0,
+      attemptsTotal: 0,
+      activeSectionId: 1,
+      qIndex: 0,
+      seenSignatures: [],
+      currentQuestion: null,
+      reviewKey: null,
+      mistakes: [],
+      tasksByDate: {},
+      restDays: [],
+      viewMonth: todayISO().slice(0, 7)
+    };
+
+    function saveState() {
+      const snap = snapshot();
+      if (snap !== lastSnap) {
+        lastSnap = snap; state.savedAt = Date.now();
+        if (cloudReady) { clearTimeout(pushTimer); pushTimer = setTimeout(pushProgress, 800); }
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maestro_session_v5') || localStorage.getItem('maestro_session_v4');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed, {
+          solvedBySection: {
+            ...Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
+            ...(parsed.solvedBySection || {})
+          },
+          seenSignatures: Array.isArray(parsed.seenSignatures) ? parsed.seenSignatures : [],
+          mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+        });
+        if (!ALLOWED_SOURCES.includes(state.planSource)) state.planSource = 'المنصف';
+      } catch {}
+    }
+
+    const show = (id, persist = true) => {
+      state.screen = id;
+      ['authScreen', 'examScreen', 'maestroScreen', 'zubdaScreen', 'quizScreen'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      if (persist) saveState();
+    };
+
+    function getSafeDisplayName() {
+      const chosen = String(state.displayName || '').trim();
+      if (chosen) return chosen.slice(0, 20);
+      const local = maskedPhone(state.phone) || '';
+      return local ? local.slice(0, 14) : 'زائر';
+    }
+
+    async function pushProgress() {
+      if (!userId) return;
+      await sb.from('progress').upsert({ user_id: userId, data: { ...JSON.parse(snapshot()), savedAt: state.savedAt || 0 } });
+      await syncLeaderboardProfile();
+    }
+
+    async function syncLeaderboardProfile() {
+      if (!userId || !cloudReady) return;
+      await sb.from('leaderboard').upsert({
+        user_id: userId, display_name: getSafeDisplayName(), streak: computeStreak(),
+        tasks_done: Object.values(state.tasksByDate).flat().filter(t => t.done).length,
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    async function renderLeaderboard() {
+      const statusEl = document.getElementById('leaderStatus');
+      const listEl = document.getElementById('leaderboardList');
+      document.getElementById('myStreakPill').textContent = `${computeStreak()} يوم متواصل`;
+      const { data, error } = await sb.from('leaderboard').select('user_id,display_name,streak,tasks_done')
+        .order('streak', { ascending: false }).order('tasks_done', { ascending: false }).limit(50);
+      if (error) { statusEl.textContent = 'تعذر تحميل الصدارة، حاول التحديث.'; return; }
+      statusEl.textContent = userId ? 'الترتيب حسب الستريك ثم عدد المهام.' : 'سجّل دخولك عشان يطلع اسمك.';
+      listEl.innerHTML = data.length ? data.map((r, i) => `<div class="lb-row" style="${r.user_id === userId ? 'border-color:var(--gold);' : ''}"><div><strong>#${i + 1}</strong> ${esc(r.display_name)}</div><div>🔥 ${Number(r.streak)} · ${Number(r.tasks_done)} مهام</div></div>`).join('') : '<p>كن أول المتصدرين.</p>';
+    }
+
+    document.getElementById('refreshLeaderBtn').onclick = () => syncLeaderboardProfile().finally(renderLeaderboard);
+
+    const displayNameInput = document.getElementById('displayNameInput');
+    const emailInput = document.getElementById('emailInput');
+    const emailMsg = document.getElementById('emailMsg');
+    const authMsg = document.getElementById('authMsg');
+    const setEmailStatus = (text, type = '') => { emailMsg.textContent = text; emailMsg.className = 'msg ' + type; };
+
+    const gulfPhone = (code, digits) => {
+      const d = String(digits).replace(/^0+/, '');
+      if (code === '+966') return `${code}${d}`;
+      return code === '+20' ? `${code}1${d}` : `${code}${d}`;
+    };
+    const maskedPhone = raw => {
+      const d = String(raw || '').replace(/\D/g, '');
+      return d.length <= 4 ? d : `${d.slice(0, 4)}•••${d.slice(-2)}`;
+    };
+    async function domainHasMx(host) {
+      try {
+        const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=MX`, { headers: { Accept: 'application/dns-json' } });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return Array.isArray(data.Answer) && data.Answer.some(r => r.type === 15);
+      } catch { return null; }
+    }
+    async function validateSaudiPhone(rawPhone) {
+      const code = document.getElementById('countryCode').value;
+      let digits = String(rawPhone || '').replace(/\D/g, '');
+      if (code === '+966') {
+        digits = digits.replace(/^0+/, '');
+        if (!/^5\d{8}$/.test(digits)) return { ok: false, reason: 'اكتب رقم جوال سعودي صحيح يبدأ بـ 5 ومكوّن من 9 أرقام.' };
+      } else {
+        if (digits.length < 8 || digits.length > 13) return { ok: false, reason: `اكتب رقمًا صحيحًا لمفتاح الدولة ${code}.` };
+      }
+      const full = gulfPhone(code, digits);
+      if (code === '+966' || code === '+20') {
+        const host = `0${digits}.srv.${code === '+966' ? 'sa' : 'eg'}.imap.mailgw.net`;
+        const mx = await domainHasMx(host);
+        // إذا تعذّر الاستعلام نمرر الرقم ولا نعطّل التسجيل
+        if (mx === false) return { ok: false, reason: 'هذا الرقم لا يبدو فعّالًا (جوال منقطع). تأكد من الرقم أو تواصل معنا.' };
+      }
+      return { ok: true, digits, full };
+    }
+
+    const phoneInput = document.getElementById('phoneInput');
+    phoneInput.addEventListener('blur', async () => {
+      const raw = phoneInput.value.trim();
+      if (!raw) { setEmailStatus(''); return; }
+      const check = await validateSaudiPhone(raw);
+      setEmailStatus(check.ok ? '✓ صيغة الرقم سليمة' : check.reason, check.ok ? 'ok' : 'err');
+    });
+
+    const $ = id => document.getElementById(id);
+    const say = (text, type = 'err') => { authMsg.textContent = text; authMsg.className = 'msg ' + type; };
+
+    async function loadCloud(user) {
+      const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
+      const newHere = state.userId !== user.id;
+      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      userId = state.userId = user.id;
+      Object.assign(state, { isGuest: false, loggedIn: true, phone: user.user_metadata?.phone || state.phone || '', email: '', displayName: user.user_metadata?.display_name || state.displayName });
+      if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
+      if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
+      lastSnap = snapshot(); cloudReady = true;
+      await pushProgress();
+    }
+
+    async function enter(user) {
+      await loadCloud(user); saveState(); syncUI(); show('examScreen');
+    }
+
+    $('resetPhoneBtn').onclick = async () => {
+      const check = await validateSaudiPhone($('phoneInput').value);
+      if (!check.ok) return say(check.reason);
+      const newPass = $('passwordInput').value;
+      if (newPass.length < 6) return say('اكتب الرقم وكلمة المرور الجديدة (6 أحرف على الأقل).');
+      const email = `p${check.full.replace(/\D/g, '')}@otp.maestro.local`;
+      let session = (await sb.auth.signInWithPassword({ email, password: newPass })).data?.session;
+      if (!session) return say('الرقم غير مسجل عندنا؛ اضغط «متابعة» لإنشاء حساب جديد.');
+      const res = await sb.auth.updateUser({ password: newPass });
+      if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
+      say('تم تغيير كلمة المرور، جاري الدخول...', 'ok');
+      await enter(session.user);
+    };
+
+    document.getElementById('guestEnterBtn').onclick = () => {
+      state.isGuest = true; state.loggedIn = true;
+      if (!state.examDate) { const d = new Date(); d.setDate(d.getDate() + 14); state.examDate = toISO(d); }
+      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+      state.activeTab = 'train'; saveState(); syncUI(); show('maestroScreen');
+    };
+    document.getElementById('guestRegisterBtn').onclick = () => { state.isGuest = false; state.loggedIn = false; saveState(); show('authScreen'); };
+
+    const examNotice = document.getElementById('examNotice');
+    const qudratDateBox = document.getElementById('qudratDateBox');
+    function applyExamSelection(ex) {
+      state.exam = ex;
+      document.querySelectorAll('[data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === ex));
+      if (ex === 'قدرات') { examNotice.classList.add('hidden'); qudratDateBox.classList.remove('hidden'); }
+      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
+    }
+    document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
+    document.getElementById('enterMaestroBtn').onclick = () => {
+      state.examDate = document.getElementById('examDate').value || state.examDate || '';
+      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+    };
+    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+    document.getElementById('backToExamBtn').onclick = () => show('examScreen');
+
+    const barPanel = document.getElementById('barPanel');
+    const setBar = (id, mode, openScreen = true) => {
+      state.mode = mode;
+      ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => document.getElementById(b).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (mode === 'تأسيس') { barPanel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; barPanel.classList.remove('hidden'); }
+      else if (mode === 'زبدة الكمي') { barPanel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
+      else barPanel.classList.add('hidden');
+      saveState();
+    };
+    document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
+    document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
+    const setTrack = track => {
+      state.track = track; state.activeSectionId = null; state.currentQuestion = null;
+      document.getElementById('barQuant').classList.toggle('active', track === 'quant');
+      document.getElementById('barVerbal').classList.toggle('active', track === 'verbal');
+      document.getElementById('resetSeenBtn').textContent = track === 'verbal' ? 'تصفير سجل عدم التكرار (اللفظي)' : 'تصفير سجل عدم التكرار (الكمي)';
+      renderSections(); saveState();
+    };
+    document.getElementById('barQuant').onclick = () => setTrack('quant');
+    document.getElementById('barVerbal').onclick = () => setTrack('verbal');
+    document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
+    document.getElementById('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('tabTrain').classList.toggle('active', tab === 'train');
+      document.getElementById('tabPlan').classList.toggle('active', tab === 'plan');
+      document.getElementById('tabMistakes').classList.toggle('active', tab === 'mistakes');
+      document.getElementById('tabLeader').classList.toggle('active', tab === 'leader');
+      document.getElementById('trainView').classList.toggle('hidden', tab !== 'train');
+      document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
+      document.getElementById('mistakesView').classList.toggle('hidden', tab !== 'mistakes');
+      document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
+      if (tab === 'plan') { renderPlanUI(); renderCalendar(); }
+      if (tab === 'mistakes') renderMistakes();
+      if (tab === 'leader') { syncLeaderboardProfile().finally(renderLeaderboard); }
+      saveState();
+    }
+    document.getElementById('tabTrain').onclick = () => setTab('train');
+    document.getElementById('tabPlan').onclick = () => setTab('plan');
+    document.getElementById('tabMistakes').onclick = () => setTab('mistakes');
+    document.getElementById('tabLeader').onclick = () => setTab('leader');
+
+    window.closeSourceModal = () => document.getElementById('sourceModal').classList.remove('open');
+    document.getElementById('sourceDropdownBtn').onclick = () => document.getElementById('sourceModal').classList.add('open');
+    document.querySelectorAll('[data-source-opt]').forEach(btn => btn.onclick = () => { state.planSource = btn.dataset.sourceOpt; saveState(); renderPlanUI(); closeSourceModal(); });
+
+    const planDateBtn = document.getElementById('planExamDateBtn');
+    const planDateInput = document.getElementById('planExamDateInput');
+    planDateBtn.onclick = () => { planDateInput.value = state.examDate || todayISO(); planDateInput.classList.remove('hidden'); planDateInput.showPicker ? planDateInput.showPicker() : planDateInput.focus(); };
+    planDateInput.onchange = () => { if (planDateInput.value) { state.examDate = planDateInput.value; document.getElementById('examDate').value = state.examDate; buildSmartPlan(); } planDateInput.classList.add('hidden'); };
+
+    document.getElementById('planTypeTasees').onclick = () => { state.planType = 'تأسيس'; saveState(); renderPlanUI(); };
+    document.getElementById('planTypeTadreeb').onclick = () => { state.planType = 'تدريب'; saveState(); renderPlanUI(); };
+    document.getElementById('planUnitType').onchange = e => { state.planUnitType = e.target.value; saveState(); renderPlanUI(); };
+    document.getElementById('planUnitCount').oninput = e => { state.planUnitCount = Math.max(1, Number(e.target.value) || 1); saveState(); };
+
+    function getExamDaysRemaining() {
+      if (!state.examDate) return 30;
+      const target = new Date(`${state.examDate}T00:00:00`);
+      if (Number.isNaN(target.getTime())) return 30;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.max(1, Math.ceil((target - today) / 86400000));
+    }
+
+    function buildSmartPlan() {
+      state.planUnitCount = Math.max(1, Number(document.getElementById('planUnitCount').value) || state.planUnitCount || 1);
+      const daysLeft = getExamDaysRemaining();
+      const weeklyCount = ALL_SECTIONS.reduce((a, s) => a + (state.solvedBySection[s.id] || 0), 0);
+      const doneUnits = state.planUnitType === 'أسئلة' ? weeklyCount : Math.ceil(weeklyCount / 10);
+      state.planUnitCount = Math.max(state.planUnitCount, doneUnits + 1);
+      const totalUnits = state.planUnitCount, unitType = state.planUnitType, tasksByDate = Object.fromEntries(Object.entries(state.tasksByDate).filter(([k]) => k < todayISO()));
+      let cursor = 0;
+      for (let d = 0; d < daysLeft; d++) {
+        const dt = new Date(); dt.setDate(dt.getDate() + d);
+        const key = toISO(dt);
+        if (state.restDays.includes(key)) { tasksByDate[key] = []; continue; }
+        const nextCursor = Math.min(totalUnits, Math.round(((d + 1) * totalUnits) / daysLeft));
+        const chunk = Math.max(0, nextCursor - cursor);
+        tasksByDate[key] = [{ id: `${key}-${d}-${Math.random().toString(36).slice(2, 6)}`, title: chunk > 0 ? `${state.planType} · ${state.planSource} (${unitType} ${cursor + 1}–${nextCursor})` : `${state.planType} · ${state.planSource} (مراجعة وتثبيت)`, count: Math.max(1, chunk), done: false }];
+        cursor = nextCursor;
+      }
+      state.tasksByDate = tasksByDate;
+      saveState(); syncLeaderboardProfile(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
+    }
+    document.getElementById('buildPlanBtn').onclick = buildSmartPlan;
+
+    function renderPlanUI() {
+      const daysLeft = getExamDaysRemaining();
+      planDateBtn.textContent = state.examDate ? `الموعد: ${state.examDate} (${daysLeft} يوم) ✎` : 'تحديد موعد الاختبار ✎';
+      document.getElementById('planTypeTasees').classList.toggle('active', state.planType === 'تأسيس');
+      document.getElementById('planTypeTadreeb').classList.toggle('active', state.planType === 'تدريب');
+      document.getElementById('sourceDropdownBtn').textContent = `المصدر: ${state.planSource} ▾`;
+      document.getElementById('planUnitType').value = state.planUnitType;
+      document.getElementById('planUnitCount').value = state.planUnitCount;
+      document.getElementById('planMetaBox').innerHTML = `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${Math.max(1, Math.ceil(state.planUnitCount / daysLeft))} ${state.planUnitType}/يوم`;
+    }
+
+    function computeStreak() {
+      let streak = 0; const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = toISO(d);
+        if (state.restDays.includes(key)) { d.setDate(d.getDate() - 1); continue; }
+        const tasks = state.tasksByDate[key] || [];
+        if (tasks.length > 0 && tasks.every(t => t.done)) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function renderMyTasks() {
+      const key = todayISO(), tasks = state.tasksByDate[key] || [], done = tasks.filter(t => t.done).length;
+      document.getElementById('myTasksBadge').textContent = `${done} / ${tasks.length}`;
+      const list = document.getElementById('myTasksList');
+      if (state.restDays.includes(key)) { list.innerHTML = `<p>اليوم راحة في جدولك.</p>`; return; }
+      if (!tasks.length) { list.innerHTML = `<p>لا توجد مهام لليوم؛ ابنِ جدولك من تبويب «جدولي».</p>`; return; }
+      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
+    }
+
+    function renderCalendar() {
+      const [y, m] = state.viewMonth.split('-').map(Number), first = new Date(y, m - 1, 1), lastDay = new Date(y, m, 0).getDate();
+      document.getElementById('monthTitle').textContent = first.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+      const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+      for (let i = 0; i < first.getDay(); i++) grid.innerHTML += `<div></div>`;
+      for (let day = 1; day <= lastDay; day++) {
+        const key = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const tasks = state.tasksByDate[key] || [], done = tasks.filter(t => t.done).length;
+        const isRest = state.restDays.includes(key), isToday = key === todayISO(), isPast = key < todayISO();
+        let cls = 'cal-day';
+        if (isToday) cls += ' today';
+        if (isRest) cls += ' rest'; else if (tasks.length && done === tasks.length) cls += ' done'; else if (isPast && tasks.length && done < tasks.length) cls += ' missed';
+        grid.innerHTML += `<div class="${cls}" draggable="true" ondragover="event.preventDefault()" ondrop="dropTaskToDay(event,'${key}')" onclick="openDayModal('${key}')"><strong>${day}</strong><span style="font-size:0.74rem;color:var(--muted);">${isRest ? 'راحة' : tasks.length ? `${done}/${tasks.length}` : '—'}</span></div>`;
+      }
+    }
+
+    document.getElementById('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    document.getElementById('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
+
+    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
+    function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderCalendar(); openDayModal(toDate); }
+    window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
+    window.dropTaskToDay = (e, toDate) => { e.preventDefault(); const raw = e.dataTransfer.getData('text/plain'); if (!raw) return; const { fromDate, taskId } = JSON.parse(raw); if (fromDate !== toDate) moveTask(fromDate, taskId, toDate); };
+    window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
+    window.openDayModal = (dateKey) => {
+      const tasks = state.tasksByDate[dateKey] || [];
+      document.getElementById('dayModalTitle').textContent = `مهام ${dateKey}`;
+      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+      document.getElementById('dayModal').classList.add('open');
+    };
+
+    function recordMistake(sec, item) {
+      const key = item.sig;
+      const existing = state.mistakes.find(m => m.key === key);
+      if (existing) existing.wrongCount += 1;
+      else state.mistakes.unshift({ key, secId: sec.id, secName: sec.name, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff, wrongCount: 1 });
+    }
+    function resolveMistake(key) { state.mistakes = state.mistakes.filter(m => m.key !== key); }
+
+    function renderMistakes() {
+      const pill = document.getElementById('weakestTopicPill'), summary = document.getElementById('mistakesSummary'), list = document.getElementById('mistakesList');
+      if (!state.mistakes.length) { pill.textContent = 'لا توجد أخطاء'; summary.textContent = 'ممتاز! أي سؤال تغلط فيه أثناء التدريب راح ينزل هنا لتعيد حله.'; list.innerHTML = ''; return; }
+      const byTopic = {}; state.mistakes.forEach(m => { byTopic[m.secName] = (byTopic[m.secName] || 0) + m.wrongCount; });
+      const topTopic = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0];
+      pill.textContent = `أكثر موضوع: ${topTopic[0]}`;
+      summary.textContent = `لديك ${state.mistakes.length} سؤال مسجل في الأخطاء (${topTopic[1]} محاولة خاطئة في ${topTopic[0]}).`;
+      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${m.secName}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${m.q}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
+    }
+
+    window.retryMistake = (key) => {
+      const m = state.mistakes.find(x => x.key === key);
+      if (!m) return;
+      state.activeSectionId = m.secId;
+      state.reviewKey = key;
+      state.currentQuestion = { sig: m.key, diff: m.diff || 'مراجعة', q: m.q, opts: m.opts, ans: m.ans, exp: m.exp };
+      saveState(); show('quizScreen'); renderQ();
+    };
+
+    function updateStats() {
+      const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
+      const acc = state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0;
+      document.getElementById('statSolved').textContent = solved;
+      document.getElementById('statAcc').textContent = `${acc}%`;
+      document.getElementById('statStreak').textContent = `${computeStreak()}🔥`;
+    }
+
+    function renderSections() {
+      const grid = document.getElementById('sectionsGrid'); grid.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'section-heading'; head.style.gridColumn = '1 / -1'; head.style.margin = '4px 0 0';
+      head.textContent = state.track === 'verbal' ? 'اللفظي — 7 أقسام' : 'الكمي — 10 أقسام';
+      grid.appendChild(head);
+      const cardFor = sec => {
+        const solved = state.solvedBySection[sec.id] || 0, pct = (solved % 300) / 3;
+        const card = document.createElement('button'); card.type = 'button'; card.className = 'sec-card';
+        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} سؤال محلول</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
+        card.onclick = () => startSection(sec.id);
+        return card;
+      };
+      (state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS).forEach(sec => grid.appendChild(cardFor(sec)));
+    }
+
+    document.getElementById('resetSeenBtn').onclick = () => {
+      state.seenSignatures = [];
+      state.currentQuestion = null;
+      saveState();
+      alert('تم تصفير سجل عدم التكرار؛ ستظهر أسئلة جديدة بالكامل.');
+    };
+
+    function solveQuestion(section, level, secId) {
+      if (secId && isVerbal(secId)) {
+        const v = bankVerbal(section, level);
+        if (v) return v;
+      }
+      for (let i = 0; i < 3; i++) { const q = bankQuestion(section, i === 0 ? level : null); if (q) return q; }
+      if (secId && isVerbal(secId)) return verbalLevelQuestion(secId);
+      return null;
+    }
+    function fallbackQuestion(secId) {
+      const sec = SEC(secId), seed = Date.now() % 100000;
+      if (secId >= 101) return { sig: `${sec.bank}:f${seed}`, diff: 'سهل', q: `انتهت أسئلة «${sec.name}» غير المكررة في هذا الجهاز. صفّر سجل عدم التكرار من تبويب «تدرّب» لتبدأ دورة جديدة، أو تابع القسم التالي.`, opts: ['صفّر السجل وأكمل', 'ابدأ دورة جديدة لاحقًا', 'راجع أخطائي', 'بدّل القسم'], ans: 0, exp: 'كل سؤال يظهر يُحفظ في سجل عدم التكرار؛ عند اكتماله نبدأ دورة جديدة.' };
+      const p = pick([5, 10, 20, 25, 50]), n = pick([20, 40, 60, 80, 120, 200, 300]);
+      const { opts, ans } = buildOptions(`${(p * n) / 100}`, [(p * n) / 100 + 10, (p * n) / 100 - 8, p * n]);
+      return { sig: `1:f${seed}`, diff: 'سهل', q: `${p}% من ${n} تساوي؟`, opts, ans, exp: `${p}/100 × ${n} = ${(p * n) / 100}.` };
+    }
+
+    function generateFreshNonRepeatingQuestion(secId) {
+      const seen = new Set(state.seenSignatures);
+      let q;
+      for (let i = 0; i < 1500; i++) {
+        q = generateQuestionForSection(secId);
+        if (!seen.has(q.sig)) break;
+      }
+      // خلصت أسئلة القسم: نبدأ دورة جديدة لهذا القسم فقط
+      if (seen.has(q.sig)) state.seenSignatures = state.seenSignatures.filter(x => !x.startsWith(`${secId}-`));
+      // نسجل السؤال أول ما يظهر حتى لو ما انحل
+      state.seenSignatures.push(q.sig);
+      return q;
+    }
+
+    function verbalSectionOf(sectionId) {
+      return sectionId >= 101 ? sectionId : 101; // اللفظي قسم واحد في الدورة
+    }
+    function startMock() {
+      const pool = shuffle([...(state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS)]);
+      const box = document.getElementById('examScreen');
+      state.mock = { items: [], i: 0, right: 0, timer: 600, active: true, pool };
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختبار محاكي</h2><span class="streak-badge" id="mTime">10:00</span></div>
+        <p id="mProg"></p><h3 id="mQ" style="margin-top:14px;line-height:1.7;"></h3><div id="mOpts"></div>
+        <p id="mMsg" style="margin-top:10px;"></p><button id="mExit" class="btn" style="margin-top:14px;" type="button">إنهاء الاختبار</button>`;
+      $('mExit').onclick = () => finishMock('أوقفت الاختبار');
+      loadMockQuestion();
+      state.mock.int = setInterval(() => {
+        if (!state.mock.active) return;
+        state.mock.timer--;
+        const t = state.mock.timer, el = $('mTime');
+        if (el) el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+        if (t <= 0) finishMock('انتهى الوقت');
+      }, 1000);
+    }
+    function loadMockQuestion() {
+      const m = state.mock;
+      if (m.i >= 10) return finishMock('أكملت الاختبار');
+      const sec = m.pool[m.i % m.pool.length];
+      const q = solveQuestion(sec.bank, null, sec.id) || fallbackQuestion(sec.id);
+      m.items.push({ sec, q });
+      $('mProg').textContent = `السؤال ${m.i + 1} من 10 • ${sec.name}`;
+      $('mQ').textContent = q.q;
+      $('mMsg').textContent = '';
+      const box = $('mOpts'); box.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'option'; b.textContent = opt;
+        b.onclick = () => {
+          if (!m.active) return;
+          box.querySelectorAll('.option').forEach(o => o.disabled = true);
+          if (i === q.ans) { b.classList.add('ok'); m.right++; } else { b.classList.add('bad'); box.children[q.ans].classList.add('ok'); }
+          $('mMsg').textContent = `الشرح: ${q.exp}`;
+          m.i++;
+          setTimeout(() => { if (m.active) loadMockQuestion(); }, 1200);
+        };
+        box.appendChild(b);
+      });
+    }
+    function finishMock(reason) {
+      const m = state.mock;
+      if (!m || !m.active) return;
+      m.active = false; clearInterval(m.int);
+      const wrong = m.items.filter(x => false);
+      const bySection = {};
+      m.items.forEach(it => { if (!bySection[it.sec.id]) bySection[it.sec.id] = { name: it.sec.name, total: 0 }; bySection[it.sec.id].total++; });
+      const pct = Math.round((m.right / Math.max(1, m.i)) * 100);
+      if (pct < 60) {
+        const weakest = m.pool[(m.i - 1 + m.pool.length) % m.pool.length];
+        state.planFocus = weakest.id;
+      }
+      const box = document.getElementById('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>نتيجة الاختبار المحاكي</h2><span class="streak-badge">${reason}</span></div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="stat-box"><div class="stat-num">${m.right}/${m.i}</div><div class="stat-lbl">صحيحة</div></div>
+          <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-lbl">دقتك</div></div>
+          <div class="stat-box"><div class="stat-num">${m.timer > 0 ? '—' : '0'}</div><div class="stat-lbl">الوقت المتبقي</div></div>
+        </div>
+        <p style="margin-top:12px;">أقسام الاختبار: ${Object.values(bySection).map(x => x.name).join(' · ')}</p>
+        <p style="margin-top:8px;color:${pct < 60 ? 'var(--err)' : 'var(--ok)'};">${pct < 60 ? 'مستواك يحتاج تثبيتًا؛ ركّز على أضعف قسم مع «أخطائي»، وستظهر لك أسئلته أكثر.' : 'أداء جيد؛ ارفع المستوى إلى «صعب» في الأقسام التي أخطأت فيها.'}</p>
+        <button id="mAgain" class="btn primary" style="margin-top:14px;" type="button">اختبار جديد</button>
+        <button id="mBack" class="btn" style="margin-top:10px;" type="button">العودة للمايسترو</button>`;
+      $('mAgain').onclick = () => { rebuildExamScreen(); startMock(); };
+      $('mBack').onclick = () => { rebuildExamScreen(); show('maestroScreen'); };
+      saveState(); updateStats();
+    }
+    function rebuildExamScreen() {
+      const box = document.getElementById('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختر اختبارك وموعدك</h2><span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span></div>
+        <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
+        <div class="grid-3" style="margin-top:14px;">
+          <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
+          <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
+          <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
+        </div>
+        <div id="examNotice" class="notice hidden"></div>
+        <div id="qudratDateBox" style="margin-top:14px;">
+          <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
+          <input id="examDate" class="input" type="date" />
+          <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
+        </div>
+        <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>`;
+      document.getElementById('enterMaestroBtn').onclick = () => {
+        state.examDate = document.getElementById('examDate').value || state.examDate || '';
+        if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+        state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+      };
+      document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+      if (state.examDate) document.getElementById('examDate').value = state.examDate;
+      if ($('userPill')) $('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
+    }
+    function startSection(secId) {
+      state.activeSectionId = secId;
+      state.qIndex = 0;
+      state.reviewKey = null;
+      state.currentQuestion = generateFreshNonRepeatingQuestion(secId);
+      saveState(); show('quizScreen'); renderQ();
+    }
+
+    function renderQ() {
+      const sec = SEC(state.activeSectionId);
+      if (!state.currentQuestion) state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
+      const item = state.currentQuestion;
+
+      document.getElementById('quizMeta').textContent = `${sec.name} • ${state.mode}${state.reviewKey ? ' (إعادة حل)' : ''}`;
+      document.getElementById('quizDiff').textContent = item.diff || 'متنوع';
+      document.getElementById('quizProg').textContent = `غير مكرر: ${state.seenSignatures.length}`;
+      document.getElementById('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
+
+      const box = document.getElementById('quizOpts'), exp = document.getElementById('quizExplain'), nextBtn = document.getElementById('nextQBtn');
+      box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'option'; btn.textContent = opt;
+        btn.onclick = () => {
+          box.querySelectorAll('.option').forEach(o => (o.disabled = true));
+          state.attemptsTotal++;
+          if (!state.reviewKey) {
+            state.solvedBySection[sec.id] = Math.min(sec.count, (state.solvedBySection[sec.id] || 0) + 1);
+            if (!state.seenSignatures.includes(item.sig)) state.seenSignatures.push(item.sig);
+          }
+          if (i === item.ans) {
+            btn.classList.add('ok'); state.correctTotal++;
+            if (state.reviewKey) resolveMistake(state.reviewKey);
+          } else {
+            btn.classList.add('bad'); box.children[item.ans].classList.add('ok');
+            recordMistake(sec, item);
+          }
+          saveState(); updateStats(); renderMistakes();
+          exp.textContent = `الشرح: ${item.exp}`; exp.classList.remove('hidden'); nextBtn.classList.remove('hidden');
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    document.getElementById('nextQBtn').onclick = () => {
+      if (state.reviewKey) { state.reviewKey = null; state.currentQuestion = null; saveState(); renderMistakes(); show('maestroScreen'); setTab('mistakes'); return; }
+      const sec = SEC(state.activeSectionId);
+      state.qIndex++;
+      state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
+      saveState(); renderQ();
+    };
+    document.getElementById('exitQBtn').onclick = () => { state.reviewKey = null; state.currentQuestion = null; renderSections(); show('maestroScreen'); };
+
+    function syncUI() {
+      if (state.displayName) displayNameInput.value = state.displayName;
+      if (state.phone && $('phoneInput') && !$('phoneInput').value) $('phoneInput').value = String(state.phone).slice(-9);
+      if (state.examDate) document.getElementById('examDate').value = state.examDate;
+      document.getElementById('guestBanner').classList.toggle('hidden', !state.isGuest);
+      document.getElementById('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
+      applyExamSelection(state.exam || 'قدرات');
+      renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
+      setTab(state.activeTab || 'train');
+      setTrack(state.track || 'quant');
+      if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
+      else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
+      else setBar('barTadreeb', 'تدريب', false);
+    }
+
+    (async () => {
+      loadState(); lastSnap = snapshot();
+      const { data } = await sb.auth.getSession();
+      if (data.session) await loadCloud(data.session.user);
+      else if (!state.isGuest) state.loggedIn = false;
+      const last = state.screen;
+      syncUI();
+      if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
+      else show(data.session ? 'examScreen' : 'authScreen', false);
+    })();
+  </script>
+</body>
+</html>
