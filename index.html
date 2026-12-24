@@ -341,7 +341,6 @@
       max-height: 85vh;
       overflow: auto;
     }
-    .q-figure { width: 100%; max-width: 320px; display: block; margin: 12px auto 0; border-radius: 14px; background: #141122; }
   </style>
 </head>
 <body>
@@ -352,16 +351,12 @@
         <h2>المايسترو</h2>
         <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
       </div>
-      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم بريدك الإلكتروني، رقم التواصل، وكلمة المرور.</p>
+      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم رقم جوالك وكلمة المرور.</p>
 
       <label class="field-lbl" for="displayNameInput">اسمك في الصدارة</label>
       <input id="displayNameInput" class="input" type="text" maxlength="20" placeholder="مثال: مراد، أبو خالد..." />
 
-      <label class="field-lbl" for="emailInput">البريد الإلكتروني</label>
-      <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
-      <div id="emailMsg" class="msg"></div>
-
-      <label class="field-lbl" for="phoneInput">رقم الجوال (اختياري — نحفظه للتواصل)</label>
+      <label class="field-lbl" for="phoneInput">رقم الجوال</label>
       <div class="row" style="flex-wrap:nowrap;">
         <select id="countryCode" class="select" style="max-width:148px;">
           <option value="+966">🇸🇦 السعودية (+966)</option>
@@ -377,6 +372,7 @@
         </select>
         <input id="phoneInput" class="input" type="tel" placeholder="5XXXXXXXX" />
       </div>
+      <div id="emailMsg" class="msg"></div>
 
       <label class="field-lbl" for="passwordInput">كلمة المرور</label>
       <input id="passwordInput" class="input" type="password" placeholder="6 أحرف فأكثر" />
@@ -386,7 +382,7 @@
         <input id="otpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
         <button id="otpBtn" class="btn primary" style="margin-top:10px;" type="button">تأكيد الرمز</button>
       </div>
-      <button id="forgotBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور</button>
+      <button id="resetPhoneBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور (ادخل برقمك وكلمة مرور جديدة)</button>
 
       <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
       <button id="guestEnterBtn" class="btn" style="margin-top:10px;" type="button">👀 دخول كزائر (معاينة المميزات)</button>
@@ -435,7 +431,7 @@
         <div class="hero-card">
           <span class="gold-pill" style="cursor:default;">مولّد لا نهائي</span>
           <div class="hero-title">المايسترو</div>
-          <div class="hero-sub">أسئلة متجددة بدون تكرار في الكمي واللفظي (سهل، متوسط، صعب، وتريكات)</div>
+          <div class="hero-sub">أسئلة متجددة بدون تكرار في 10 أقسام كمي + 7 أقسام لفظي (سهل، متوسط، صعب، وتريكات)</div>
         </div>
 
         <div class="three-bars">
@@ -444,8 +440,8 @@
           <button id="barZubda" class="bar-btn gold-bar" type="button">زبدة الكمي</button>
         </div>
         <div class="grid-2" style="gap:10px;margin-bottom:12px;">
-          <button id="barQuant" class="btn active" type="button">الكمي</button>
-          <button id="barVerbal" class="btn" type="button">اللفظي</button>
+          <button id="barQuant" class="btn active" type="button">قسم الكمي</button>
+          <button id="barVerbal" class="btn" type="button">قسم اللفظي</button>
         </div>
 
         <div id="barPanel" class="card hidden"></div>
@@ -478,7 +474,7 @@
           <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
         </div>
         <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (10 أسئلة في 10 دقائق)</button>
-<div id="sectionsGrid" class="grid-2"></div>
+        <div id="sectionsGrid" class="grid-2"></div>
 
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
@@ -486,31 +482,32 @@
       <div id="planView" class="hidden">
         <div class="card">
           <div class="row" style="justify-content:space-between;">
-            <h3>جدولي الذكي</h3>
+            <h2>جدولي الذكي</h2>
             <button id="planExamDateBtn" class="gold-pill" type="button">بدون موعد</button>
             <input id="planExamDateInput" class="hidden" type="date" />
           </div>
+
           <label class="field-lbl">النوع</label>
           <div class="grid-2">
             <button id="planTypeTasees" class="btn" type="button">تأسيس</button>
             <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
           </div>
+
           <label class="field-lbl">المصدر</label>
           <button id="sourceDropdownBtn" class="btn" style="text-align:right;" type="button">المصدر: المنصف ▾</button>
 
-          <div class="grid-2" style="margin-top:12px;">
-            <div>
-              <label class="field-lbl" for="planUnitType">الوحدة</label>
-              <select id="planUnitType" class="select">
-                <option value="أقسام">أقسام</option>
-                <option value="أسئلة">أسئلة</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-lbl" for="planUnitCount">والعدد</label>
-              <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
-            </div>
+          <label class="field-lbl">الوحدة والعدد</label>
+          <div class="grid-2">
+            <select id="planUnitType" class="select">
+              <option value="أقسام">أقسام</option>
+              <option value="مقاطع">مقاطع</option>
+              <option value="صفحات">صفحات</option>
+              <option value="أسئلة">أسئلة</option>
+              <option value="بنوك">بنوك</option>
+            </select>
+            <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
           </div>
+
           <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
           <div id="planMetaBox" class="notice"></div>
         </div>
@@ -522,17 +519,20 @@
             <button id="nextMonthBtn" class="mini-btn" type="button">التالي ›</button>
           </div>
           <button id="restTodayBtn" class="btn" style="margin-bottom:10px;" type="button">أخذ اليوم راحة</button>
+
           <div class="cal-weekdays">
             <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
           </div>
           <div id="calendarGrid" class="cal-grid" style="margin-top:6px;"></div>
-          <p style="margin-top:10px;">اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.</p>
+          <p style="font-size:0.82rem;margin-top:10px;">
+            اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.
+          </p>
         </div>
       </div>
 
       <div id="mistakesView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <h3>أخطائي</h3>
+          <h2>أخطائي</h2>
           <span id="weakestTopicPill" class="streak-badge">لا توجد أخطاء</span>
         </div>
         <p id="mistakesSummary">كل سؤال تغلط فيه يتجمع هنا عشان تعيد حله وتثبّت فكرته.</p>
@@ -541,8 +541,8 @@
 
       <div id="leaderView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <h3>صدارة الستريك</h3>
-          <div class="row" style="gap:8px;">
+          <h2>صدارة الستريك</h2>
+          <div class="row" style="gap:6px;">
             <button id="refreshLeaderBtn" class="mini-btn" type="button">تحديث</button>
             <span id="myStreakPill" class="streak-badge">0 يوم متواصل</span>
           </div>
@@ -554,7 +554,7 @@
 
     <section id="zubdaScreen" class="card hidden">
       <div class="zubda-empty">
-        <div class="zubda-bold">قائمين على الملف والشرح.<br />زبدة الكمي:</div>
+        <div class="zubda-bold">قائمين على الملف والشرح.<br />وهذا القالب الأولي لزبدة الكمي:</div>
       </div>
       <div class="formula-box">
         <strong>1. التغير المئوي:</strong> |الجديد − الأصلي| ÷ الأصلي × 100.
@@ -575,7 +575,6 @@
         </div>
       </div>
       <h2 id="quizQ" style="margin-top:14px;font-size:1.15rem;line-height:1.6;"></h2>
-      <img id="quizFig" class="q-figure hidden" alt="" />
       <div id="quizOpts"></div>
       <div id="quizExplain" class="notice hidden"></div>
       <button id="nextQBtn" class="btn primary hidden" style="margin-top:14px;" type="button">سؤال جديد غير مكرر</button>
@@ -605,7 +604,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'maestro_session_v6';
+    const STORAGE_KEY = 'maestro_session_v8';
     const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
 
     const CONFIG = {
@@ -614,83 +613,163 @@
       leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
     };
 
-    const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey)
+      : null;
+
     let userId = null, cloudReady = false, pushTimer, lastSnap = '';
-    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays','track'];
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays'];
     const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-    const BLOCKED_DISPOSABLE_DOMAINS = new Set([
-      'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
-      'yopmail.com', 'trashmail.com', 'getnada.com', 'throwawaymail.com',
-      'fakeinbox.com', 'sharklasers.com', 'dispostable.com', 'mohmal.com'
-    ]);
+    const SECTIONS = [
+      { id: 1, name: 'نسب مئوية', icon: '%', bank: 'percent', count: 300 },
+      { id: 2, name: 'جبر', icon: '𝑥', bank: 'algebra', count: 300 },
+      { id: 3, name: 'سرعة وزمن', icon: '🚗', bank: 'speed', count: 300 },
+      { id: 4, name: 'هندسة', icon: '📐', bank: 'geometry', count: 300 },
+      { id: 5, name: 'المتوسط', icon: '⚖️', bank: 'average', count: 300 },
+      { id: 6, name: 'المتتاليات', icon: '🔢', bank: 'sequence', count: 300 },
+      { id: 7, name: 'نسبة وتناسب', icon: '🍰', bank: 'ratio', count: 300 },
+      { id: 8, name: 'خصم وربح', icon: '🏷️', bank: 'discount', count: 300 },
+      { id: 9, name: 'مقارنات', icon: '📊', bank: 'compare', count: 300 },
+      { id: 10, name: 'احتمالات', icon: '🎲', bank: 'probability', count: 300 }
+    ];
+    const VERBAL_SECTIONS = [
+      { id: 101, name: 'التناظر اللفظي', icon: '🧩', bank: 'analogy', count: 300 },
+      { id: 102, name: 'إكمال الجمل', icon: '✍️', bank: 'sentence', count: 300 },
+      { id: 103, name: 'استيعاب المقروء', icon: '📖', bank: 'reading', count: 300 },
+      { id: 104, name: 'المفردة الشاذة', icon: '🔍', bank: 'oddword', count: 300 },
+      { id: 105, name: 'ارتباط الكلمات', icon: '🔗', bank: 'pairing', count: 300 },
+      { id: 106, name: 'الخطأ السياقي', icon: '🎯', bank: 'contexterr', count: 300 },
+      { id: 107, name: 'الجملة الواحدة', icon: '🧷', bank: 'cloze', count: 300 }
+    ];
+    const ALL_SECTIONS = [...SECTIONS, ...VERBAL_SECTIONS];
+    const SEC = id => ALL_SECTIONS.find(s => s.id === id) || SECTIONS[0];
+    const isVerbal = id => Number(id) >= 101;
 
-    const TYPO_DOMAIN_SUGGESTIONS = {
-      'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com',
-      'gnail.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotnail.com': 'hotmail.com',
-      'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com',
-      'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'iclod.com': 'icloud.com'
+    const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayISO = () => toISO(new Date());
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const buildOptions = (correct, distractors) => {
+      const unique = [...new Set(distractors.map(String).filter(x => x !== String(correct)))];
+      let k = 1;
+      while (unique.length < 3) {
+        const candidate = typeof correct === 'number' ? correct + k * 5 : `${correct} (${k})`;
+        if (!unique.includes(String(candidate)) && String(candidate) !== String(correct)) unique.push(String(candidate));
+        k++;
+      }
+      const opts = shuffle([String(correct), ...unique.slice(0, 3)]);
+      return { opts, ans: opts.indexOf(String(correct)) };
     };
 
-    // ===== بنك الأسئلة (كمي + لفظي) — مدمج في ملف واحد =====
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const PB = a => a[R(0, a.length - 1)];
     const G = (a, b) => b ? G(b, a % b) : a;
     const F = (a, b) => `${a / G(a, b)}/${b / G(a, b)}`;
-    const C4 = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
-    const cmp = (a, b) => a > b ? C4[0] : a < b ? C4[1] : C4[2];
-    const BQ = (q, a, d, e) => ({ q, a, d, e });
+    const C = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
+    const cmp = (a, b) => a > b ? C[0] : a < b ? C[1] : C[2];
+    const Q = (q, a, d, e) => ({ q, a, d, e });
+    const S = a => { const b = [...a]; for (let i = b.length - 1; i; i--) { const j = R(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
     const T = {
-percent: [
- ['سهل', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20; return BQ(`ما قيمة ${p}% من ${n}؟`, p * n / 100, [n - p * n / 100, p * n / 100 + n / 20], `${n} × ${p} ÷ 100`); }],
- ['متوسط', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20, x = p * n / 100; return BQ(`إذا كان ${p}% من عدد يساوي ${x}، فما العدد؟`, n, [n + 20, n - x, n + x], `${x} ÷ ${p} × 100`); }],
- ['تريكات', () => { const n = R(1, 20) * 100, p = R(1, 6) * 10, r = R(1, 6) * 10; return BQ(`زاد العدد ${n} بنسبة ${p}% ثم نقص الناتج بنسبة ${r}%، فكم أصبح؟`, n * (100 + p) * (100 - r) / 1e4, [n * (100 + p - r) / 100, n], `النسبة الثانية تُحسب من الناتج الجديد: ${n * (100 + p) / 100} × ${100 - r} ÷ 100`); }]],
-algebra: [
- ['سهل', () => { const a = R(2, 12), x = R(2, 20), b = R(1, 30); return BQ(`إذا كان ${a}س + ${b} = ${a * x + b}، فما قيمة س؟`, x, [x + 1, x - 1, x + 2], `اطرح ${b} ثم اقسم على ${a}`); }],
- ['متوسط', () => { const y = R(1, 20), x = y + R(1, 15); return BQ(`إذا كان س + ص = ${x + y} و س − ص = ${x - y}، فما قيمة س × ص؟`, x * y, [(x + y) * (x - y), x * y + y, x * y - x], `س = ${x} و ص = ${y}`); }],
- ['صعب', () => { const y = R(1, 20), x = y + R(2, 15); return BQ(`إذا كان س² − ص² = ${x * x - y * y} و س − ص = ${x - y}، فما قيمة س + ص؟`, x + y, [x, x + y + 2, x + y - 1], `فرق مربعين: ${x * x - y * y} ÷ ${x - y}`); }]],
-speed: [
- ['سهل', () => { const v = R(8, 28) * 5, t = R(2, 9); return BQ(`سيارة سرعتها ${v} كم/س، كم ساعة تحتاج لقطع ${v * t} كم؟`, t, [t + 1, t - 1, t + 2], `الزمن = ${v * t} ÷ ${v}`); }],
- ['متوسط', () => { const a = R(8, 22) * 5, b = a + R(1, 8) * 5, t = R(2, 6); return BQ(`سيارتان المسافة بينهما ${(a + b) * t} كم، تتحركان باتجاه بعضهما بسرعة ${a} و ${b} كم/س. بعد كم ساعة تلتقيان؟`, t, [t + 1, t - 1, t + 2], `اجمع السرعتين: ${(a + b) * t} ÷ ${a + b}`); }],
- ['صعب', () => { const a = R(6, 22) * 5, b = a + R(1, 10) * 5, h = R(1, 5), t = a * h / (b - a); return t % 1 || t > 15 ? null : BQ(`انطلقت سيارة بسرعة ${a} كم/س، وبعد زمن قدره ${h} ساعة انطلقت خلفها ثانية بسرعة ${b} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟`, t, [t + h, t + 1, t + 2], `مسافة السبق ${a * h} ÷ فرق السرعتين ${b - a}`); }],
- ['تريكات', () => { const a = R(4, 30) * 5, b = a + R(1, 24) * 5, v = 2 * a * b / (a + b); return v % 1 ? null : BQ(`ذهب شخص بسرعة ${a} كم/س وعاد من الطريق نفسه بسرعة ${b} كم/س. ما متوسط سرعته للرحلة كاملة؟`, v, [(a + b) / 2, a, b], `2 × ${a} × ${b} ÷ ${a + b}، وليس متوسط السرعتين`); }]],
-geometry: [
- ['سهل', () => { const w = R(2, 20), l = w + R(1, 15); return BQ(`مستطيل محيطه ${2 * (w + l)} سم وطوله ${l} سم، فما مساحته بالسنتيمتر المربع؟`, w * l, [2 * (w + l), l * (w + l), w * l + l], `العرض ${w}، والمساحة ${l} × ${w}`); }],
- ['متوسط', () => { const [a, b, c] = PB([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 12); return BQ(`مثلث قائم طولا ضلعي القائمة ${a * k} سم و ${b * k} سم، فما طول الوتر بالسنتيمتر؟`, c * k, [(a + b) * k, (c + 1) * k, (c + 2) * k], `فيثاغورس: مضاعف ${a}، ${b}، ${c}`); }],
- ['صعب', () => { const a = R(1, 8), b = R(a, 9), c = R(b, 12), s = a + b + c; return 180 % s || c === b ? null : BQ(`النسبة بين زوايا مثلث ${a} : ${b} : ${c}، فما قياس أكبر زاوية بالدرجات؟`, 180 / s * c, [180 / s * b, 180 / s * (a + b), 180 / s * a], `الجزء = 180 ÷ ${s}`); }],
- ['تريكات', () => { const s = R(2, 25), k = R(2, 6); return BQ(`مربع طول ضلعه ${s} سم. إذا أصبح طول ضلعه ${k} أمثاله، فكم تزيد مساحته بالسنتيمتر المربع؟`, s * s * (k * k - 1), [s * s * k * k, s * s * k, s * s * (k - 1)], `المساحة الجديدة ${s * s * k * k} ناقص القديمة ${s * s}`); }]],
-average: [
- ['سهل', () => { const m = R(10, 60), a = R(1, 9), b = R(1, 9); return BQ(`ما متوسط الأعداد ${m - a}، ${m + a + b}، ${m - b}؟`, m, [m + 1, m - 1, m + 2], `المجموع ${3 * m} ÷ 3`); }],
- ['متوسط', () => { const n = R(3, 9), m = R(10, 50), k = R(1, 6); return BQ(`متوسط أعداد عددها ${n} هو ${m}. أُضيف إليها عدد فأصبح المتوسط ${m + k}، فما العدد المضاف؟`, m + k * (n + 1), [m + k, m + k * n, m + 2 * k], `المجموع الجديد ${(n + 1) * (m + k)} ناقص القديم ${n * m}`); }],
- ['صعب', () => { const n = PB([3, 5, 7, 9]), m = R(6, 60) * 2; return BQ(`مجموع أعداد زوجية متتالية عددها ${n} يساوي ${n * m}، فما أكبرها؟`, m + n - 1, [m, m + n + 1, m + n - 3], `الأوسط ${n * m} ÷ ${n} = ${m}`); }]],
-sequence: [
- ['سهل', () => { const a = R(1, 30), d = R(2, 15); return BQ(`ما الحد التالي: ${[0, 1, 2, 3].map(i => a + i * d).join('، ')}، ...؟`, a + 4 * d, [a + 5 * d, a + 4 * d + 1, a + 4 * d - 1], `نضيف ${d} كل مرة`); }],
- ['متوسط', () => { const a = R(1, 20), d = R(2, 12), n = R(10, 40); return BQ(`متتابعة حسابية حدها الأول ${a} وأساسها ${d}، فما الحد رقم ${n}؟`, a + (n - 1) * d, [a + n * d, n * d, a + (n - 2) * d], `${a} + ${n - 1} × ${d}`); }],
- ['صعب', () => { const s = [R(1, 9)], r = R(2, 4), c = R(1, 9); for (let i = 0; i < 4; i++) s.push(s[i] * r + c); return BQ(`ما الحد التالي: ${s.slice(0, 4).join('، ')}، ...؟`, s[4], [s[4] - c, s[4] + r, s[4] + c], `اضرب في ${r} ثم أضف ${c}`); }]],
-ratio: [
- ['سهل', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(3, 40); return G(a, b) > 1 ? null : BQ(`قُسم مبلغ ${(a + b) * k} ريال بين شخصين بنسبة ${a} : ${b}، فكم نصيب الأكبر؟`, b * k, [a * k, (b + 1) * k, (b - a) * k], `قيمة الجزء ${(a + b) * k} ÷ ${a + b} = ${k}`); }],
- ['متوسط', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(2, 30); return G(a, b) > 1 ? null : BQ(`النسبة بين عددين ${a} : ${b} والفرق بينهما ${(b - a) * k}، فما مجموعهما؟`, (a + b) * k, [b * k, a * k, (a + b + 1) * k], `قيمة الجزء ${(b - a) * k} ÷ ${b - a} = ${k}`); }],
- ['صعب', () => { const w = R(2, 20), d = R(3, 30), x = R(2, 30), t = w * d / x; return t % 1 || x === w || t < 2 ? null : BQ(`عدد العمال ${w} ينجزون عملًا في مدة ${d} يوم. إذا أصبح عددهم ${x} بالكفاءة نفسها، فكم يومًا يحتاجون؟`, t, [d * x / w, t + 1, t + 2], `تناسب عكسي: ${w} × ${d} ÷ ${x}`); }]],
-discount: [
- ['سهل', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5; return BQ(`سلعة سعرها ${n} ريال عليها خصم ${p}%، فكم سعرها بعد الخصم؟`, n * (100 - p) / 100, [n * p / 100, n - p, n * (105 - p) / 100], `${n} × ${100 - p} ÷ 100`); }],
- ['متوسط', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5, s = n * (100 - p) / 100; return BQ(`بعد خصم ${p}% أصبح سعر سلعة ${s} ريال، فكم سعرها الأصلي؟`, n, [s * (100 + p) / 100, n + 20, s + p], `${s} ÷ ${100 - p} × 100`); }],
- ['تريكات', () => { const a = R(1, 7) * 10, b = R(1, 7) * 10, x = a + b - a * b / 100; return BQ(`خصم ${a}% يليه خصم ${b}% على السعر الجديد، يعادل خصمًا واحدًا نسبته كم %؟`, x, [a + b, (a + b) / 2, x + 5], `المتبقي ${100 - x}% من السعر الأصلي`); }],
- ['صعب', () => { const c = R(2, 40) * 20, p = R(1, 12) * 5; return BQ(`اشترى تاجر سلعة بمبلغ ${c} ريال وباعها بمبلغ ${c * (100 + p) / 100} ريال، فما نسبة ربحه المئوية؟`, p, [p + 5, p + 10, c * p / 100], `الربح ÷ سعر الشراء ${c} × 100`); }]],
-compare: [
- ['سهل', () => { const p = R(1, 19) * 5, n = R(1, 20) * 20, q = R(1, 19) * 5, m = R(1, 20) * 20; return p === q || n === m ? null : BQ(`قارن: القيمة الأولى ${p}% من ${n}، القيمة الثانية ${q}% من ${m}`, cmp(p * n, q * m), C4, `الأولى ${p * n / 100}، الثانية ${q * m / 100}`); }],
- ['متوسط', () => { const a = R(1, 11), b = R(a + 1, 13), c = R(1, 11), d = R(c + 1, 13); return a === c && b === d ? null : BQ(`قارن: القيمة الأولى ${a}/${b}، القيمة الثانية ${c}/${d}`, cmp(a * d, c * b), C4, `الضرب التبادلي: ${a * d} مقابل ${c * b}`); }],
- ['تريكات', () => { const k = R(2, 15), m = R(-20, 20); return BQ(`إذا كان س² = ${k * k}، قارن: القيمة الأولى س، القيمة الثانية ${m}`, m > k ? C4[1] : m < -k ? C4[0] : C4[3], C4, `س قد تكون ${k} أو −${k}`); }]],
-probability: [
- ['سهل', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return BQ(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال أن تكون حمراء؟`, F(r, s), [F(b, s), F(r, b + g), F(b + g, s)], `${r} من ${s}`); }],
- ['متوسط', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return BQ(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال ألا تكون زرقاء؟`, F(r + g, s), [F(b, s), F(r, s), F(g, s)], `${r + g} من ${s}`); }],
- ['صعب', () => { const r = R(2, 15), b = R(2, 15), s = r + b; return BQ(`صندوق فيه ${r} كرات حمراء و ${b} زرقاء. سُحبت كرتان دون إرجاع، ما احتمال أن تكونا حمراوين؟`, F(r * (r - 1), s * (s - 1)), [F(r * r, s * s), F(r, s), F(r - 1, s - 1)], `${r}/${s} × ${r - 1}/${s - 1}`); }]]
-};
-    // ===== قوالب اللفظي =====
+      percent: [
+        ['سهل', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20; return Q(`ما قيمة ${p}% من ${n}؟`, p * n / 100, [n - p * n / 100, p * n / 100 + n / 20], `${n} × ${p} ÷ 100`); }],
+        ['متوسط', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20, x = p * n / 100; return Q(`إذا كان ${p}% من عدد يساوي ${x}، فما العدد؟`, n, [n + 20, n - x, n + x], `${x} ÷ ${p} × 100`); }],
+        ['تريكات', () => { const n = R(1, 20) * 100, p = R(1, 6) * 10, r = R(1, 6) * 10; return Q(`زاد العدد ${n} بنسبة ${p}% ثم نقص الناتج بنسبة ${r}%، فكم أصبح؟`, n * (100 + p) * (100 - r) / 1e4, [n * (100 + p - r) / 100, n], `النسبة الثانية تُحسب من الناتج الجديد: ${n * (100 + p) / 100} × ${100 - r} ÷ 100`); }]
+      ],
+      algebra: [
+        ['سهل', () => { const a = R(2, 12), x = R(2, 20), b = R(1, 30); return Q(`إذا كان ${a}س + ${b} = ${a * x + b}، فما قيمة س؟`, x, [x + 1, x - 1, x + 2], `اطرح ${b} ثم اقسم على ${a}`); }],
+        ['متوسط', () => { const y = R(1, 20), x = y + R(1, 15); return Q(`إذا كان س + ص = ${x + y} و س − ص = ${x - y}، فما قيمة س × ص؟`, x * y, [(x + y) * (x - y), x * y + y, x * y - x], `س = ${x} و ص = ${y}`); }],
+        ['صعب', () => { const y = R(1, 20), x = y + R(2, 15); return Q(`إذا كان س² − ص² = ${x * x - y * y} و س − ص = ${x - y}، فما قيمة س + ص؟`, x + y, [x, x + y + 2, x + y - 1], `فرق مربعين: ${x * x - y * y} ÷ ${x - y}`); }]
+      ],
+      speed: [
+        ['سهل', () => { const v = R(8, 28) * 5, t = R(2, 9); return Q(`سيارة سرعتها ${v} كم/س، كم ساعة تحتاج لقطع ${v * t} كم؟`, t, [t + 1, t - 1, t + 2], `الزمن = ${v * t} ÷ ${v}`); }],
+        ['متوسط', () => { const a = R(8, 22) * 5, b = a + R(1, 8) * 5, t = R(2, 6); return Q(`سيارتان المسافة بينهما ${(a + b) * t} كم، تتحركان باتجاه بعضهما بسرعة ${a} و ${b} كم/س. بعد كم ساعة تلتقيان؟`, t, [t + 1, t - 1, t + 2], `اجمع السرعتين: ${(a + b) * t} ÷ ${a + b}`); }],
+        ['صعب', () => { const a = R(6, 22) * 5, b = a + R(1, 10) * 5, h = R(1, 5), t = a * h / (b - a); return t % 1 || t > 15 ? null : Q(`انطلقت سيارة بسرعة ${a} كم/س، وبعد زمن قدره ${h} ساعة انطلقت خلفها ثانية بسرعة ${b} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟`, t, [t + h, t + 1, t + 2], `مسافة السبق ${a * h} ÷ فرق السرعتين ${b - a}`); }],
+        ['تريكات', () => { const a = R(4, 30) * 5, b = a + R(1, 24) * 5, v = 2 * a * b / (a + b); return v % 1 ? null : Q(`ذهب شخص بسرعة ${a} كم/س وعاد من الطريق نفسه بسرعة ${b} كم/س. ما متوسط سرعته للرحلة كاملة؟`, v, [(a + b) / 2, a, b], `2 × ${a} × ${b} ÷ ${a + b}، وليس متوسط السرعتين`); }]
+      ],
+      geometry: [
+        ['سهل', () => { const w = R(2, 20), l = w + R(1, 15); return Q(`مستطيل محيطه ${2 * (w + l)} سم وطوله ${l} سم، فما مساحته بالسنتيمتر المربع؟`, w * l, [2 * (w + l), l * (w + l), w * l + l], `العرض ${w}، والمساحة ${l} × ${w}`); }],
+        ['متوسط', () => { const [a, b, c] = PB([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 12); return Q(`مثلث قائم طولا ضلعي القائمة ${a * k} سم و ${b * k} سم، فما طول الوتر بالسنتيمتر؟`, c * k, [(a + b) * k, (c + 1) * k, (c + 2) * k], `فيثاغورس: مضاعف ${a}، ${b}، ${c}`); }],
+        ['صعب', () => { const a = R(1, 8), b = R(a, 9), c = R(b, 12), s = a + b + c; return 180 % s || c === b ? null : Q(`النسبة بين زوايا مثلث ${a} : ${b} : ${c}، فما قياس أكبر زاوية بالدرجات؟`, 180 / s * c, [180 / s * b, 180 / s * (a + b), 180 / s * a], `الجزء = 180 ÷ ${s}`); }],
+        ['تريكات', () => { const s = R(2, 25), k = R(2, 6); return Q(`مربع طول ضلعه ${s} سم. إذا أصبح طول ضلعه ${k} أمثاله، فكم تزيد مساحته بالسنتيمتر المربع؟`, s * s * (k * k - 1), [s * s * k * k, s * s * k, s * s * (k - 1)], `المساحة الجديدة ${s * s * k * k} ناقص القديمة ${s * s}`); }]
+      ],
+      average: [
+        ['سهل', () => { const m = R(10, 60), a = R(1, 9), b = R(1, 9); return Q(`ما متوسط الأعداد ${m - a}، ${m + a + b}، ${m - b}؟`, m, [m + 1, m - 1, m + 2], `المجموع ${3 * m} ÷ 3`); }],
+        ['متوسط', () => { const n = R(3, 9), m = R(10, 50), k = R(1, 6); return Q(`متوسط أعداد عددها ${n} هو ${m}. أُضيف إليها عدد فأصبح المتوسط ${m + k}، فما العدد المضاف؟`, m + k * (n + 1), [m + k, m + k * n, m + 2 * k], `المجموع الجديد ${(n + 1) * (m + k)} ناقص القديم ${n * m}`); }],
+        ['صعب', () => { const n = PB([3, 5, 7, 9]), m = R(6, 60) * 2; return Q(`مجموع أعداد زوجية متتالية عددها ${n} يساوي ${n * m}، فما أكبرها؟`, m + n - 1, [m, m + n + 1, m + n - 3], `الأوسط ${n * m} ÷ ${n} = ${m}`); }]
+      ],
+      sequence: [
+        ['سهل', () => { const a = R(1, 30), d = R(2, 15); return Q(`ما الحد التالي: ${[0, 1, 2, 3].map(i => a + i * d).join('، ')}، ...؟`, a + 4 * d, [a + 5 * d, a + 4 * d + 1, a + 4 * d - 1], `نضيف ${d} كل مرة`); }],
+        ['متوسط', () => { const a = R(1, 20), d = R(2, 12), n = R(10, 40); return Q(`متتابعة حسابية حدها الأول ${a} وأساسها ${d}، فما الحد رقم ${n}؟`, a + (n - 1) * d, [a + n * d, n * d, a + (n - 2) * d], `${a} + ${n - 1} × ${d}`); }],
+        ['صعب', () => { const s = [R(1, 9)], r = R(2, 4), c = R(1, 9); for (let i = 0; i < 4; i++) s.push(s[i] * r + c); return Q(`ما الحد التالي: ${s.slice(0, 4).join('، ')}، ...؟`, s[4], [s[4] - c, s[4] + r, s[4] + c], `اضرب في ${r} ثم أضف ${c}`); }]
+      ],
+      ratio: [
+        ['سهل', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(3, 40); return G(a, b) > 1 ? null : Q(`قُسم مبلغ ${(a + b) * k} ريال بين شخصين بنسبة ${a} : ${b}، فكم نصيب الأكبر؟`, b * k, [a * k, (b + 1) * k, (b - a) * k], `قيمة الجزء ${(a + b) * k} ÷ ${a + b} = ${k}`); }],
+        ['متوسط', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(2, 30); return G(a, b) > 1 ? null : Q(`النسبة بين عددين ${a} : ${b} والفرق بينهما ${(b - a) * k}، فما مجموعهما؟`, (a + b) * k, [b * k, a * k, (a + b + 1) * k], `قيمة الجزء ${(b - a) * k} ÷ ${b - a} = ${k}`); }],
+        ['صعب', () => { const w = R(2, 20), d = R(3, 30), x = R(2, 30), t = w * d / x; return t % 1 || x === w || t < 2 ? null : Q(`عدد العمال ${w} ينجزون عملًا في مدة ${d} يوم. إذا أصبح عددهم ${x} بالكفاءة نفسها، فكم يومًا يحتاجون؟`, t, [d * x / w, t + 1, t + 2], `تناسب عكسي: ${w} × ${d} ÷ ${x}`); }]
+      ],
+      discount: [
+        ['سهل', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5; return Q(`سلعة سعرها ${n} ريال عليها خصم ${p}%، فكم سعرها بعد الخصم؟`, n * (100 - p) / 100, [n * p / 100, n - p, n * (105 - p) / 100], `${n} × ${100 - p} ÷ 100`); }],
+        ['متوسط', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5, s = n * (100 - p) / 100; return Q(`بعد خصم ${p}% أصبح سعر سلعة ${s} ريال، فكم سعرها الأصلي؟`, n, [s * (100 + p) / 100, n + 20, s + p], `${s} ÷ ${100 - p} × 100`); }],
+        ['تريكات', () => { const a = R(1, 7) * 10, b = R(1, 7) * 10, x = a + b - a * b / 100; return Q(`خصم ${a}% يليه خصم ${b}% على السعر الجديد، يعادل خصمًا واحدًا نسبته كم %؟`, x, [a + b, (a + b) / 2, x + 5], `المتبقي ${100 - x}% من السعر الأصلي`); }],
+        ['صعب', () => { const c = R(2, 40) * 20, p = R(1, 12) * 5; return Q(`اشترى تاجر سلعة بمبلغ ${c} ريال وباعها بمبلغ ${c * (100 + p) / 100} ريال، فما نسبة ربحه المئوية؟`, p, [p + 5, p + 10, c * p / 100], `الربح ÷ سعر الشراء ${c} × 100`); }]
+      ],
+      compare: [
+        ['سهل', () => { const p = R(1, 19) * 5, n = R(1, 20) * 20, q = R(1, 19) * 5, m = R(1, 20) * 20; return p === q || n === m ? null : Q(`قارن: القيمة الأولى ${p}% من ${n}، القيمة الثانية ${q}% من ${m}`, cmp(p * n, q * m), C, `الأولى ${p * n / 100}، الثانية ${q * m / 100}`); }],
+        ['متوسط', () => { const a = R(1, 11), b = R(a + 1, 13), c = R(1, 11), d = R(c + 1, 13); return a === c && b === d ? null : Q(`قارن: القيمة الأولى ${a}/${b}، القيمة الثانية ${c}/${d}`, cmp(a * d, c * b), C, `الضرب التبادلي: ${a * d} مقابل ${c * b}`); }],
+        ['تريكات', () => { const k = R(2, 15), m = R(-20, 20); return Q(`إذا كان س² = ${k * k}، قارن: القيمة الأولى س، القيمة الثانية ${m}`, m > k ? C[1] : m < -k ? C[0] : C[3], C, `س قد تكون ${k} أو −${k}`); }]
+      ],
+      probability: [
+        ['سهل', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال أن تكون حمراء؟`, F(r, s), [F(b, s), F(r, b + g), F(b + g, s)], `${r} من ${s}`); }],
+        ['متوسط', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال ألا تكون زرقاء؟`, F(r + g, s), [F(b, s), F(r, s), F(g, s)], `${r + g} من ${s}`); }],
+        ['صعب', () => { const r = R(2, 15), b = R(2, 15), s = r + b; return Q(`صندوق فيه ${r} كرات حمراء و ${b} زرقاء. سُحبت كرتان دون إرجاع، ما احتمال أن تكونا حمراوين؟`, F(r * (r - 1), s * (s - 1)), [F(r * r, s * s), F(r, s), F(r - 1, s - 1)], `${r}/${s} × ${r - 1}/${s - 1}`); }]
+      ]
+    };
+
+    const KEY = 'maestro_seen_v2';
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+    const seen = {};
+    const bankShuffle = a => { for (let i = a.length - 1; i; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const hash = s => { let a = 5381, b = 52711; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a, 33) ^ x; b = Math.imul(b, 31) ^ x; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+
+    function next(section, level) {
+      const list = (T[section] || []).filter(t => !level || t[0] === level);
+      const used = seen[section] ||= new Set(store[section] || []);
+      for (let i = 0; list.length && i < 5000; i++) {
+        const [lv, make] = PB(list), x = make();
+        if (!x) continue;
+        const id = hash(x.q);
+        if (used.has(id)) continue;
+        const opts = new Set([x.a]);
+        for (const d of x.d) if (opts.size < 4 && (typeof d === 'string' || (d > 0 && d % 1 === 0))) opts.add(d);
+        for (let k = 1; opts.size < 4; k++) opts.add(typeof x.a === 'number' ? x.a + k : F(k, k + 4));
+        used.add(id);
+        store[section] = [...used];
+        try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {}
+        const options = section === 'compare' ? C : bankShuffle([...opts]);
+        return { id, section, level: lv, question: x.q, answer: x.a, options, correctIndex: options.indexOf(x.a), explanation: x.e };
+      }
+      return null;
+    }
+    function reset(section) { delete store[section]; delete seen[section]; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+
     const VERB_NAMES = ['أحمد','خالد','سعود','نورة','ليان','فهد','ريم','عبدالله','سارة','يوسف','مي','حسن'];
     const VERB_PLACES = ['المكتبة','المدرسة','المستشفى','المطار','السوق','المعمل','الحديقة','الملعب','الميناء','المصنع'];
     const VERB_VERBS = ['قرأ','كتب','شرح','بنى','أصلح','نظّم','حلّل','قاد','زرع','درّب'];
     const VERB_OBJECTS = ['الدرس','التقرير','المشكلة','الآلة','الخطة','البحث','المباراة','الرحلة','السؤال','التجربة'];
+
     const VA = [
       ['سيف','غمد','قلم','جراب',['ورقة','محبرة','ممحاة'],'آلة وحافظها'],
       ['عالم','مختبر','طبيب','مستشفى',['صيدلية','تمريض','عملية'],'مكان العمل'],
@@ -770,7 +849,7 @@ probability: [
       ['إن الطالب مجتهدٌ','مجتهدٌ',['إن','الطالب','إن الطالب مجتهدٌ'],'الصواب: مجتهدًا؛ اسم إن منصوب.'],
       ['كان الطلاب حاضرين','حاضرين',['كان','الطلاب','حاضرين'],'الصواب: حاضرون؛ خبر كان مرفوع.']
     ];
-    const S4 = a => { const b=[...a]; for(let i=b.length-1;i;i--){const j=R(0,i);[b[i],b[j]]=[b[j],b[i]];} return b; };
+
     const BANKV = {
       analogy: [
         ['سهل', () => { const x = PB(VA); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
@@ -779,8 +858,7 @@ probability: [
       ],
       sentence: [
         ['سهل', () => { const x = PB(VS); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['متوسط', () => { const x = PB(VS); return { q: `الكلمة الأنسب للفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['صعب', () => { const x = PB(VS); return { q: `أكمل الجملة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+        ['متوسط', () => { const x = PB(VS); return { q: `الكلمة الأنسب للفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
       ],
       reading: [
         ['سهل', () => { const x = PB(VR); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
@@ -788,219 +866,133 @@ probability: [
         ['صعب', () => { const x = PB(VR); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
       ],
       oddword: [
-        ['سهل', () => { const x = PB(VO); return { q: `المفردة الشاذة: ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
-        ['متوسط', () => { const x = PB(VO); return { q: `ثلاث كلمات تشترك في معنى، فما المختلفة؟ ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
-        ['صعب', () => { const x = PB(VP2); return { q: `أي كلمة لا تنتمي للمجموعة: ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
+        ['سهل', () => { const x = PB(VO); return { q: `المفردة الشاذة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+        ['متوسط', () => { const x = PB(VO); return { q: `ثلاث كلمات تشترك في معنى، فما المختلفة؟ ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+        ['صعب', () => { const x = PB(VP2); return { q: `أي كلمة لا تنتمي للمجموعة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
       ],
       pairing: [
         ['سهل', () => { const x = PB(VP); return { q: `أي الكلمات لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['متوسط', () => { const x = PB(VP); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['صعب', () => { const x = PB(VP); return { q: `ما الرابط الذي يجمع: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+        ['متوسط', () => { const x = PB(VP); return { q: `اختر الكلمة الدخيلة في «${x[0]}»:`, answer: x[1], distractors: x[2], exp: x[3] }; }]
       ],
       contexterr: [
         ['سهل', () => { const x = PB(VC); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
         ['صعب', () => { const x = PB(VC); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
       ],
       cloze: [
-        ['سهل', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS), pl = PB(VERB_PLACES); return { q: `لم ___ ${n} ${o} في ${pl}.`, answer: v, distractors: [v + 'ُ', v.slice(0, -1), 'سوف ' + v], exp: 'لم تجزم الفعل، فيسكن آخره.' }; }],
+        ['سهل', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS), pl = PB(VERB_PLACES); return { q: `لم ___ ${n} ${o} في ${pl}.`, answer: v + (v.slice(-1) !== 'ى' ? 'ْ' : ''), distractors: [v + 'ُ', v.slice(0, -1), 'سوف ' + v], exp: 'لم تجزم الفعل، فيسكن آخره.' }; }],
         ['متوسط', () => { const n = PB(VERB_NAMES), o = PB(VERB_OBJECTS); return { q: `كان ${n} قد ___ ${o} قبل وصول الفريق.`, answer: 'أنجزَ', distractors: ['أنجزْ', 'ينجز', 'إنجاز'], exp: 'بعد «قد» يأتي الفعل الماضي.' }; }],
         ['صعب', () => { const n = PB(VERB_NAMES), pl = PB(VERB_PLACES); return { q: `سوف ___ ${n} إلى ${pl} غدًا.`, answer: 'يذهبُ', distractors: ['يذهبْ', 'ذهب', 'ذهاب'], exp: 'سوف تبقي المضارع مرفوعًا.' }; }]
       ]
     };
-    // محرّك التوليد: نضمن عدم التكرار عبر سجل محفوظ
-    const BANKKEY = 'maestro_bank_seen_v1';
-    let bankStore = {};
-    try { bankStore = JSON.parse(localStorage.getItem(BANKKEY)) || {}; } catch {}
-    const bankSeen = {};
-    const bankHash = s => { let a = 5381, b = 52711; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a, 33) ^ x; b = Math.imul(b, 31) ^ x; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
-    const bankShuffle = a => { for (let i = a.length - 1; i; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const BQNUM = s => s.replace(/\\D/g, '');
-    const BANK_TYPES = { analogy:'y', sentence:'n', reading:'t', oddword:'o', pairing:'i', contexterr:'u', cloze:'z' };
-    function bankNext(section, used, level) {
-      const numeric = T[section];
-      const list = numeric ? numeric.filter(t => !level || t[0] === level) : (BANKV[section] || []).filter(t => !level || t[0] === level);
-      const key = numeric ? section.slice(0, 1) : BANK_TYPES[section];
-      const seen = bankSeen[section] ||= new Set(bankStore[section] || []);
-      for (let i = 0; list.length && i < 4000; i++) {
-        const [lv, make] = PB(list);
-        const x = make();
-        if (!x) continue;
-        const question = numeric ? x.q : x.q;
-        const answer = numeric ? x.a : x.answer;
-        const wrong = numeric ? x.d : x.distractors;
-        const id = bankHash(question);
-        if (seen.has(id)) continue;
-        const opts = new Set([String(answer)]);
-        for (const w of wrong) if (opts.size < 4 && (typeof w === 'string' || (w > 0 && w % 1 === 0))) opts.add(String(w));
-        for (let k = 1; opts.size < 4; k++) opts.add(typeof answer === 'number' ? String(answer + k) : `${answer} (${k})`);
-        seen.add(id);
-        bankStore[section] = [...seen];
-        try { localStorage.setItem(BANKKEY, JSON.stringify(bankStore)); } catch {}
-        const options = section === 'compare' ? C4 : bankShuffle([...opts]);
-        return { id: `${key}:${id}`, level: lv, question, options, answer, explanation: numeric ? x.e : x.exp };
+
+    globalThis.MaestroBank = {
+      sections: Object.keys(T),
+      levels: s => [...new Set((T[s] || []).map(t => t[0]))],
+      next,
+      reset,
+      _T: T,
+      V: BANKV
+    };
+
+    function bankVerbal(section, level) {
+      const list = (BANKV[section] || []).filter(t => !level || t[0] === level);
+      for (let i = 0; list.length && i < 40; i++) {
+        const x = pick(list)[1]();
+        const opts = shuffle([x.answer, ...x.distractors.slice(0, 3)]);
+        const secObj = VERBAL_SECTIONS.find(v => v.bank === section);
+        const q = { sig: `${secObj ? secObj.id : 101}:${hash(x.q)}`, diff: level || pick(list)[0], q: x.q, opts, ans: opts.indexOf(x.answer), exp: x.exp };
+        if (new Set(opts).size === 4 && q.ans >= 0) return q;
       }
       return null;
     }
-    const SECTIONS = [
-      { id: 1, name: 'نسب مئوية', icon: '%', bank: 'percent' },
-      { id: 2, name: 'جبر', icon: '𝑥', bank: 'algebra' },
-      { id: 3, name: 'سرعة وزمن', icon: '🚗', bank: 'speed' },
-      { id: 4, name: 'هندسة', icon: '📐', bank: 'geometry' },
-      { id: 5, name: 'المتوسط', icon: '⚖️', bank: 'average' },
-      { id: 6, name: 'المتتاليات', icon: '🔢', bank: 'sequence' },
-      { id: 7, name: 'نسبة وتناسب', icon: '🍰', bank: 'ratio' },
-      { id: 8, name: 'خصم وربح', icon: '🏷️', bank: 'discount' },
-      { id: 9, name: 'مقارنات', icon: '📊', bank: 'compare' },
-      { id: 10, name: 'احتمالات', icon: '🎲', bank: 'probability' }
-    ];
-    const VERBAL_SECTIONS = [
-      { id: 101, name: 'التناظر اللفظي', icon: '🧩', bank: 'analogy' },
-      { id: 102, name: 'إكمال الجمل', icon: '✍️', bank: 'sentence' },
-      { id: 103, name: 'استيعاب المقروء', icon: '📖', bank: 'reading' },
-      { id: 104, name: 'المفردة الشاذة', icon: '🔍', bank: 'oddword' },
-      { id: 105, name: 'ارتباط الكلمات', icon: '🔗', bank: 'pairing' },
-      { id: 106, name: 'الخطأ السياقي', icon: '🎯', bank: 'contexterr' },
-      { id: 107, name: 'الجملة الواحدة', icon: '🧷', bank: 'cloze' }
-    ];
-    const ALL_SECTIONS = [...SECTIONS, ...VERBAL_SECTIONS];
-    const isVerbal = id => Number(id) >= 101;
-    const SEC = id => ALL_SECTIONS.find(x => x.id === id) || SECTIONS[0];
 
-    const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const todayISO = () => toISO(new Date());
-
-    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const shuffle = (arr) => {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-    const buildOptions = (correct, distractors) => {
-      const unique = [...new Set(distractors.map(String).filter(x => x !== String(correct)))];
-      let k = 1;
-      while (unique.length < 3) {
-        const candidate = typeof correct === 'number' ? correct + k * 5 : `${correct} (${k})`;
-        if (!unique.includes(String(candidate)) && String(candidate) !== String(correct)) unique.push(String(candidate));
-        k++;
-      }
-      const opts = shuffle([String(correct), ...unique.slice(0, 3)]);
-      return { opts, ans: opts.indexOf(String(correct)) };
-    };
-
-    // صيغة السؤال من البنك إلى شكل الواجهة
-    function fromBank(sec, level) {
-      if (!sec || !sec.bank) return null;
+    function verbalLevelQuestion(secId) {
+      const sec = SEC(secId), level = pick(['سهل', 'متوسط', 'صعب']);
       for (let i = 0; i < 4; i++) {
-        const raw = bankNext(sec.bank, null, i === 0 ? level : null);
-        if (!raw) continue;
+        const x = bankVerbal(sec.bank, i < 2 ? level : null);
+        if (x && !(state.seenSignatures || []).includes(x.sig)) return x;
+      }
+      return bankVerbal(sec.bank, null);
+    }
+
+    function bankChecked(q) {
+      if (!q || !Array.isArray(q.options)) return false;
+      const list = [...new Set(q.options.map(String))];
+      return list.length === 4 && q.correctIndex >= 0 && q.correctIndex < 4;
+    }
+
+    function bankQuestion(section, level) {
+      if (!globalThis.MaestroBank) return null;
+      for (let i = 0; i < 60; i++) {
+        const raw = globalThis.MaestroBank.next(section, level);
+        if (!raw || !bankChecked(raw)) continue;
         const opts = raw.options.slice(0, 4).map(String);
-        if (new Set(opts).size !== 4) continue;
-        const ans = opts.indexOf(String(raw.answer));
-        if (ans < 0) continue;
-        if (typeof raw.answer === 'number' && (!Number.isFinite(raw.answer) || raw.answer <= 0 || raw.answer % 1 !== 0)) continue;
-        return { sig: raw.id, diff: raw.level, q: raw.question, opts, ans, exp: raw.explanation };
+        return { sig: `${section === 'probability' ? 'b' : section[0]}:${raw.id}`, diff: raw.level, q: raw.question, opts, ans: raw.correctIndex, exp: raw.explanation };
       }
       return null;
     }
+    const sectionKey = id => (SECTIONS.find(s => s.id === id) || {}).bank || null;
 
-    function baseQuestion(secId) {
-      if (secId === 1) {
-        const kind = randInt(0, 3);
-        if (kind === 0) {
-          const p = pick([5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 60, 75]);
-          const base = pick([20, 40, 50, 60, 80, 120, 160, 200, 240, 300, 400, 500]);
-          const val = (p * base) / 100;
-          const { opts, ans } = buildOptions(val, [val + 10, Math.max(1, val - 8), val * 2, val / 2]);
-          return { sig: `1-p-${p}-${base}`, diff: 'سهل', q: `${p}% من ${base} تساوي؟`, opts, ans, exp: `${p}/100 × ${base} = ${val}.` };
-        }
-        if (kind === 1) {
-          const oldP = pick([60, 80, 100, 120, 150, 200]);
-          const pct = pick([10, 20, 25, 50]);
-          const newP = oldP + (oldP * pct) / 100;
-          const { opts, ans } = buildOptions(`${pct}%`, [`${pct + 10}%`, `${Math.max(5, pct - 5)}%`, `${pct * 2}%`]);
-          return { sig: `1-inc-${oldP}-${newP}`, diff: 'متوسط', q: `ارتفع سعر منتج من ${oldP} إلى ${newP} ريال، ما نسبة الزيادة؟`, opts, ans, exp: `الفرق ${newP - oldP} ÷ ${oldP} × 100 = ${pct}%.` };
-        }
-        if (kind === 2) {
-          const pct = pick([10, 20, 25, 30]);
-          const finalVal = (100 - pct) * (100 + pct) / 100;
-          const drop = (100 - finalVal).toFixed(1).replace(/\\.0$/, '');
-          const { opts, ans } = buildOptions(`نقص ${drop}%`, ['لم يتغير', `زيادة ${drop}%`, `نقص ${pct}%`]);
-          return { sig: `1-trick-${pct}`, diff: 'تريك', q: `خُصم ${pct}% من سعر سلعة ثم زيد ${pct}% على السعر الجديد، ماذا حدث؟`, opts, ans, exp: `التغير المتتالي لا يعود للأصل؛ الناتج ${finalVal}% أي نقص ${drop}%.` };
-        }
-        const pct = pick([20, 25, 40, 50]);
-        const part = pick([24, 30, 40, 50, 60, 80, 100]);
-        const total = Math.round((part * 100) / pct);
-        const { opts, ans } = buildOptions(total, [total + 40, Math.max(10, total - 30), part * 2]);
-        return { sig: `1-rev-${pct}-${part}`, diff: 'متوسط', q: `${pct}% من عدد يساوي ${part}، فما العدد؟`, opts, ans, exp: `العدد = ${part} ÷ (${pct}/100) = ${total}.` };
+    function solveQuestion(section, level, secId) {
+      if (secId && isVerbal(secId)) {
+        const v = bankVerbal(section, level);
+        if (v) return v;
       }
-      if (secId === 2) {
-        const kind = randInt(0, 2);
-        if (kind === 0) {
-          const a = randInt(2, 9), x = randInt(3, 15), b = randInt(2, 20);
-          const rhs = a * x + b;
-          const { opts, ans } = buildOptions(x, [x + 1, Math.max(1, x - 1), x + 3, rhs]);
-          return { sig: `2-lin-${a}-${b}-${x}`, diff: 'سهل', q: `إذا كان ${a}س + ${b} = ${rhs}، فما قيمة س؟`, opts, ans, exp: `${a}س = ${rhs - b} ⇒ س = ${x}.` };
-        }
-        if (kind === 1) {
-          const x = randInt(4, 12);
-          const { opts, ans } = buildOptions(x, [x * 2, x + 2, Math.max(1, x - 2)]);
-          return { sig: `2-sq-${x}`, diff: 'متوسط', q: `إذا كان س² − ${x * x} = 0 و س > 0، فما قيمة س؟`, opts, ans, exp: `س² = ${x * x} ⇒ س = ${x}.` };
-        }
-        const s = randInt(5, 12);
-        const { opts, ans } = buildOptions(s * s, [s * 2, s * 4, s * s + s]);
-        return { sig: `2-id-${s}`, diff: 'تريك', q: `إذا كان س + ص = ${s}، فما قيمة (س + ص)²؟`, opts, ans, exp: `تعويض مباشر: ${s}² = ${s * s}.` };
+      for (let i = 0; i < 3; i++) {
+        const q = bankQuestion(section, i === 0 ? level : null);
+        if (q) return q;
+      }
+      if (secId && isVerbal(secId)) return verbalLevelQuestion(secId);
+      return null;
+    }
+
+    function fallbackQuestion(secId) {
+      const sec = SEC(secId), seed = Date.now() % 100000;
+      if (secId >= 101) {
+        return {
+          sig: `${sec.bank}:f${seed}`, diff: 'سهل',
+          q: `انتهت أسئلة «${sec.name}» غير المكررة في هذا الجهاز. صفّر سجل عدم التكرار من تبويب «تدرّب» لتبدأ دورة جديدة.`,
+          opts: ['صفّر السجل وأكمل', 'ابدأ دورة جديدة لاحقًا', 'راجع أخطائي', 'بدّل القسم'],
+          ans: 0, exp: 'كل سؤال يظهر يُحفظ في سجل عدم التكرار؛ عند اكتماله نبدأ دورة جديدة.'
+        };
       }
       const p = pick([5, 10, 20, 25, 50]), n = pick([20, 40, 60, 80, 120, 200, 300]);
       const { opts, ans } = buildOptions(`${(p * n) / 100}`, [(p * n) / 100 + 10, (p * n) / 100 - 8, p * n]);
-      return { sig: `${secId}-f-${p}-${n}`, diff: 'سهل', q: `${p}% من ${n} تساوي؟`, opts, ans, exp: `${p}/100 × ${n} = ${(p * n) / 100}.` };
+      return { sig: `1:f${seed}`, diff: 'سهل', q: `${p}% من ${n} تساوي؟`, opts, ans, exp: `${p}/100 × ${n} = ${(p * n) / 100}.` };
     }
 
-    // مولّد الأسئلة: البنك أولًا، وإذا انتهى القسم نكمل من القوالب الأساسية
     function generateQuestionForSection(secId) {
-      const sec = SEC(secId);
-      return fromBank(sec, null) || fromBank(sec, 'سهل') || fromBank(sec, 'متوسط') || baseQuestion(secId);
+      return solveQuestion(sectionKey(secId) || 'percent', null, secId) || fallbackQuestion(secId);
     }
 
-    // صورة توضيحية لأقسام الهندسة والمقارنات
-    function figureFor(secId, item) {
-      if (!item || !item.q) return null;
-      const txt = item.q;
-      if (secId === 4) {
-        const nums = (txt.match(/\\d+/g) || []).map(Number);
-        if (txt.includes('مستطيل') && nums.length >= 2) {
-          const l = Math.max(...nums.slice(0, 2)), w = Math.min(...nums.slice(0, 2));
-          const sc = 240 / Math.max(l, w, 1);
-          const W = Math.round(l * sc), H = Math.round(w * sc);
-          return `<svg viewBox="0 0 ${W + 40} ${H + 40}" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="${W}" height="${H}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + W / 2}" y="14" fill="#f3bd2d" font-size="14" text-anchor="middle">${l} سم</text><text x="${W + 30}" y="${20 + H / 2 + 5}" fill="#f3bd2d" font-size="14">${w} سم</text></svg>`;
-        }
-        if (txt.includes('مربع') && nums.length >= 1) {
-          const s = nums[0], sc = 200 / Math.max(s, 1);
-          return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="${sc}" height="${sc}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + sc / 2}" y="14" fill="#f3bd2d" font-size="14" text-anchor="middle">${s} سم</text></svg>`;
-        }
-        if (txt.includes('مثلث') && nums.length >= 2) {
-          const a = nums[0], b = nums[1], mx = Math.max(a, b);
-          const A = Math.round(a / mx * 170), B = Math.round(b / mx * 170);
-          return `<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg"><polygon points="20,180 ${20 + A},180 20,${180 - B}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + A / 2}" y="196" fill="#f3bd2d" font-size="13" text-anchor="middle">${a} سم</text><text x="14" y="${180 - B / 2}" fill="#f3bd2d" font-size="13" text-anchor="end">${b} سم</text><text x="${30 + A / 2}" y="${175 - B / 2}" fill="#34d399" font-size="13">؟</text></svg>`;
-        }
-      }
-      if (secId === 9 && txt.includes('قارن')) {
-        return `<svg viewBox="0 0 260 90" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="20" width="110" height="50" rx="12" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="2"/><text x="63" y="50" fill="#f5f3ff" font-size="13" text-anchor="middle">القيمة الأولى</text><rect x="142" y="20" width="110" height="50" rx="12" fill="rgba(243,189,45,0.14)" stroke="#f3bd2d" stroke-width="2"/><text x="197" y="50" fill="#f5f3ff" font-size="13" text-anchor="middle">القيمة الثانية</text></svg>`;
-      }
-      return null;
-    }
-
-    let state = {
-      loggedIn: false, isGuest: false, userId: null, displayName: '', email: '', phone: '',
-      exam: 'قدرات', examDate: '', mode: 'تدريب', track: 'quant', activeTab: 'train',
-      planType: 'تدريب', planSource: 'المنصف', planUnitType: 'أقسام', planUnitCount: 10,
-      solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, seenSignatures: [],
-      mistakes: [], tasksByDate: {}, restDays: [], viewMonth: todayISO().slice(0, 7),
-      activeSectionId: null, currentQuestion: null, qIndex: 0, reviewKey: null,
-      screen: 'authScreen', savedAt: 0
+    const state = {
+      screen: 'authScreen',
+      activeTab: 'train',
+      track: 'quant',
+      loggedIn: false,
+      isGuest: false,
+      displayName: '',
+      email: '',
+      phone: '',
+      exam: 'قدرات',
+      examDate: '',
+      mode: 'تدريب',
+      planType: 'تدريب',
+      planSource: 'المنصف',
+      planUnitType: 'أقسام',
+      planUnitCount: 10,
+      solvedBySection: Object.fromEntries(ALL_SECTIONS.map(s => [s.id, 0])),
+      correctTotal: 0,
+      attemptsTotal: 0,
+      activeSectionId: 1,
+      qIndex: 0,
+      seenSignatures: [],
+      currentQuestion: null,
+      reviewKey: null,
+      mistakes: [],
+      tasksByDate: {},
+      restDays: [],
+      viewMonth: todayISO().slice(0, 7)
     };
 
     function saveState() {
@@ -1019,7 +1011,7 @@ probability: [
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed, {
           solvedBySection: {
-            ...Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
+            ...Object.fromEntries(ALL_SECTIONS.map(s => [s.id, 0])),
             ...(parsed.solvedBySection || {})
           },
           seenSignatures: Array.isArray(parsed.seenSignatures) ? parsed.seenSignatures : [],
@@ -1032,37 +1024,70 @@ probability: [
     const show = (id, persist = true) => {
       state.screen = id;
       ['authScreen', 'examScreen', 'maestroScreen', 'zubdaScreen', 'quizScreen'].forEach(s => {
-        document.getElementById(s).classList.toggle('hidden', s !== id);
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle('hidden', s !== id);
       });
       if (persist) saveState();
+    };
+
+    const $ = id => document.getElementById(id);
+    const displayNameInput = $('displayNameInput');
+    const emailMsg = $('emailMsg');
+    const authMsg = $('authMsg');
+    const phoneInput = $('phoneInput');
+
+    const setEmailStatus = (text, type = '') => {
+      if (!emailMsg) return;
+      emailMsg.textContent = text;
+      emailMsg.className = 'msg ' + type;
+    };
+    const say = (text, type = 'err') => {
+      if (!authMsg) return;
+      authMsg.textContent = text;
+      authMsg.className = 'msg ' + type;
+    };
+
+    const gulfPhone = (code, digits) => {
+      const d = String(digits).replace(/^0+/, '');
+      if (code === '+966') return `${code}${d}`;
+      return code === '+20' ? `${code}1${d}` : `${code}${d}`;
+    };
+    const maskedPhone = raw => {
+      const d = String(raw || '').replace(/\D/g, '');
+      return d.length <= 4 ? d : `${d.slice(0, 4)}•••${d.slice(-2)}`;
     };
 
     function getSafeDisplayName() {
       const chosen = String(state.displayName || '').trim();
       if (chosen) return chosen.slice(0, 20);
-      const local = String(state.email || '').split('@')[0].trim();
+      const local = maskedPhone(state.phone) || '';
       return local ? local.slice(0, 14) : 'زائر';
     }
 
     async function pushProgress() {
-      if (!userId) return;
-      await sb.from('progress').upsert({ user_id: userId, data: { ...JSON.parse(snapshot()), savedAt: state.savedAt || 0 } });
-      await syncLeaderboardProfile();
+      if (!userId || !sb) return;
+      try {
+        await sb.from('progress').upsert({ user_id: userId, data: { ...JSON.parse(snapshot()), savedAt: state.savedAt || 0 } });
+        await syncLeaderboardProfile();
+      } catch {}
     }
 
     async function syncLeaderboardProfile() {
-      if (!userId || !cloudReady) return;
-      await sb.from('leaderboard').upsert({
-        user_id: userId, display_name: getSafeDisplayName(), streak: computeStreak(),
-        tasks_done: Object.values(state.tasksByDate).flat().filter(t => t.done).length,
-        updated_at: new Date().toISOString()
-      });
+      if (!userId || !cloudReady || !sb) return;
+      try {
+        await sb.from('leaderboard').upsert({
+          user_id: userId, display_name: getSafeDisplayName(), streak: computeStreak(),
+          tasks_done: Object.values(state.tasksByDate).flat().filter(t => t.done).length,
+          updated_at: new Date().toISOString()
+        });
+      } catch {}
     }
 
     async function renderLeaderboard() {
-      const statusEl = document.getElementById('leaderStatus');
-      const listEl = document.getElementById('leaderboardList');
-      document.getElementById('myStreakPill').textContent = `${computeStreak()} يوم متواصل`;
+      const statusEl = $('leaderStatus');
+      const listEl = $('leaderboardList');
+      $('myStreakPill').textContent = `${computeStreak()} يوم متواصل`;
+      if (!sb) { statusEl.textContent = 'تعذر الاتصال بخدمة الصدارة حاليًا.'; return; }
       const { data, error } = await sb.from('leaderboard').select('user_id,display_name,streak,tasks_done')
         .order('streak', { ascending: false }).order('tasks_done', { ascending: false }).limit(50);
       if (error) { statusEl.textContent = 'تعذر تحميل الصدارة، حاول التحديث.'; return; }
@@ -1070,196 +1095,196 @@ probability: [
       listEl.innerHTML = data.length ? data.map((r, i) => `<div class="lb-row" style="${r.user_id === userId ? 'border-color:var(--gold);' : ''}"><div><strong>#${i + 1}</strong> ${esc(r.display_name)}</div><div>🔥 ${Number(r.streak)} · ${Number(r.tasks_done)} مهام</div></div>`).join('') : '<p>كن أول المتصدرين.</p>';
     }
 
-    document.getElementById('refreshLeaderBtn').onclick = () => syncLeaderboardProfile().finally(renderLeaderboard);
+    $('refreshLeaderBtn').onclick = () => syncLeaderboardProfile().finally(renderLeaderboard);
 
-    const displayNameInput = document.getElementById('displayNameInput');
-    const emailInput = document.getElementById('emailInput');
-    const emailMsg = document.getElementById('emailMsg');
-    const authMsg = document.getElementById('authMsg');
-    const setEmailStatus = (text, type = '') => { emailMsg.textContent = text; emailMsg.className = 'msg ' + type; };
-
-    async function hasMxRecord(domain) {
-      try {
-        const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`, { headers: { Accept: 'application/dns-json' } });
-        if (!res.ok) return true;
-        const data = await res.json();
-        return Array.isArray(data.Answer) && data.Answer.some(r => r.type === 15);
-      } catch { return true; }
+    async function validateSaudiPhone(rawPhone) {
+      const code = $('countryCode').value;
+      let digits = String(rawPhone || '').replace(/\D/g, '');
+      if (code === '+966') {
+        digits = digits.replace(/^0+/, '');
+        if (!/^5\d{8}$/.test(digits)) return { ok: false, reason: 'اكتب رقم جوال سعودي صحيح يبدأ بـ 5 ومكوّن من 9 أرقام.' };
+      } else {
+        if (digits.length < 8 || digits.length > 13) return { ok: false, reason: `اكتب رقمًا صحيحًا لمفتاح الدولة ${code}.` };
+      }
+      const full = gulfPhone(code, digits);
+      return { ok: true, digits, full };
     }
 
-    async function validateRealEmailFormat(rawEmail) {
-      const email = String(rawEmail || '').trim().toLowerCase();
-      if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)+$/.test(email)) return { ok: false, reason: 'صيغة البريد الإلكتروني غير صحيحة.' };
-      const [local, domain] = email.split('@');
-      if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) return { ok: false, reason: 'اسم المستخدم في البريد غير صحيح.' };
-      if (TYPO_DOMAIN_SUGGESTIONS[domain]) return { ok: false, reason: `هل تقصد ${local}@${TYPO_DOMAIN_SUGGESTIONS[domain]}؟` };
-      if (BLOCKED_DISPOSABLE_DOMAINS.has(domain)) return { ok: false, reason: 'البريد المؤقت غير مسموح.' };
-      if (!(await hasMxRecord(domain))) return { ok: false, reason: 'هذا النطاق لا يملك خادم استقبال بريد (MX) فعلي.' };
-      return { ok: true, email };
+    if (phoneInput) {
+      phoneInput.addEventListener('blur', async () => {
+        const raw = phoneInput.value.trim();
+        if (!raw) { setEmailStatus(''); return; }
+        const check = await validateSaudiPhone(raw);
+        setEmailStatus(check.ok ? '✓ صيغة الرقم سليمة' : check.reason, check.ok ? 'ok' : 'err');
+      });
     }
-
-    emailInput.addEventListener('blur', async () => {
-      const raw = emailInput.value.trim();
-      if (!raw) return setEmailStatus('');
-      const check = await validateRealEmailFormat(raw);
-      setEmailStatus(check.ok ? '✓ صيغة النطاق سليمة' : check.reason, check.ok ? 'ok' : 'err');
-    });
-
-    const $ = id => document.getElementById(id);
-    let pending = null;
-    const say = (text, type = 'err') => { authMsg.textContent = text; authMsg.className = 'msg ' + type; };
-
-    const currentPhone = () => {
-      const digits = String($('phoneInput') ? $('phoneInput').value : '').replace(/\\D/g, '').replace(/^0+/, '');
-      const code = $('countryCode') ? $('countryCode').value : '+966';
-      if (!digits) return '';
-      return code === '+20' ? `${code}1${digits}` : `${code}${digits}`;
-    };
 
     async function loadCloud(user) {
+      if (!sb || !user) return;
       const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
       const newHere = state.userId !== user.id;
-      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      if (newHere && state.userId) {
+        Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      }
       userId = state.userId = user.id;
-      Object.assign(state, { isGuest: false, loggedIn: true, email: user.email || '', displayName: user.user_metadata?.display_name || state.displayName, phone: user.user_metadata?.phone || state.phone || '' });
-      if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
-      if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
+      Object.assign(state, {
+        isGuest: false,
+        loggedIn: true,
+        phone: user.user_metadata?.phone || state.phone || '',
+        email: '',
+        displayName: user.user_metadata?.display_name || state.displayName
+      });
+      if (!error && data && data.data && (newHere || data.data.savedAt > (state.savedAt || 0))) {
+        Object.assign(state, data.data);
+      }
       lastSnap = snapshot(); cloudReady = true;
       await pushProgress();
     }
 
     async function enter(user) {
-      await loadCloud(user); saveState(); syncUI(); show('examScreen');
-    }
-
-    function askCode(email, type) {
-      pending = { email, type };
-      $('otpBox').classList.remove('hidden');
-      say('أرسلنا رمز التحقق إلى بريدك (شيّك على الرسائل غير المرغوبة).', 'ok');
+      await loadCloud(user);
+      saveState(); syncUI(); show('examScreen');
     }
 
     $('authSubmitBtn').onclick = async () => {
-      const name = displayNameInput.value.trim().slice(0, 20);
-      const password = $('passwordInput').value;
       const btn = $('authSubmitBtn');
-      const check = await validateRealEmailFormat(emailInput.value);
+      const name = ($('displayNameInput').value || '').trim();
+      const pass = $('passwordInput').value || '';
+      const check = await validateSaudiPhone($('phoneInput').value);
       if (!check.ok) return say(check.reason);
-      if (password.length < 6) return say('كلمة المرور 6 أحرف على الأقل.');
+      if (pass.length < 6) return say('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+      if (!sb) return say('تعذر الاتصال بخدمة الحسابات، جرّب الدخول كزائر.');
+
+      const syntheticEmail = `p${check.full.replace(/\D/g, '')}@users.maestro-qudrat.app`;
+      state.displayName = name || state.displayName;
+      state.phone = check.full;
       btn.disabled = true;
+      say('جاري التحقق والدخول...', 'ok');
+
       try {
-        const email = check.email;
-        const login = await sb.auth.signInWithPassword({ email, password });
-        if (!login.error) return await enter(login.data.user);
-        if (login.error.code === 'email_not_confirmed') {
-          const { error } = await sb.auth.resend({ type: 'signup', email });
-          if (error) throw error;
-          return askCode(email, 'email');
+        let res = await sb.auth.signInWithPassword({ email: syntheticEmail, password: pass });
+        if (res.error) {
+          res = await sb.auth.signUp({
+            email: syntheticEmail,
+            password: pass,
+            options: { data: { phone: check.full, display_name: state.displayName } }
+          });
         }
-        if (name.length < 2) return say('للتسجيل الجديد اكتب اسمك. وإذا عندك حساب فتأكد من كلمة المرور.');
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name, phone: currentPhone() } } });
-        if (error) throw error;
-        if (data.session) return await enter(data.user);
-        if (!data.user?.identities?.length) return say('هذا البريد مسجل، وكلمة المرور غير صحيحة.');
-        askCode(email, 'email');
-      } catch (e) { say('ما تمت العملية: ' + e.message); }
-      finally { btn.disabled = false; }
-    };
-
-    $('otpBtn').onclick = async () => {
-      if (!pending) return;
-      const { data, error } = await sb.auth.verifyOtp({ email: pending.email, token: $('otpInput').value.trim(), type: pending.type });
-      if (error) return say('الرمز غير صحيح أو انتهت صلاحيته.');
-      if (pending.type === 'recovery') {
-        const res = await sb.auth.updateUser({ password: $('passwordInput').value });
-        if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
+        if (res.error || !res.data?.user) {
+          return say(res.error?.message || 'تعذر إتمام الدخول، تأكد من كلمة المرور.');
+        }
+        say('تم الدخول بنجاح!', 'ok');
+        await enter(res.data.user);
+      } catch (e) {
+        say('حدث خطأ غير متوقع: ' + (e?.message || e));
+      } finally {
+        btn.disabled = false;
       }
-      $('otpBox').classList.add('hidden'); $('otpInput').value = ''; say('', 'ok');
-      await enter(data.user);
     };
 
-    $('forgotBtn').onclick = async () => {
-      const email = emailInput.value.trim().toLowerCase();
-      if (!email || $('passwordInput').value.length < 6) return say('اكتب بريدك وكلمة المرور الجديدة، ثم اضغط «نسيت كلمة المرور».');
-      const { error } = await sb.auth.resetPasswordForEmail(email);
-      if (error) return say('تعذر الإرسال: ' + error.message);
-      askCode(email, 'recovery');
+    $('resetPhoneBtn').onclick = async () => {
+      const check = await validateSaudiPhone($('phoneInput').value);
+      if (!check.ok) return say(check.reason);
+      const newPass = $('passwordInput').value;
+      if (newPass.length < 6) return say('اكتب الرقم وكلمة المرور الجديدة (6 أحرف على الأقل).');
+      if (!sb) return say('تعذر الاتصال بـ Supabase.');
+      const email = `p${check.full.replace(/\D/g, '')}@users.maestro-qudrat.app`;
+      let session = (await sb.auth.signInWithPassword({ email, password: newPass })).data?.session;
+      if (!session) return say('الرقم غير مسجل عندنا؛ اضغط «متابعة» لإنشاء حساب جديد.');
+      const res = await sb.auth.updateUser({ password: newPass });
+      if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
+      say('تم تغيير كلمة المرور، جاري الدخول...', 'ok');
+      await enter(session.user);
     };
 
-    document.getElementById('guestEnterBtn').onclick = () => {
+    $('guestEnterBtn').onclick = () => {
       state.isGuest = true; state.loggedIn = true;
       if (!state.examDate) { const d = new Date(); d.setDate(d.getDate() + 14); state.examDate = toISO(d); }
       if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
       state.activeTab = 'train'; saveState(); syncUI(); show('maestroScreen');
     };
-    document.getElementById('guestRegisterBtn').onclick = () => { state.isGuest = false; state.loggedIn = false; saveState(); show('authScreen'); };
+    $('guestRegisterBtn').onclick = () => { state.isGuest = false; state.loggedIn = false; saveState(); show('authScreen'); };
 
     function applyExamSelection(ex) {
       state.exam = ex;
       document.querySelectorAll('[data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === ex));
-      const examNotice = document.getElementById('examNotice'), box = document.getElementById('qudratDateBox');
-      if (ex === 'قدرات') { examNotice.classList.add('hidden'); box.classList.remove('hidden'); }
-      else { box.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
+      const examNotice = $('examNotice');
+      const qudratDateBox = $('qudratDateBox');
+      if (!examNotice || !qudratDateBox) return;
+      if (ex === 'قدرات') { examNotice.classList.add('hidden'); qudratDateBox.classList.remove('hidden'); }
+      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
     }
     document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
+    $('enterMaestroBtn').onclick = () => {
+      state.examDate = $('examDate').value || state.examDate || '';
+      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+    };
+    $('backToAuthBtn').onclick = async () => {
+      clearTimeout(pushTimer);
+      await pushProgress();
+      if (sb) await sb.auth.signOut();
+      userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen');
+    };
+    $('backToExamBtn').onclick = () => show('examScreen');
 
+    const barPanel = $('barPanel');
     const setBar = (id, mode, openScreen = true) => {
       state.mode = mode;
-      ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => document.getElementById(b).classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      const panel = document.getElementById('barPanel');
-      if (mode === 'تأسيس') { panel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; panel.classList.remove('hidden'); }
-      else if (mode === 'زبدة الكمي') { panel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
-      else panel.classList.add('hidden');
+      ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => $(b).classList.remove('active'));
+      $(id).classList.add('active');
+      if (mode === 'تأسيس') { barPanel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; barPanel.classList.remove('hidden'); }
+      else if (mode === 'زبدة الكمي') { barPanel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
+      else barPanel.classList.add('hidden');
       saveState();
     };
-    document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
-    document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
-    document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
-    document.getElementById('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
-
+    $('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
+    $('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
     const setTrack = track => {
       state.track = track; state.activeSectionId = null; state.currentQuestion = null;
-      document.getElementById('barQuant').classList.toggle('active', track === 'quant');
-      document.getElementById('barVerbal').classList.toggle('active', track === 'verbal');
+      $('barQuant').classList.toggle('active', track === 'quant');
+      $('barVerbal').classList.toggle('active', track === 'verbal');
+      $('resetSeenBtn').textContent = track === 'verbal' ? 'تصفير سجل عدم التكرار (اللفظي)' : 'تصفير سجل عدم التكرار (الكمي)';
       renderSections(); saveState();
     };
-    document.getElementById('barQuant').onclick = () => setTrack('quant');
-    document.getElementById('barVerbal').onclick = () => setTrack('verbal');
+    $('barQuant').onclick = () => setTrack('quant');
+    $('barVerbal').onclick = () => setTrack('verbal');
+    $('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
+    $('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
 
     function setTab(tab) {
       state.activeTab = tab;
-      document.getElementById('tabTrain').classList.toggle('active', tab === 'train');
-      document.getElementById('tabPlan').classList.toggle('active', tab === 'plan');
-      document.getElementById('tabMistakes').classList.toggle('active', tab === 'mistakes');
-      document.getElementById('tabLeader').classList.toggle('active', tab === 'leader');
-      document.getElementById('trainView').classList.toggle('hidden', tab !== 'train');
-      document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
-      document.getElementById('mistakesView').classList.toggle('hidden', tab !== 'mistakes');
-      document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
+      $('tabTrain').classList.toggle('active', tab === 'train');
+      $('tabPlan').classList.toggle('active', tab === 'plan');
+      $('tabMistakes').classList.toggle('active', tab === 'mistakes');
+      $('tabLeader').classList.toggle('active', tab === 'leader');
+      $('trainView').classList.toggle('hidden', tab !== 'train');
+      $('planView').classList.toggle('hidden', tab !== 'plan');
+      $('mistakesView').classList.toggle('hidden', tab !== 'mistakes');
+      $('leaderView').classList.toggle('hidden', tab !== 'leader');
       if (tab === 'plan') { renderPlanUI(); renderCalendar(); }
       if (tab === 'mistakes') renderMistakes();
       if (tab === 'leader') { syncLeaderboardProfile().finally(renderLeaderboard); }
       saveState();
     }
-    document.getElementById('tabTrain').onclick = () => setTab('train');
-    document.getElementById('tabPlan').onclick = () => setTab('plan');
-    document.getElementById('tabMistakes').onclick = () => setTab('mistakes');
-    document.getElementById('tabLeader').onclick = () => setTab('leader');
+    $('tabTrain').onclick = () => setTab('train');
+    $('tabPlan').onclick = () => setTab('plan');
+    $('tabMistakes').onclick = () => setTab('mistakes');
+    $('tabLeader').onclick = () => setTab('leader');
 
-    window.closeSourceModal = () => document.getElementById('sourceModal').classList.remove('open');
-    document.getElementById('sourceDropdownBtn').onclick = () => document.getElementById('sourceModal').classList.add('open');
+    window.closeSourceModal = () => $('sourceModal').classList.remove('open');
+    $('sourceDropdownBtn').onclick = () => $('sourceModal').classList.add('open');
     document.querySelectorAll('[data-source-opt]').forEach(btn => btn.onclick = () => { state.planSource = btn.dataset.sourceOpt; saveState(); renderPlanUI(); closeSourceModal(); });
-    window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
 
-    const planDateBtn = document.getElementById('planExamDateBtn');
-    const planDateInput = document.getElementById('planExamDateInput');
+    const planDateBtn = $('planExamDateBtn');
+    const planDateInput = $('planExamDateInput');
     planDateBtn.onclick = () => { planDateInput.value = state.examDate || todayISO(); planDateInput.classList.remove('hidden'); planDateInput.showPicker ? planDateInput.showPicker() : planDateInput.focus(); };
-    planDateInput.onchange = () => { if (planDateInput.value) { state.examDate = planDateInput.value; document.getElementById('examDate').value = state.examDate; buildSmartPlan(); } planDateInput.classList.add('hidden'); };
+    planDateInput.onchange = () => { if (planDateInput.value) { state.examDate = planDateInput.value; $('examDate').value = state.examDate; buildSmartPlan(); } planDateInput.classList.add('hidden'); };
 
-    document.getElementById('planTypeTasees').onclick = () => { state.planType = 'تأسيس'; saveState(); renderPlanUI(); };
-    document.getElementById('planTypeTadreeb').onclick = () => { state.planType = 'تدريب'; saveState(); renderPlanUI(); };
-    document.getElementById('planUnitType').onchange = e => { state.planUnitType = e.target.value; saveState(); renderPlanUI(); };
-    document.getElementById('planUnitCount').oninput = e => { state.planUnitCount = Math.max(1, Number(e.target.value) || 1); saveState(); };
+    $('planTypeTasees').onclick = () => { state.planType = 'تأسيس'; saveState(); renderPlanUI(); };
+    $('planTypeTadreeb').onclick = () => { state.planType = 'تدريب'; saveState(); renderPlanUI(); };
+    $('planUnitType').onchange = e => { state.planUnitType = e.target.value; saveState(); renderPlanUI(); };
+    $('planUnitCount').oninput = e => { state.planUnitCount = Math.max(1, Number(e.target.value) || 1); saveState(); };
 
     function getExamDaysRemaining() {
       if (!state.examDate) return 30;
@@ -1271,12 +1296,13 @@ probability: [
     }
 
     function buildSmartPlan() {
-      state.planUnitCount = Math.max(1, Number(document.getElementById('planUnitCount').value) || state.planUnitCount || 1);
+      state.planUnitCount = Math.max(1, Number($('planUnitCount').value) || state.planUnitCount || 1);
       const daysLeft = getExamDaysRemaining();
       const weeklyCount = ALL_SECTIONS.reduce((a, s) => a + (state.solvedBySection[s.id] || 0), 0);
       const doneUnits = state.planUnitType === 'أسئلة' ? weeklyCount : Math.ceil(weeklyCount / 10);
       state.planUnitCount = Math.max(state.planUnitCount, doneUnits + 1);
-      const totalUnits = state.planUnitCount, unitType = state.planUnitType, tasksByDate = Object.fromEntries(Object.entries(state.tasksByDate).filter(([k]) => k < todayISO()));
+      const totalUnits = state.planUnitCount, unitType = state.planUnitType;
+      const tasksByDate = Object.fromEntries(Object.entries(state.tasksByDate).filter(([k]) => k < todayISO()));
       let cursor = 0;
       for (let d = 0; d < daysLeft; d++) {
         const dt = new Date(); dt.setDate(dt.getDate() + d);
@@ -1290,17 +1316,17 @@ probability: [
       state.tasksByDate = tasksByDate;
       saveState(); syncLeaderboardProfile(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
     }
-    document.getElementById('buildPlanBtn').onclick = buildSmartPlan;
+    $('buildPlanBtn').onclick = buildSmartPlan;
 
     function renderPlanUI() {
       const daysLeft = getExamDaysRemaining();
       planDateBtn.textContent = state.examDate ? `الموعد: ${state.examDate} (${daysLeft} يوم) ✎` : 'تحديد موعد الاختبار ✎';
-      document.getElementById('planTypeTasees').classList.toggle('active', state.planType === 'تأسيس');
-      document.getElementById('planTypeTadreeb').classList.toggle('active', state.planType === 'تدريب');
-      document.getElementById('sourceDropdownBtn').textContent = `المصدر: ${state.planSource} ▾`;
-      document.getElementById('planUnitType').value = state.planUnitType;
-      document.getElementById('planUnitCount').value = state.planUnitCount;
-      document.getElementById('planMetaBox').innerHTML = `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${Math.max(1, Math.ceil(state.planUnitCount / daysLeft))} ${state.planUnitType}/يوم`;
+      $('planTypeTasees').classList.toggle('active', state.planType === 'تأسيس');
+      $('planTypeTadreeb').classList.toggle('active', state.planType === 'تدريب');
+      $('sourceDropdownBtn').textContent = `المصدر: ${state.planSource} ▾`;
+      $('planUnitType').value = state.planUnitType;
+      $('planUnitCount').value = state.planUnitCount;
+      $('planMetaBox').innerHTML = `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${Math.max(1, Math.ceil(state.planUnitCount / daysLeft))} ${state.planUnitType}/يوم`;
     }
 
     function computeStreak() {
@@ -1318,17 +1344,17 @@ probability: [
 
     function renderMyTasks() {
       const key = todayISO(), tasks = state.tasksByDate[key] || [], done = tasks.filter(t => t.done).length;
-      document.getElementById('myTasksBadge').textContent = `${done} / ${tasks.length}`;
-      const list = document.getElementById('myTasksList');
+      $('myTasksBadge').textContent = `${done} / ${tasks.length}`;
+      const list = $('myTasksList');
       if (state.restDays.includes(key)) { list.innerHTML = `<p>اليوم راحة في جدولك.</p>`; return; }
       if (!tasks.length) { list.innerHTML = `<p>لا توجد مهام لليوم؛ ابنِ جدولك من تبويب «جدولي».</p>`; return; }
-      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
+      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${esc(t.title)}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
     }
 
     function renderCalendar() {
       const [y, m] = state.viewMonth.split('-').map(Number), first = new Date(y, m - 1, 1), lastDay = new Date(y, m, 0).getDate();
-      document.getElementById('monthTitle').textContent = first.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
-      const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+      $('monthTitle').textContent = first.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+      const grid = $('calendarGrid'); grid.innerHTML = '';
       for (let i = 0; i < first.getDay(); i++) grid.innerHTML += `<div></div>`;
       for (let day = 1; day <= lastDay; day++) {
         const key = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1341,88 +1367,193 @@ probability: [
       }
     }
 
-    document.getElementById('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
-    document.getElementById('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
-    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
+    $('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    $('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
+    $('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
 
-    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
+    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard(); if ($('dayModal').classList.contains('open')) openDayModal(dateKey); };
     function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderCalendar(); openDayModal(toDate); }
-    window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\\d{4}-\\d{2}-\\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
+    window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
     window.dropTaskToDay = (e, toDate) => { e.preventDefault(); const raw = e.dataTransfer.getData('text/plain'); if (!raw) return; const { fromDate, taskId } = JSON.parse(raw); if (fromDate !== toDate) moveTask(fromDate, taskId, toDate); };
-    window.openDayModal = key => {
-      const tasks = state.tasksByDate[key] || [];
-      document.getElementById('dayModalTitle').textContent = `مهام ${key}`;
-      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row"><span class="${t.done ? 'task-done' : ''}">${t.title}</span><button class="mini-btn" type="button" onclick="toggleTaskDone('${key}','${t.id}')">${t.done ? 'إلغاء' : 'تم'}</button></div>`).join('') : '<p>لا مهام في هذا اليوم.</p>';
-      document.getElementById('dayModal').classList.add('open');
+    window.closeDayModal = () => $('dayModal').classList.remove('open');
+    window.openDayModal = (dateKey) => {
+      const tasks = state.tasksByDate[dateKey] || [];
+      $('dayModalTitle').textContent = `مهام ${dateKey}`;
+      $('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${esc(t.title)}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+      $('dayModal').classList.add('open');
     };
 
-    function recordMistake(sec, item) { const key = item.sig; if (state.mistakes.some(m => m.key === key)) return; state.mistakes.unshift({ key, section: sec.name, sectionId: sec.id, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff }); state.mistakes = state.mistakes.slice(0, 60); }
+    function recordMistake(sec, item) {
+      const key = item.sig;
+      const existing = state.mistakes.find(m => m.key === key);
+      if (existing) existing.wrongCount += 1;
+      else state.mistakes.unshift({ key, secId: sec.id, secName: sec.name, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff, wrongCount: 1 });
+    }
     function resolveMistake(key) { state.mistakes = state.mistakes.filter(m => m.key !== key); }
 
     function renderMistakes() {
-      const list = document.getElementById('mistakesList');
-      const pill = document.getElementById('weakestTopicPill');
-      const counts = {};
-      state.mistakes.forEach(m => counts[m.section] = (counts[m.section] || 0) + 1);
-      const weakest = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      pill.textContent = weakest ? `أضعف قسم: ${weakest[0]} (${weakest[1]})` : 'لا توجد أخطاء';
-      document.getElementById('mistakesSummary').textContent = state.mistakes.length ? 'اضغط أي سؤال لإعادة حله الآن.' : 'ممتاز! أي سؤال تغلط فيه أثناء التدريب راح ينزل هنا لتعيد حله.';
-      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><strong>${esc(m.section)}</strong><span class="diff-badge">${esc(m.diff || '')}</span></div><p style="color:var(--text);margin-top:8px;">${esc(m.q)}</p><button class="btn primary" style="margin-top:10px;" type="button" onclick="reviewMistake('${m.key}')">إعادة الحل</button></div>`).join('');
+      const pill = $('weakestTopicPill'), summary = $('mistakesSummary'), list = $('mistakesList');
+      if (!state.mistakes.length) { pill.textContent = 'لا توجد أخطاء'; summary.textContent = 'ممتاز! أي سؤال تغلط فيه أثناء التدريب راح ينزل هنا لتعيد حله.'; list.innerHTML = ''; return; }
+      const byTopic = {}; state.mistakes.forEach(m => { byTopic[m.secName] = (byTopic[m.secName] || 0) + m.wrongCount; });
+      const topTopic = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0];
+      pill.textContent = `أكثر موضوع: ${topTopic[0]}`;
+      summary.textContent = `لديك ${state.mistakes.length} سؤال مسجل في الأخطاء (${topTopic[1]} محاولة خاطئة في ${topTopic[0]}).`;
+      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${esc(m.secName)}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${esc(m.q)}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
     }
-    window.reviewMistake = key => {
-      const m = state.mistakes.find(x => x.key === key); if (!m) return;
-      state.reviewKey = key; state.activeSectionId = m.sectionId;
-      state.currentQuestion = { sig: m.key, diff: m.diff, q: m.q, opts: m.opts, ans: m.ans, exp: m.exp };
-      show('quizScreen'); renderQ();
+
+    window.retryMistake = (key) => {
+      const m = state.mistakes.find(x => x.key === key);
+      if (!m) return;
+      state.activeSectionId = m.secId;
+      state.reviewKey = key;
+      state.currentQuestion = { sig: m.key, diff: m.diff || 'مراجعة', q: m.q, opts: m.opts, ans: m.ans, exp: m.exp };
+      saveState(); show('quizScreen'); renderQ();
     };
 
     function updateStats() {
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
-      document.getElementById('statSolved').textContent = solved;
-      document.getElementById('statAcc').textContent = `${state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0}%`;
-      document.getElementById('statStreak').textContent = `${computeStreak()}🔥`;
+      const acc = state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0;
+      $('statSolved').textContent = solved;
+      $('statAcc').textContent = `${acc}%`;
+      $('statStreak').textContent = `${computeStreak()}🔥`;
     }
 
     function renderSections() {
-      const grid = document.getElementById('sectionsGrid'); grid.innerHTML = '';
+      const grid = $('sectionsGrid'); grid.innerHTML = '';
       const head = document.createElement('div');
       head.className = 'section-heading'; head.style.gridColumn = '1 / -1'; head.style.margin = '4px 0 0';
       head.textContent = state.track === 'verbal' ? 'اللفظي — 7 أقسام' : 'الكمي — 10 أقسام';
       grid.appendChild(head);
-      (state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS).forEach(sec => {
-        const solved = state.solvedBySection[sec.id] || 0, pct = (solved % 300) / 3;
+      const list = state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS;
+      list.forEach(sec => {
+        const solved = state.solvedBySection[sec.id] || 0, pct = Math.min(100, (solved / 300) * 100);
         const card = document.createElement('button'); card.type = 'button'; card.className = 'sec-card';
-        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} سؤال محلول (بدون تكرار)</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
+        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} سؤال محلول</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
         card.onclick = () => startSection(sec.id);
         grid.appendChild(card);
       });
     }
 
-    document.getElementById('resetSeenBtn').onclick = () => {
-      bankStore = {}; for (const k in bankSeen) delete bankSeen[k];
-      try { localStorage.removeItem(BANKKEY); } catch {}
+    $('resetSeenBtn').onclick = () => {
       state.seenSignatures = [];
       state.currentQuestion = null;
+      store = {};
+      try { localStorage.removeItem(KEY); } catch {}
       saveState();
       alert('تم تصفير سجل عدم التكرار؛ ستظهر أسئلة جديدة بالكامل.');
     };
 
     function generateFreshNonRepeatingQuestion(secId) {
-      const seen = new Set(state.seenSignatures);
+      const seenSet = new Set(state.seenSignatures);
       let q;
-      for (let i = 0; i < 1500; i++) {
+      for (let i = 0; i < 120; i++) {
         q = generateQuestionForSection(secId);
-        if (!seen.has(q.sig)) break;
+        if (!seenSet.has(q.sig)) break;
       }
-      // خلصت أسئلة القسم: نبدأ دورة جديدة لهذا القسم فقط
-      if (seen.has(q.sig)) state.seenSignatures = state.seenSignatures.filter(x => !x.startsWith(`${secId}-`));
-      // نسجل السؤال أول ما يظهر حتى لو ما انحل
-      state.seenSignatures.push(q.sig);
+      if (q && seenSet.has(q.sig)) {
+        state.seenSignatures = state.seenSignatures.filter(x => !x.startsWith(`${secId}:`));
+      }
+      if (q && q.sig) state.seenSignatures.push(q.sig);
       return q;
     }
 
+    $('mockBtn').onclick = startMock;
+
+    function startMock() {
+      const pool = shuffle([...(state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS)]);
+      const box = $('examScreen');
+      state.mock = { items: [], i: 0, right: 0, timer: 600, active: true, pool };
+      show('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختبار محاكي</h2><span class="streak-badge" id="mTime">10:00</span></div>
+        <p id="mProg"></p><h3 id="mQ" style="margin-top:14px;line-height:1.7;"></h3><div id="mOpts"></div>
+        <p id="mMsg" style="margin-top:10px;"></p><button id="mExit" class="btn" style="margin-top:14px;" type="button">إنهاء الاختبار</button>`;
+      $('mExit').onclick = () => finishMock('أوقفت الاختبار');
+      loadMockQuestion();
+      state.mock.int = setInterval(() => {
+        if (!state.mock.active) return;
+        state.mock.timer--;
+        const t = state.mock.timer, el = $('mTime');
+        if (el) el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+        if (t <= 0) finishMock('انتهى الوقت');
+      }, 1000);
+    }
+
+    function loadMockQuestion() {
+      const m = state.mock;
+      if (m.i >= 10) return finishMock('أكملت الاختبار');
+      const sec = m.pool[m.i % m.pool.length];
+      const q = solveQuestion(sec.bank, null, sec.id) || fallbackQuestion(sec.id);
+      m.items.push({ sec, q });
+      $('mProg').textContent = `السؤال ${m.i + 1} من 10 • ${sec.name}`;
+      $('mQ').textContent = q.q;
+      $('mMsg').textContent = '';
+      const box = $('mOpts'); box.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'option'; b.textContent = opt;
+        b.onclick = () => {
+          if (!m.active) return;
+          box.querySelectorAll('.option').forEach(o => o.disabled = true);
+          if (i === q.ans) { b.classList.add('ok'); m.right++; } else { b.classList.add('bad'); box.children[q.ans].classList.add('ok'); }
+          $('mMsg').textContent = `الشرح: ${q.exp}`;
+          m.i++;
+          setTimeout(() => { if (m.active) loadMockQuestion(); }, 1200);
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finishMock(reason) {
+      const m = state.mock;
+      if (!m || !m.active) return;
+      m.active = false; clearInterval(m.int);
+      const pct = Math.round((m.right / Math.max(1, m.i)) * 100);
+      const box = $('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>نتيجة الاختبار المحاكي</h2><span class="streak-badge">${reason}</span></div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="stat-box"><div class="stat-num">${m.right}/${m.i}</div><div class="stat-lbl">صحيحة</div></div>
+          <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-lbl">دقتك</div></div>
+          <div class="stat-box"><div class="stat-num">${m.timer > 0 ? Math.floor(m.timer / 60) + 'د' : '0'}</div><div class="stat-lbl">الوقت المتبقي</div></div>
+        </div>
+        <button id="mAgain" class="btn primary" style="margin-top:14px;" type="button">اختبار جديد</button>
+        <button id="mBack" class="btn" style="margin-top:10px;" type="button">العودة للمايسترو</button>`;
+      $('mAgain').onclick = () => { rebuildExamScreen(); startMock(); };
+      $('mBack').onclick = () => { rebuildExamScreen(); show('maestroScreen'); };
+      saveState(); updateStats();
+    }
+
+    function rebuildExamScreen() {
+      const box = $('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختر اختبارك وموعدك</h2><span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span></div>
+        <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
+        <div class="grid-3" style="margin-top:14px;">
+          <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
+          <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
+          <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
+        </div>
+        <div id="examNotice" class="notice hidden"></div>
+        <div id="qudratDateBox" style="margin-top:14px;">
+          <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
+          <input id="examDate" class="input" type="date" />
+          <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
+        </div>
+        <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>`;
+      document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
+      $('enterMaestroBtn').onclick = () => {
+        state.examDate = $('examDate').value || state.examDate || '';
+        if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+        state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+      };
+      $('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); if (sb) await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+      if (state.examDate) $('examDate').value = state.examDate;
+      if ($('userPill')) $('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
+    }
+
     function startSection(secId) {
-      state.activeSectionId = secId; state.qIndex = 0; state.currentQuestion = null; state.reviewKey = null;
+      state.activeSectionId = secId;
+      state.qIndex = 0;
+      state.reviewKey = null;
+      state.currentQuestion = generateFreshNonRepeatingQuestion(secId);
       saveState(); show('quizScreen'); renderQ();
     }
 
@@ -1431,17 +1562,12 @@ probability: [
       if (!state.currentQuestion) state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
       const item = state.currentQuestion;
 
-      document.getElementById('quizMeta').textContent = `${sec.name} • ${state.mode}${state.reviewKey ? ' (إعادة حل)' : ''}`;
-      document.getElementById('quizDiff').textContent = item.diff || 'متنوع';
-      document.getElementById('quizProg').textContent = `غير مكرر: ${state.seenSignatures.length}`;
-      document.getElementById('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
+      $('quizMeta').textContent = `${sec.name} • ${state.mode}${state.reviewKey ? ' (إعادة حل)' : ''}`;
+      $('quizDiff').textContent = item.diff || 'متنوع';
+      $('quizProg').textContent = `غير مكرر: ${state.seenSignatures.length}`;
+      $('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
 
-      const fig = document.getElementById('quizFig');
-      const svg = figureFor(sec.id, item);
-      if (svg) { fig.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`; fig.alt = 'شكل توضيحي للسؤال'; fig.classList.remove('hidden'); }
-      else { fig.removeAttribute('src'); fig.classList.add('hidden'); }
-
-      const box = document.getElementById('quizOpts'), exp = document.getElementById('quizExplain'), nextBtn = document.getElementById('nextQBtn');
+      const box = $('quizOpts'), exp = $('quizExplain'), nextBtn = $('nextQBtn');
       box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
 
       item.opts.forEach((opt, i) => {
@@ -1467,121 +1593,44 @@ probability: [
       });
     }
 
-    document.getElementById('nextQBtn').onclick = () => {
+    $('nextQBtn').onclick = () => {
       if (state.reviewKey) { state.reviewKey = null; state.currentQuestion = null; saveState(); renderMistakes(); show('maestroScreen'); setTab('mistakes'); return; }
       const sec = SEC(state.activeSectionId);
       state.qIndex++;
       state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
       saveState(); renderQ();
     };
-    document.getElementById('exitQBtn').onclick = () => { state.reviewKey = null; state.currentQuestion = null; renderSections(); show('maestroScreen'); };
-
-    function startMock() {
-      const pool = shuffle([...(state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS)]);
-      state.mock = { items: [], i: 0, right: 0, timer: 600, active: true, pool };
-      const box = document.getElementById('examScreen');
-      box.classList.remove('hidden');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختبار محاكي</h2><span class="streak-badge" id="mTime">10:00</span></div>
-        <p id="mProg"></p><h3 id="mQ" style="margin-top:14px;line-height:1.7;"></h3><div id="mOpts"></div>
-        <p id="mMsg" style="margin-top:10px;"></p><button id="mExit" class="btn" style="margin-top:14px;" type="button">إنهاء الاختبار</button>`;
-      document.getElementById('mExit').onclick = () => finishMock('أوقفت الاختبار');
-      loadMockQuestion();
-      state.mock.int = setInterval(() => {
-        if (!state.mock.active) return;
-        state.mock.timer--;
-        const t = state.mock.timer, el = document.getElementById('mTime');
-        if (el) el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-        if (t <= 0) finishMock('انتهى الوقت');
-      }, 1000);
-    }
-    function loadMockQuestion() {
-      const m = state.mock;
-      if (m.i >= 10) return finishMock('أكملت الاختبار');
-      const sec = m.pool[m.i % m.pool.length];
-      const q = generateFreshNonRepeatingQuestion(sec.id);
-      m.items.push({ sec, q });
-      document.getElementById('mProg').textContent = `السؤال ${m.i + 1} من 10 • ${sec.name}`;
-      document.getElementById('mQ').textContent = q.q;
-      document.getElementById('mMsg').textContent = '';
-      const box = document.getElementById('mOpts'); box.innerHTML = '';
-      q.opts.forEach((opt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'option'; b.textContent = opt;
-        b.onclick = () => {
-          if (!m.active) return;
-          box.querySelectorAll('.option').forEach(o => o.disabled = true);
-          if (i === q.ans) { b.classList.add('ok'); m.right++; } else { b.classList.add('bad'); box.children[q.ans].classList.add('ok'); }
-          document.getElementById('mMsg').textContent = `الشرح: ${q.exp}`;
-          m.i++;
-          setTimeout(() => { if (m.active) loadMockQuestion(); }, 1300);
-        };
-        box.appendChild(b);
-      });
-    }
-    function finishMock(reason) {
-      const m = state.mock;
-      if (!m || !m.active) return;
-      m.active = false; clearInterval(m.int);
-      const pct = Math.round((m.right / Math.max(1, m.i)) * 100);
-      const box = document.getElementById('examScreen');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>نتيجة الاختبار المحاكي</h2><span class="streak-badge">${reason}</span></div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="stat-box"><div class="stat-num">${m.right}/${m.i}</div><div class="stat-lbl">صحيحة</div></div>
-          <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-lbl">دقتك</div></div>
-          <div class="stat-box"><div class="stat-num">${Math.max(0, 600 - m.timer)}ث</div><div class="stat-lbl">وقتك</div></div>
-        </div>
-        <p style="margin-top:12px;">${pct < 60 ? 'مستواك يحتاج تثبيتًا؛ راجع «أخطائي» وركّز على أصعب قسم.' : 'أداء جيد؛ ارفع المستوى في الأقسام التي أخطأت فيها.'}</p>
-        <button id="mAgain" class="btn primary" style="margin-top:14px;" type="button">اختبار جديد</button>
-        <button id="mBack" class="btn" style="margin-top:10px;" type="button">العودة للمايسترو</button>`;
-      document.getElementById('mAgain').onclick = () => { rebuildExamScreen(); startMock(); };
-      document.getElementById('mBack').onclick = () => { rebuildExamScreen(); show('maestroScreen'); };
-      saveState(); updateStats();
-    }
-    function rebuildExamScreen() {
-      const box = document.getElementById('examScreen');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختر اختبارك وموعدك</h2><span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span></div>
-        <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
-        <div class="grid-3" style="margin-top:14px;">
-          <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
-          <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
-          <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
-        </div>
-        <div id="examNotice" class="notice hidden"></div>
-        <div id="qudratDateBox" style="margin-top:14px;">
-          <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
-          <input id="examDate" class="input" type="date" />
-          <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
-        </div>
-        <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>`;
-      document.getElementById('enterMaestroBtn').onclick = () => {
-        state.examDate = document.getElementById('examDate').value || state.examDate || '';
-        if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
-        state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
-      };
-      document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
-      document.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => { applyExamSelection(b.dataset.exam); saveState(); });
-      if (state.examDate) document.getElementById('examDate').value = state.examDate;
-      const pill = document.getElementById('userPill'); if (pill) pill.textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email || '').split('@')[0]);
-    }
-    document.getElementById('mockBtn').onclick = startMock;
-    document.getElementById('enterMaestroBtn').onclick = () => {
-      state.examDate = document.getElementById('examDate').value || state.examDate || '';
-      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
-      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
-    };
-    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
-    document.getElementById('backToExamBtn').onclick = () => show('examScreen');
+    $('exitQBtn').onclick = () => { state.reviewKey = null; state.currentQuestion = null; renderSections(); show('maestroScreen'); };
 
     function syncUI() {
-      if (state.displayName) displayNameInput.value = state.displayName;
-      if (state.email && !emailInput.value) emailInput.value = state.email;
-      if (state.examDate) document.getElementById('examDate').value = state.examDate;
-      document.getElementById('guestBanner').classList.toggle('hidden', !state.isGuest);
-      const pill = document.getElementById('userPill');
-      if (pill) pill.textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email || '').split('@')[0]);
+      if (state.displayName && displayNameInput) displayNameInput.value = state.displayName;
+      if (state.phone && phoneInput && !phoneInput.value) phoneInput.value = String(state.phone).slice(-9);
+      if (state.examDate && $('examDate')) $('examDate').value = state.examDate;
+      if ($('guestBanner')) $('guestBanner').classList.toggle('hidden', !state.isGuest);
+      if ($('userPill')) $('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
       applyExamSelection(state.exam || 'قدرات');
       renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
       setTrack(state.track || 'quant');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
-      else if (state.mode === 'زبدة الكمي') setBar('barZubda
+      else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
+      else setBar('barTadreeb', 'تدريب', false);
+    }
+
+    (async () => {
+      loadState(); lastSnap = snapshot();
+      if (sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data?.session) await loadCloud(data.session.user);
+          else if (!state.isGuest) state.loggedIn = false;
+        } catch {}
+      }
+      const last = state.screen;
+      syncUI();
+      if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
+      else show(state.loggedIn ? 'examScreen' : 'authScreen', false);
+    })();
+  </script>
+</body>
+</html>
