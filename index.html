@@ -360,7 +360,7 @@
       <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
       <div id="emailMsg" class="msg"></div>
 
-      <label class="field-lbl" for="phoneInput">رقمك للتواصل</label>
+      <label class="field-lbl" for="phoneInput">رقمك للتواصل (اختياري)</label>
       <div class="row" style="flex-wrap:nowrap;">
         <select id="countryCode" class="select" style="max-width:148px;">
           <option value="+966">🇸🇦 السعودية (+966)</option>
@@ -380,6 +380,12 @@
       <label class="field-lbl" for="passwordInput">كلمة المرور</label>
       <input id="passwordInput" class="input" type="password" placeholder="6 أحرف فأكثر" />
       <div id="authMsg" class="msg"></div>
+      <div id="otpBox" class="hidden">
+        <label class="field-lbl" for="otpInput">رمز التحقق</label>
+        <input id="otpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+        <button id="otpBtn" class="btn primary" style="margin-top:10px;" type="button">تأكيد الرمز</button>
+      </div>
+      <button id="forgotBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور</button>
 
       <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
       <button id="guestEnterBtn" class="btn" style="margin-top:10px;" type="button">👀 دخول كزائر (معاينة المميزات)</button>
@@ -391,7 +397,7 @@
         <h2>اختر اختبارك وموعدك</h2>
         <span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span>
       </div>
-      <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قائمين عليه».</p>
+      <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
 
       <div class="grid-3" style="margin-top:14px;">
         <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
@@ -466,7 +472,8 @@
           <h3 class="section-heading" style="margin:0;">اختر القسم</h3>
           <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
         </div>
-        <div id="sectionsGrid" class="grid-2"></div>
+        <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (10 أسئلة في 10 دقائق)</button>
+<div id="sectionsGrid" class="grid-2"></div>
 
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
@@ -605,7 +612,11 @@
       leadEndpoint: 'https://iaxxjqnzveccdjickhvz.supabase.co/rest/v1/leads'
     };
 
-    const LEADERBOARD_ENDPOINT = `${CONFIG.supabaseUrl}/rest/v1/leaderboard_profiles`;
+    const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+    let userId = null, cloudReady = false, pushTimer, lastSnap = '';
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays'];
+    const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
     const BLOCKED_DISPOSABLE_DOMAINS = new Set([
       'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
@@ -660,6 +671,36 @@
 
     // مولّد أسئلة واسع ومتنوع بدون تكرار
     function generateQuestionForSection(secId) {
+      return Math.random() < 0.6 ? wideQuestion(secId) : baseQuestion(secId);
+    }
+
+    // قوالب بأرقام واسعة عشان ما تتكرر الأسئلة
+    function wideQuestion(id) {
+      const make = (key, diff, q, right, wrong, exp) => ({ sig: `${id}-x-${key}`, diff, q, exp, ...buildOptions(right, wrong) });
+      const a = randInt(2, 9), b = randInt(2, 11), k = randInt(2, 15);
+      if (id === 1) { const p = 5 * randInt(1, 19), n = 20 * randInt(2, 60), r = p * n / 100;
+        return make(`${p}-${n}`, 'سهل', `ما قيمة ${p}% من ${n}؟`, r, [r + 10, r + n / 20, r * 2], `${p} ÷ 100 × ${n} = ${r}.`); }
+      if (id === 3) { const v = randInt(35, 140), t = randInt(2, 9);
+        return make(`${v}-${t}`, 'متوسط', `قطعت سيارة ${v * t} كم في ${t} ساعات بسرعة ثابتة، ما سرعتها (كم/س)؟`, v, [v + 5, v - 5, v + 10], `${v * t} ÷ ${t} = ${v}.`); }
+      if (id === 4) { const w = randInt(3, 25), l = w + randInt(1, 25);
+        return make(`${l}-${w}`, 'متوسط', `مستطيل محيطه ${2 * (l + w)} سم وطوله ${l} سم، ما مساحته (سم²)؟`, l * w, [l * w + l, 2 * (l + w), l * l], `العرض = ${l + w} − ${l} = ${w}، المساحة = ${l * w}.`); }
+      if (id === 5) { const m = randInt(20, 60), x = m + randInt(-9, 9), y = m + randInt(-9, 9), z = 3 * m - x - y;
+        return make(`${m}-${x}-${y}`, 'متوسط', `متوسط ثلاثة أعداد ${m}، اثنان منها ${x} و ${y}، فما الثالث؟`, z, [z + 3, z - 3, m === z ? z + 6 : m], `${3 * m} − ${x} − ${y} = ${z}.`); }
+      if (id === 6) { const f = randInt(2, 30), d = randInt(2, 12), n = randInt(8, 20), r = f + (n - 1) * d;
+        return make(`${f}-${d}-${n}`, 'صعب', `متتالية حدها الأول ${f} وأساسها ${d}، ما حدها رقم ${n}؟`, r, [r + d, r - d, f + n], `${f} + (${n} − 1) × ${d} = ${r}.`); }
+      if (id === 7) { const c = a === b ? b + 1 : b, r = c * k;
+        return make(`${a}-${c}-${k}`, 'متوسط', `النسبة بين الأولاد والبنات ${a} : ${c}، وعدد الأولاد ${a * k}، فكم عدد البنات؟`, r, [r + c, r - a, a * k + c], `الجزء = ${k}، البنات = ${c} × ${k} = ${r}.`); }
+      if (id === 8) { const d = 5 * randInt(1, 12), o = 20 * randInt(3, 50), now = o * (100 - d) / 100;
+        return make(`${d}-${o}`, 'صعب', `بعد خصم ${d}% صار سعر سلعة ${now} ريال، كم سعرها الأصلي؟`, o, [o + 20, o - 20, now + d], `${now} ÷ ${(100 - d) / 100} = ${o}.`); }
+      if (id === 9) { const m = randInt(6, 30), n = randInt(6, 30), c = m + randInt(-3, 3), e = n + randInt(-3, 3), x = m * n, y = c * e;
+        const names = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان'];
+        return make(`${m}-${n}-${c}-${e}`, 'متوسط', `قارن: الأولى ${m} × ${n}، الثانية ${c} × ${e}`, names[x > y ? 0 : y > x ? 1 : 2], [...names, 'المعطيات غير كافية'], `الأولى = ${x}، الثانية = ${y}.`); }
+      if (id === 10) { const r = randInt(2, 10), g = randInt(2, 10), w = randInt(2, 10), t = r + g + w;
+        return make(`${r}-${g}-${w}`, 'صعب', `كيس فيه ${r} كرات حمراء و ${g} خضراء و ${w} بيضاء، ما احتمال سحب كرة ليست بيضاء؟`, `${r + g}/${t}`, [`${w}/${t}`, `${r}/${t}`, `${r + g}/${t + 1}`, `${t}/${t + w}`], `${r} + ${g} = ${r + g} من ${t}.`); }
+      return baseQuestion(id);
+    }
+
+    function baseQuestion(secId) {
       if (secId === 1) {
         const kind = randInt(0, 3);
         if (kind === 0) {
@@ -807,7 +848,7 @@
         return { sig: `9-cmp-${a}-${b}`, diff: 'متوسط', q: `قارن بين (2 × ${a} × ${b}) و (3 × (${a} + ${b})):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
       }
       const red = randInt(2, 7), blue = randInt(3, 9), total = red + blue;
-      const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `1/2`]);
+      const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `${red}/${total + 2}`, `${red + 1}/${total}`]);
       return { sig: `10-prob-${red}-${blue}`, diff: 'سهل', q: `كيس فيه ${red} كرات حمراء و ${blue} زرقاء، ما احتمال سحب كرة حمراء؟`, opts, ans, exp: `الاحتمال = ${red} ÷ ${total}.` };
     }
 
@@ -841,6 +882,11 @@
     };
 
     function saveState() {
+      const snap = snapshot();
+      if (snap !== lastSnap) {
+        lastSnap = snap; state.savedAt = Date.now();
+        if (cloudReady) { clearTimeout(pushTimer); pushTimer = setTimeout(pushProgress, 800); }
+      }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
@@ -876,75 +922,30 @@
       return local ? local.slice(0, 14) : 'زائر';
     }
 
-    async function hashEmailKey(email) {
-      const normalized = String(email || '').trim().toLowerCase();
-      if (!normalized) return '';
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    async function pushProgress() {
+      if (!userId) return;
+      await sb.from('progress').upsert({ user_id: userId, data: { ...JSON.parse(snapshot()), savedAt: state.savedAt || 0 } });
+      await syncLeaderboardProfile();
     }
 
     async function syncLeaderboardProfile() {
-      if (state.isGuest || !state.email) return;
-      const streak = computeStreak();
-      const tasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
-      const emailKey = await hashEmailKey(state.email);
-      const payload = {
-        email_key: emailKey,
-        display_name: getSafeDisplayName(),
-        streak,
-        tasks_done: tasksDone,
-        exam_date: state.examDate || null,
+      if (!userId || !cloudReady) return;
+      await sb.from('leaderboard').upsert({
+        user_id: userId, display_name: getSafeDisplayName(), streak: computeStreak(),
+        tasks_done: Object.values(state.tasksByDate).flat().filter(t => t.done).length,
         updated_at: new Date().toISOString()
-      };
-      try {
-        await fetch(`${LEADERBOARD_ENDPOINT}?on_conflict=email_key`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: CONFIG.supabaseAnonKey,
-            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
-            Prefer: 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify(payload)
-        });
-      } catch {}
-    }
-
-    async function fetchRealLeaderboard() {
-      const url = `${LEADERBOARD_ENDPOINT}?select=email_key,display_name,streak,tasks_done&order=streak.desc,tasks_done.desc&limit=50`;
-      const res = await fetch(url, {
-        headers: { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` }
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
     }
 
     async function renderLeaderboard() {
-      const myStreak = computeStreak();
-      const myTasksDone = Object.values(state.tasksByDate).flat().filter(t => t.done).length;
-      const myKey = state.email ? await hashEmailKey(state.email) : '';
       const statusEl = document.getElementById('leaderStatus');
       const listEl = document.getElementById('leaderboardList');
-      document.getElementById('myStreakPill').textContent = `${myStreak} يوم متواصل`;
-
-      let rows = [];
-      try {
-        rows = await fetchRealLeaderboard();
-        statusEl.textContent = `الترتيب مباشر من Supabase (${rows.length} مشترك) — أولًا حسب الستريك ثم عدد المهام.`;
-      } catch (e) {
-        statusEl.textContent = `تعذر قراءة جدول الصدارة (${e.message})؛ تأكد من تشغيل SQL وRLS في Supabase.`;
-      }
-
-      if (!state.isGuest && state.email && !rows.some(r => r.email_key === myKey)) {
-        rows.push({ email_key: myKey, display_name: getSafeDisplayName(), streak: myStreak, tasks_done: myTasksDone });
-      }
-      rows.sort((a, b) => (b.streak - a.streak) || (b.tasks_done - a.tasks_done));
-
-      if (!rows.length) { listEl.innerHTML = `<p>لا يوجد متصدرون مسجلون بعد في الصدارة.</p>`; return; }
-      listEl.innerHTML = rows.map((r, i) => {
-        const isMe = !state.isGuest && myKey && r.email_key === myKey;
-        return `<div class="lb-row" style="${isMe ? 'border-color:var(--gold);' : ''}"><div><strong>#${i + 1}</strong> ${r.display_name || 'طالب'} ${isMe ? '<span style="color:var(--gold);font-size:0.8rem;">(أنت)</span>' : ''}</div><div>🔥 ${r.streak ?? 0} · ${r.tasks_done ?? 0} مهام</div></div>`;
-      }).join('');
+      document.getElementById('myStreakPill').textContent = `${computeStreak()} يوم متواصل`;
+      const { data, error } = await sb.from('leaderboard').select('user_id,display_name,streak,tasks_done')
+        .order('streak', { ascending: false }).order('tasks_done', { ascending: false }).limit(50);
+      if (error) { statusEl.textContent = 'تعذر تحميل الصدارة، حاول التحديث.'; return; }
+      statusEl.textContent = userId ? 'الترتيب حسب الستريك ثم عدد المهام.' : 'سجّل دخولك عشان يطلع اسمك.';
+      listEl.innerHTML = data.length ? data.map((r, i) => `<div class="lb-row" style="${r.user_id === userId ? 'border-color:var(--gold);' : ''}"><div><strong>#${i + 1}</strong> ${esc(r.display_name)}</div><div>🔥 ${Number(r.streak)} · ${Number(r.tasks_done)} مهام</div></div>`).join('') : '<p>كن أول المتصدرين.</p>';
     }
 
     document.getElementById('refreshLeaderBtn').onclick = () => syncLeaderboardProfile().finally(renderLeaderboard);
@@ -975,26 +976,6 @@
       return { ok: true, email };
     }
 
-    async function fetchSavedExamDateFromDb(email) {
-      try {
-        const url = `${CONFIG.leadEndpoint}?email=eq.${encodeURIComponent(email)}&select=exam_date&order=created_at.desc&limit=1`;
-        const res = await fetch(url, { headers: { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` } });
-        if (!res.ok) return '';
-        const rows = await res.json();
-        return rows?.[0]?.exam_date || '';
-      } catch { return ''; }
-    }
-
-    async function saveMaestroLead(payload) {
-      const row = { email: payload.email, phone: payload.phone, email_verified: false, created_at: new Date().toISOString() };
-      const res = await fetch(CONFIG.leadEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}`, Prefer: 'return=minimal' },
-        body: JSON.stringify(row)
-      });
-      if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'تعذر حفظ البيانات في جدول leads.');
-    }
-
     emailInput.addEventListener('blur', async () => {
       const raw = emailInput.value.trim();
       if (!raw) return setEmailStatus('');
@@ -1002,27 +983,79 @@
       setEmailStatus(check.ok ? '✓ صيغة النطاق سليمة' : check.reason, check.ok ? 'ok' : 'err');
     });
 
-    document.getElementById('authSubmitBtn').onclick = async () => {
-      const nameVal = displayNameInput.value.trim();
-      const digits = document.getElementById('phoneInput').value.replace(/\D/g, '');
-      const code = document.getElementById('countryCode').value;
-      const pass = document.getElementById('passwordInput').value;
-      const btn = document.getElementById('authSubmitBtn');
-      authMsg.textContent = ''; authMsg.className = 'msg';
-      if (nameVal.length < 2) { authMsg.textContent = 'اكتب اسمك الذي سيظهر في الصدارة.'; authMsg.className = 'msg err'; return; }
+    const $ = id => document.getElementById(id);
+    let pending = null;
+    const say = (text, type = 'err') => { authMsg.textContent = text; authMsg.className = 'msg ' + type; };
+
+    async function loadCloud(user) {
+      const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
+      const newHere = state.userId !== user.id;
+      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      userId = state.userId = user.id;
+      Object.assign(state, { isGuest: false, loggedIn: true, phone: '', email: user.email, displayName: user.user_metadata?.display_name || state.displayName });
+      if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
+      if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
+      lastSnap = snapshot(); cloudReady = true;
+      await pushProgress();
+    }
+
+    async function enter(user) {
+      await loadCloud(user); saveState(); syncUI(); show('examScreen');
+    }
+
+    function askCode(email, type) {
+      pending = { email, type };
+      $('otpBox').classList.remove('hidden');
+      say('أرسلنا رمز التحقق إلى بريدك (شيّك على الرسائل غير المرغوبة).', 'ok');
+    }
+
+    $('authSubmitBtn').onclick = async () => {
+      const name = displayNameInput.value.trim().slice(0, 20);
+      const digits = $('phoneInput').value.replace(/\D/g, '');
+      const password = $('passwordInput').value;
+      const btn = $('authSubmitBtn');
       const check = await validateRealEmailFormat(emailInput.value);
-      if (!check.ok) { setEmailStatus(check.reason, 'err'); authMsg.textContent = check.reason; authMsg.className = 'msg err'; return; }
-      if (digits.length < 7 || digits.length > 12) { authMsg.textContent = 'أدخل رقمك للتواصل بشكل صحيح.'; authMsg.className = 'msg err'; return; }
-      if (pass.length < 6) { authMsg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'; authMsg.className = 'msg err'; return; }
-      state.displayName = nameVal.slice(0, 20); state.email = check.email; state.phone = `${code}${digits.replace(/^0+/, '')}`; state.isGuest = false;
+      if (!check.ok) return say(check.reason);
+      if (password.length < 6) return say('كلمة المرور 6 أحرف على الأقل.');
       btn.disabled = true;
       try {
-        await saveMaestroLead({ email: state.email, phone: state.phone });
-        const dbDate = await fetchSavedExamDateFromDb(state.email);
-        if (dbDate && !state.examDate) state.examDate = dbDate;
-        state.loggedIn = true; saveState(); syncLeaderboardProfile(); syncUI(); show('examScreen');
-      } catch (err) { authMsg.textContent = err.message; authMsg.className = 'msg err'; }
+        const email = check.email;
+        const login = await sb.auth.signInWithPassword({ email, password });
+        if (!login.error) return await enter(login.data.user);
+        if (login.error.code === 'email_not_confirmed') {
+          const { error } = await sb.auth.resend({ type: 'signup', email });
+          if (error) throw error;
+          return askCode(email, 'email');
+        }
+        if (name.length < 2) return say('للتسجيل الجديد اكتب اسمك. وإذا عندك حساب فتأكد من كلمة المرور.');
+        const phone = digits ? $('countryCode').value + digits.replace(/^0+/, '') : '';
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name, phone } } });
+        if (error) throw error;
+        if (data.session) return await enter(data.user);
+        if (!data.user?.identities?.length) return say('هذا البريد مسجل، وكلمة المرور غير صحيحة.');
+        askCode(email, 'email');
+      } catch (e) { say('ما تمت العملية: ' + e.message); }
       finally { btn.disabled = false; }
+    };
+
+    $('otpBtn').onclick = async () => {
+      if (!pending) return;
+      const { data, error } = await sb.auth.verifyOtp({ email: pending.email, token: $('otpInput').value.trim(), type: pending.type });
+      if (error) return say('الرمز غير صحيح أو انتهت صلاحيته.');
+      if (pending.type === 'recovery') {
+        const res = await sb.auth.updateUser({ password: $('passwordInput').value });
+        if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
+      }
+      $('otpBox').classList.add('hidden'); $('otpInput').value = ''; say('', 'ok');
+      await enter(data.user);
+    };
+
+    $('forgotBtn').onclick = async () => {
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email || $('passwordInput').value.length < 6) return say('اكتب بريدك وكلمة المرور الجديدة، ثم اضغط «نسيت كلمة المرور».');
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      if (error) return say('تعذر الإرسال: ' + error.message);
+      askCode(email, 'recovery');
     };
 
     document.getElementById('guestEnterBtn').onclick = () => {
@@ -1039,7 +1072,7 @@
       state.exam = ex;
       document.querySelectorAll('[data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === ex));
       if (ex === 'قدرات') { examNotice.classList.add('hidden'); qudratDateBox.classList.remove('hidden'); }
-      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قائمين عليه`; examNotice.classList.remove('hidden'); }
+      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
     }
     document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
     document.getElementById('enterMaestroBtn').onclick = () => {
@@ -1047,7 +1080,7 @@
       if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
       state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
     };
-    document.getElementById('backToAuthBtn').onclick = () => { state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
 
     const barPanel = document.getElementById('barPanel');
@@ -1111,7 +1144,7 @@
     function buildSmartPlan() {
       state.planUnitCount = Math.max(1, Number(document.getElementById('planUnitCount').value) || state.planUnitCount || 1);
       const daysLeft = getExamDaysRemaining();
-      const totalUnits = state.planUnitCount, unitType = state.planUnitType, tasksByDate = {};
+      const totalUnits = state.planUnitCount, unitType = state.planUnitType, tasksByDate = Object.fromEntries(Object.entries(state.tasksByDate).filter(([k]) => k < todayISO()));
       let cursor = 0;
       for (let d = 0; d < daysLeft; d++) {
         const dt = new Date(); dt.setDate(dt.getDate() + d);
@@ -1144,7 +1177,9 @@
         const key = toISO(d);
         if (state.restDays.includes(key)) { d.setDate(d.getDate() - 1); continue; }
         const tasks = state.tasksByDate[key] || [];
-        if (tasks.length > 0 && tasks.every(t => t.done)) { streak++; d.setDate(d.getDate() - 1); } else break;
+        if (tasks.length > 0 && tasks.every(t => t.done)) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
       }
       return streak;
     }
@@ -1245,14 +1280,52 @@
 
     function generateFreshNonRepeatingQuestion(secId) {
       const seen = new Set(state.seenSignatures);
-      for (let i = 0; i < 120; i++) {
-        const q = generateQuestionForSection(secId);
-        if (!seen.has(q.sig)) return q;
+      let q;
+      for (let i = 0; i < 1500; i++) {
+        q = generateQuestionForSection(secId);
+        if (!seen.has(q.sig)) break;
       }
-      // إذا استُهلكت معظم البصمات، نُبقي آخر 200 فقط ونولّد سؤالًا جديدًا
-      state.seenSignatures = state.seenSignatures.slice(-200);
-      return generateQuestionForSection(secId);
+      // خلصت أسئلة القسم: نبدأ دورة جديدة لهذا القسم فقط
+      if (seen.has(q.sig)) state.seenSignatures = state.seenSignatures.filter(x => !x.startsWith(`${secId}-`));
+      // نسجل السؤال أول ما يظهر حتى لو ما انحل
+      state.seenSignatures.push(q.sig);
+      return q;
     }
+
+    function startMock() {
+      const qs = SECTIONS.map(x => ({ sec: x, ...generateFreshNonRepeatingQuestion(x.id) }));
+      let n = 0, score = 0;
+      const end = Date.now() + 10 * 60000;
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;padding:16px;background:rgba(10,8,25,.96);';
+      box.innerHTML = '<div class="card" style="max-width:600px;margin:auto;"><div id="mTime"></div><h3 id="mQ"></h3><div id="mOpts"></div><button id="mExit" class="btn" type="button" style="margin-top:14px;">إغلاق</button></div>';
+      document.body.appendChild(box);
+      const el = id => box.querySelector('#' + id);
+      const close = () => { clearInterval(timer); box.remove(); saveState(); updateStats(); renderMistakes(); renderSections(); };
+      const finish = () => { clearInterval(timer); el('mTime').textContent = ''; el('mQ').textContent = `نتيجتك ${score} من ${qs.length}. أخطاؤك محفوظة في «أخطائي».`; el('mOpts').innerHTML = ''; };
+      const draw = () => {
+        if (n >= qs.length) return finish();
+        const item = qs[n];
+        el('mQ').textContent = `س${n + 1}: ${item.q}`;
+        el('mOpts').innerHTML = '';
+        item.opts.forEach((o, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'option'; btn.textContent = o;
+          btn.onclick = () => {
+            state.attemptsTotal++;
+            state.solvedBySection[item.sec.id] = Math.min(item.sec.count, (state.solvedBySection[item.sec.id] || 0) + 1);
+            if (i === item.ans) { score++; state.correctTotal++; } else recordMistake(item.sec, item);
+            n++; saveState(); draw();
+          };
+          el('mOpts').appendChild(btn);
+        });
+      };
+      const tick = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)); el('mTime').textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if (!left) finish(); };
+      const timer = setInterval(tick, 1000);
+      el('mExit').onclick = close;
+      tick(); draw();
+    }
+    document.getElementById('mockBtn').onclick = startMock;
 
     function startSection(secId) {
       state.activeSectionId = secId;
@@ -1321,9 +1394,16 @@
       else setBar('barTadreeb', 'تدريب', false);
     }
 
-    loadState(); syncUI();
-    if (state.loggedIn && state.screen && state.screen !== 'authScreen') { show(state.screen, false); if (state.screen === 'quizScreen') renderQ(); }
-    else show('authScreen', false);
+    (async () => {
+      loadState(); lastSnap = snapshot();
+      const { data } = await sb.auth.getSession();
+      if (data.session) await loadCloud(data.session.user);
+      else if (!state.isGuest) state.loggedIn = false;
+      const last = state.screen;
+      syncUI();
+      if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
+      else show(data.session ? 'examScreen' : 'authScreen', false);
+    })();
   </script>
 </body>
 </html>
