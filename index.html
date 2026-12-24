@@ -341,6 +341,7 @@
       max-height: 85vh;
       overflow: auto;
     }
+    .q-figure { width: 100%; max-width: 320px; display: block; margin: 12px auto 0; border-radius: 14px; background: #141122; }
   </style>
 </head>
 <body>
@@ -351,12 +352,16 @@
         <h2>المايسترو</h2>
         <span class="gold-pill" style="padding:4px 12px;font-size:0.8rem;">الخطوة 1</span>
       </div>
-      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم رقم جوالك وكلمة المرور.</p>
+      <p>أدخل اسمك الذي سيظهر في الصدارة، ثم بريدك الإلكتروني، رقم التواصل، وكلمة المرور.</p>
 
       <label class="field-lbl" for="displayNameInput">اسمك في الصدارة</label>
       <input id="displayNameInput" class="input" type="text" maxlength="20" placeholder="مثال: مراد، أبو خالد..." />
 
-      <label class="field-lbl" for="phoneInput">رقم الجوال</label>
+      <label class="field-lbl" for="emailInput">البريد الإلكتروني</label>
+      <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
+      <div id="emailMsg" class="msg"></div>
+
+      <label class="field-lbl" for="phoneInput">رقم الجوال (اختياري — نحفظه للتواصل)</label>
       <div class="row" style="flex-wrap:nowrap;">
         <select id="countryCode" class="select" style="max-width:148px;">
           <option value="+966">🇸🇦 السعودية (+966)</option>
@@ -381,7 +386,7 @@
         <input id="otpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
         <button id="otpBtn" class="btn primary" style="margin-top:10px;" type="button">تأكيد الرمز</button>
       </div>
-      <button id="resetPhoneBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور (ادخل برقمك وكلمة مرور جديدة)</button>
+      <button id="forgotBtn" class="btn" style="margin-top:10px;" type="button">نسيت كلمة المرور</button>
 
       <button id="authSubmitBtn" class="btn primary" style="margin-top:14px;" type="button">متابعة</button>
       <button id="guestEnterBtn" class="btn" style="margin-top:10px;" type="button">👀 دخول كزائر (معاينة المميزات)</button>
@@ -430,7 +435,7 @@
         <div class="hero-card">
           <span class="gold-pill" style="cursor:default;">مولّد لا نهائي</span>
           <div class="hero-title">المايسترو</div>
-          <div class="hero-sub">أسئلة متجددة بدون تكرار في 10 أقسام (سهل، متوسط، صعب، وتريكات)</div>
+          <div class="hero-sub">أسئلة متجددة بدون تكرار في الكمي واللفظي (سهل، متوسط، صعب، وتريكات)</div>
         </div>
 
         <div class="three-bars">
@@ -439,8 +444,8 @@
           <button id="barZubda" class="bar-btn gold-bar" type="button">زبدة الكمي</button>
         </div>
         <div class="grid-2" style="gap:10px;margin-bottom:12px;">
-          <button id="barQuant" class="btn active" type="button">قسم الكمي</button>
-          <button id="barVerbal" class="btn" type="button">قسم اللفظي</button>
+          <button id="barQuant" class="btn active" type="button">الكمي</button>
+          <button id="barVerbal" class="btn" type="button">اللفظي</button>
         </div>
 
         <div id="barPanel" class="card hidden"></div>
@@ -481,32 +486,31 @@
       <div id="planView" class="hidden">
         <div class="card">
           <div class="row" style="justify-content:space-between;">
-            <h2>جدولي الذكي</h2>
+            <h3>جدولي الذكي</h3>
             <button id="planExamDateBtn" class="gold-pill" type="button">بدون موعد</button>
             <input id="planExamDateInput" class="hidden" type="date" />
           </div>
-
           <label class="field-lbl">النوع</label>
           <div class="grid-2">
             <button id="planTypeTasees" class="btn" type="button">تأسيس</button>
             <button id="planTypeTadreeb" class="btn active" type="button">تدريب</button>
           </div>
-
           <label class="field-lbl">المصدر</label>
           <button id="sourceDropdownBtn" class="btn" style="text-align:right;" type="button">المصدر: المنصف ▾</button>
 
-          <label class="field-lbl">الوحدة والعدد</label>
-          <div class="grid-2">
-            <select id="planUnitType" class="select">
-              <option value="أقسام">أقسام</option>
-              <option value="مقاطع">مقاطع</option>
-              <option value="صفحات">صفحات</option>
-              <option value="أسئلة">أسئلة</option>
-              <option value="بنوك">بنوك</option>
-            </select>
-            <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label class="field-lbl" for="planUnitType">الوحدة</label>
+              <select id="planUnitType" class="select">
+                <option value="أقسام">أقسام</option>
+                <option value="أسئلة">أسئلة</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="planUnitCount">والعدد</label>
+              <input id="planUnitCount" class="input" type="number" min="1" max="5000" value="10" placeholder="العدد" />
+            </div>
           </div>
-
           <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
           <div id="planMetaBox" class="notice"></div>
         </div>
@@ -518,20 +522,17 @@
             <button id="nextMonthBtn" class="mini-btn" type="button">التالي ›</button>
           </div>
           <button id="restTodayBtn" class="btn" style="margin-bottom:10px;" type="button">أخذ اليوم راحة</button>
-
           <div class="cal-weekdays">
             <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
           </div>
           <div id="calendarGrid" class="cal-grid" style="margin-top:6px;"></div>
-          <p style="font-size:0.82rem;margin-top:10px;">
-            اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.
-          </p>
+          <p style="margin-top:10px;">اضغط أي يوم لعرض مهامه، أو استخدم زر «نقل» / السحب والإفلات لنقل مهمة إلى يوم آخر.</p>
         </div>
       </div>
 
       <div id="mistakesView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <h2>أخطائي</h2>
+          <h3>أخطائي</h3>
           <span id="weakestTopicPill" class="streak-badge">لا توجد أخطاء</span>
         </div>
         <p id="mistakesSummary">كل سؤال تغلط فيه يتجمع هنا عشان تعيد حله وتثبّت فكرته.</p>
@@ -540,8 +541,8 @@
 
       <div id="leaderView" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <h2>صدارة الستريك</h2>
-          <div class="row" style="gap:6px;">
+          <h3>صدارة الستريك</h3>
+          <div class="row" style="gap:8px;">
             <button id="refreshLeaderBtn" class="mini-btn" type="button">تحديث</button>
             <span id="myStreakPill" class="streak-badge">0 يوم متواصل</span>
           </div>
@@ -553,7 +554,7 @@
 
     <section id="zubdaScreen" class="card hidden">
       <div class="zubda-empty">
-        <div class="zubda-bold">قائمين على الملف والشرح.<br />وهذا القالب الأولي لزبدة الكمي:</div>
+        <div class="zubda-bold">قائمين على الملف والشرح.<br />زبدة الكمي:</div>
       </div>
       <div class="formula-box">
         <strong>1. التغير المئوي:</strong> |الجديد − الأصلي| ÷ الأصلي × 100.
@@ -574,6 +575,7 @@
         </div>
       </div>
       <h2 id="quizQ" style="margin-top:14px;font-size:1.15rem;line-height:1.6;"></h2>
+      <img id="quizFig" class="q-figure hidden" alt="" />
       <div id="quizOpts"></div>
       <div id="quizExplain" class="notice hidden"></div>
       <button id="nextQBtn" class="btn primary hidden" style="margin-top:14px;" type="button">سؤال جديد غير مكرر</button>
@@ -603,10 +605,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'maestro_session_v8';
+    const STORAGE_KEY = 'maestro_session_v6';
     const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
 
-    const CLOUD_PHONE = 'https://cloudflare-dns.com/dns-query?name=MYMFYSC3.mailgw.net&type=MX';
     const CONFIG = {
       supabaseUrl: 'https://iaxxjqnzveccdjickhvz.supabase.co',
       supabaseAnonKey: 'sb_publishable_akt3y0gW6Sxvz74YML3CQw_tDH8cyC-',
@@ -615,11 +616,10 @@
 
     const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
     let userId = null, cloudReady = false, pushTimer, lastSnap = '';
-    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays'];
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','mistakes','tasksByDate','restDays','track'];
     const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-    const PHONE_ONLY_MODE = true; // الدخول برقم الجوال بدل البريد
     const BLOCKED_DISPOSABLE_DOMAINS = new Set([
       'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
       'yopmail.com', 'trashmail.com', 'getnada.com', 'throwawaymail.com',
@@ -633,6 +633,214 @@
       'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'iclod.com': 'icloud.com'
     };
 
+    // ===== بنك الأسئلة (كمي + لفظي) — مدمج في ملف واحد =====
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const PB = a => a[R(0, a.length - 1)];
+    const G = (a, b) => b ? G(b, a % b) : a;
+    const F = (a, b) => `${a / G(a, b)}/${b / G(a, b)}`;
+    const C4 = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
+    const cmp = (a, b) => a > b ? C4[0] : a < b ? C4[1] : C4[2];
+    const BQ = (q, a, d, e) => ({ q, a, d, e });
+    const T = {
+percent: [
+ ['سهل', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20; return BQ(`ما قيمة ${p}% من ${n}؟`, p * n / 100, [n - p * n / 100, p * n / 100 + n / 20], `${n} × ${p} ÷ 100`); }],
+ ['متوسط', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20, x = p * n / 100; return BQ(`إذا كان ${p}% من عدد يساوي ${x}، فما العدد؟`, n, [n + 20, n - x, n + x], `${x} ÷ ${p} × 100`); }],
+ ['تريكات', () => { const n = R(1, 20) * 100, p = R(1, 6) * 10, r = R(1, 6) * 10; return BQ(`زاد العدد ${n} بنسبة ${p}% ثم نقص الناتج بنسبة ${r}%، فكم أصبح؟`, n * (100 + p) * (100 - r) / 1e4, [n * (100 + p - r) / 100, n], `النسبة الثانية تُحسب من الناتج الجديد: ${n * (100 + p) / 100} × ${100 - r} ÷ 100`); }]],
+algebra: [
+ ['سهل', () => { const a = R(2, 12), x = R(2, 20), b = R(1, 30); return BQ(`إذا كان ${a}س + ${b} = ${a * x + b}، فما قيمة س؟`, x, [x + 1, x - 1, x + 2], `اطرح ${b} ثم اقسم على ${a}`); }],
+ ['متوسط', () => { const y = R(1, 20), x = y + R(1, 15); return BQ(`إذا كان س + ص = ${x + y} و س − ص = ${x - y}، فما قيمة س × ص؟`, x * y, [(x + y) * (x - y), x * y + y, x * y - x], `س = ${x} و ص = ${y}`); }],
+ ['صعب', () => { const y = R(1, 20), x = y + R(2, 15); return BQ(`إذا كان س² − ص² = ${x * x - y * y} و س − ص = ${x - y}، فما قيمة س + ص؟`, x + y, [x, x + y + 2, x + y - 1], `فرق مربعين: ${x * x - y * y} ÷ ${x - y}`); }]],
+speed: [
+ ['سهل', () => { const v = R(8, 28) * 5, t = R(2, 9); return BQ(`سيارة سرعتها ${v} كم/س، كم ساعة تحتاج لقطع ${v * t} كم؟`, t, [t + 1, t - 1, t + 2], `الزمن = ${v * t} ÷ ${v}`); }],
+ ['متوسط', () => { const a = R(8, 22) * 5, b = a + R(1, 8) * 5, t = R(2, 6); return BQ(`سيارتان المسافة بينهما ${(a + b) * t} كم، تتحركان باتجاه بعضهما بسرعة ${a} و ${b} كم/س. بعد كم ساعة تلتقيان؟`, t, [t + 1, t - 1, t + 2], `اجمع السرعتين: ${(a + b) * t} ÷ ${a + b}`); }],
+ ['صعب', () => { const a = R(6, 22) * 5, b = a + R(1, 10) * 5, h = R(1, 5), t = a * h / (b - a); return t % 1 || t > 15 ? null : BQ(`انطلقت سيارة بسرعة ${a} كم/س، وبعد زمن قدره ${h} ساعة انطلقت خلفها ثانية بسرعة ${b} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟`, t, [t + h, t + 1, t + 2], `مسافة السبق ${a * h} ÷ فرق السرعتين ${b - a}`); }],
+ ['تريكات', () => { const a = R(4, 30) * 5, b = a + R(1, 24) * 5, v = 2 * a * b / (a + b); return v % 1 ? null : BQ(`ذهب شخص بسرعة ${a} كم/س وعاد من الطريق نفسه بسرعة ${b} كم/س. ما متوسط سرعته للرحلة كاملة؟`, v, [(a + b) / 2, a, b], `2 × ${a} × ${b} ÷ ${a + b}، وليس متوسط السرعتين`); }]],
+geometry: [
+ ['سهل', () => { const w = R(2, 20), l = w + R(1, 15); return BQ(`مستطيل محيطه ${2 * (w + l)} سم وطوله ${l} سم، فما مساحته بالسنتيمتر المربع؟`, w * l, [2 * (w + l), l * (w + l), w * l + l], `العرض ${w}، والمساحة ${l} × ${w}`); }],
+ ['متوسط', () => { const [a, b, c] = PB([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 12); return BQ(`مثلث قائم طولا ضلعي القائمة ${a * k} سم و ${b * k} سم، فما طول الوتر بالسنتيمتر؟`, c * k, [(a + b) * k, (c + 1) * k, (c + 2) * k], `فيثاغورس: مضاعف ${a}، ${b}، ${c}`); }],
+ ['صعب', () => { const a = R(1, 8), b = R(a, 9), c = R(b, 12), s = a + b + c; return 180 % s || c === b ? null : BQ(`النسبة بين زوايا مثلث ${a} : ${b} : ${c}، فما قياس أكبر زاوية بالدرجات؟`, 180 / s * c, [180 / s * b, 180 / s * (a + b), 180 / s * a], `الجزء = 180 ÷ ${s}`); }],
+ ['تريكات', () => { const s = R(2, 25), k = R(2, 6); return BQ(`مربع طول ضلعه ${s} سم. إذا أصبح طول ضلعه ${k} أمثاله، فكم تزيد مساحته بالسنتيمتر المربع؟`, s * s * (k * k - 1), [s * s * k * k, s * s * k, s * s * (k - 1)], `المساحة الجديدة ${s * s * k * k} ناقص القديمة ${s * s}`); }]],
+average: [
+ ['سهل', () => { const m = R(10, 60), a = R(1, 9), b = R(1, 9); return BQ(`ما متوسط الأعداد ${m - a}، ${m + a + b}، ${m - b}؟`, m, [m + 1, m - 1, m + 2], `المجموع ${3 * m} ÷ 3`); }],
+ ['متوسط', () => { const n = R(3, 9), m = R(10, 50), k = R(1, 6); return BQ(`متوسط أعداد عددها ${n} هو ${m}. أُضيف إليها عدد فأصبح المتوسط ${m + k}، فما العدد المضاف؟`, m + k * (n + 1), [m + k, m + k * n, m + 2 * k], `المجموع الجديد ${(n + 1) * (m + k)} ناقص القديم ${n * m}`); }],
+ ['صعب', () => { const n = PB([3, 5, 7, 9]), m = R(6, 60) * 2; return BQ(`مجموع أعداد زوجية متتالية عددها ${n} يساوي ${n * m}، فما أكبرها؟`, m + n - 1, [m, m + n + 1, m + n - 3], `الأوسط ${n * m} ÷ ${n} = ${m}`); }]],
+sequence: [
+ ['سهل', () => { const a = R(1, 30), d = R(2, 15); return BQ(`ما الحد التالي: ${[0, 1, 2, 3].map(i => a + i * d).join('، ')}، ...؟`, a + 4 * d, [a + 5 * d, a + 4 * d + 1, a + 4 * d - 1], `نضيف ${d} كل مرة`); }],
+ ['متوسط', () => { const a = R(1, 20), d = R(2, 12), n = R(10, 40); return BQ(`متتابعة حسابية حدها الأول ${a} وأساسها ${d}، فما الحد رقم ${n}؟`, a + (n - 1) * d, [a + n * d, n * d, a + (n - 2) * d], `${a} + ${n - 1} × ${d}`); }],
+ ['صعب', () => { const s = [R(1, 9)], r = R(2, 4), c = R(1, 9); for (let i = 0; i < 4; i++) s.push(s[i] * r + c); return BQ(`ما الحد التالي: ${s.slice(0, 4).join('، ')}، ...؟`, s[4], [s[4] - c, s[4] + r, s[4] + c], `اضرب في ${r} ثم أضف ${c}`); }]],
+ratio: [
+ ['سهل', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(3, 40); return G(a, b) > 1 ? null : BQ(`قُسم مبلغ ${(a + b) * k} ريال بين شخصين بنسبة ${a} : ${b}، فكم نصيب الأكبر؟`, b * k, [a * k, (b + 1) * k, (b - a) * k], `قيمة الجزء ${(a + b) * k} ÷ ${a + b} = ${k}`); }],
+ ['متوسط', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(2, 30); return G(a, b) > 1 ? null : BQ(`النسبة بين عددين ${a} : ${b} والفرق بينهما ${(b - a) * k}، فما مجموعهما؟`, (a + b) * k, [b * k, a * k, (a + b + 1) * k], `قيمة الجزء ${(b - a) * k} ÷ ${b - a} = ${k}`); }],
+ ['صعب', () => { const w = R(2, 20), d = R(3, 30), x = R(2, 30), t = w * d / x; return t % 1 || x === w || t < 2 ? null : BQ(`عدد العمال ${w} ينجزون عملًا في مدة ${d} يوم. إذا أصبح عددهم ${x} بالكفاءة نفسها، فكم يومًا يحتاجون؟`, t, [d * x / w, t + 1, t + 2], `تناسب عكسي: ${w} × ${d} ÷ ${x}`); }]],
+discount: [
+ ['سهل', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5; return BQ(`سلعة سعرها ${n} ريال عليها خصم ${p}%، فكم سعرها بعد الخصم؟`, n * (100 - p) / 100, [n * p / 100, n - p, n * (105 - p) / 100], `${n} × ${100 - p} ÷ 100`); }],
+ ['متوسط', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5, s = n * (100 - p) / 100; return BQ(`بعد خصم ${p}% أصبح سعر سلعة ${s} ريال، فكم سعرها الأصلي؟`, n, [s * (100 + p) / 100, n + 20, s + p], `${s} ÷ ${100 - p} × 100`); }],
+ ['تريكات', () => { const a = R(1, 7) * 10, b = R(1, 7) * 10, x = a + b - a * b / 100; return BQ(`خصم ${a}% يليه خصم ${b}% على السعر الجديد، يعادل خصمًا واحدًا نسبته كم %؟`, x, [a + b, (a + b) / 2, x + 5], `المتبقي ${100 - x}% من السعر الأصلي`); }],
+ ['صعب', () => { const c = R(2, 40) * 20, p = R(1, 12) * 5; return BQ(`اشترى تاجر سلعة بمبلغ ${c} ريال وباعها بمبلغ ${c * (100 + p) / 100} ريال، فما نسبة ربحه المئوية؟`, p, [p + 5, p + 10, c * p / 100], `الربح ÷ سعر الشراء ${c} × 100`); }]],
+compare: [
+ ['سهل', () => { const p = R(1, 19) * 5, n = R(1, 20) * 20, q = R(1, 19) * 5, m = R(1, 20) * 20; return p === q || n === m ? null : BQ(`قارن: القيمة الأولى ${p}% من ${n}، القيمة الثانية ${q}% من ${m}`, cmp(p * n, q * m), C4, `الأولى ${p * n / 100}، الثانية ${q * m / 100}`); }],
+ ['متوسط', () => { const a = R(1, 11), b = R(a + 1, 13), c = R(1, 11), d = R(c + 1, 13); return a === c && b === d ? null : BQ(`قارن: القيمة الأولى ${a}/${b}، القيمة الثانية ${c}/${d}`, cmp(a * d, c * b), C4, `الضرب التبادلي: ${a * d} مقابل ${c * b}`); }],
+ ['تريكات', () => { const k = R(2, 15), m = R(-20, 20); return BQ(`إذا كان س² = ${k * k}، قارن: القيمة الأولى س، القيمة الثانية ${m}`, m > k ? C4[1] : m < -k ? C4[0] : C4[3], C4, `س قد تكون ${k} أو −${k}`); }]],
+probability: [
+ ['سهل', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return BQ(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال أن تكون حمراء؟`, F(r, s), [F(b, s), F(r, b + g), F(b + g, s)], `${r} من ${s}`); }],
+ ['متوسط', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return BQ(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال ألا تكون زرقاء؟`, F(r + g, s), [F(b, s), F(r, s), F(g, s)], `${r + g} من ${s}`); }],
+ ['صعب', () => { const r = R(2, 15), b = R(2, 15), s = r + b; return BQ(`صندوق فيه ${r} كرات حمراء و ${b} زرقاء. سُحبت كرتان دون إرجاع، ما احتمال أن تكونا حمراوين؟`, F(r * (r - 1), s * (s - 1)), [F(r * r, s * s), F(r, s), F(r - 1, s - 1)], `${r}/${s} × ${r - 1}/${s - 1}`); }]]
+};
+    // ===== قوالب اللفظي =====
+    const VERB_NAMES = ['أحمد','خالد','سعود','نورة','ليان','فهد','ريم','عبدالله','سارة','يوسف','مي','حسن'];
+    const VERB_PLACES = ['المكتبة','المدرسة','المستشفى','المطار','السوق','المعمل','الحديقة','الملعب','الميناء','المصنع'];
+    const VERB_VERBS = ['قرأ','كتب','شرح','بنى','أصلح','نظّم','حلّل','قاد','زرع','درّب'];
+    const VERB_OBJECTS = ['الدرس','التقرير','المشكلة','الآلة','الخطة','البحث','المباراة','الرحلة','السؤال','التجربة'];
+    const VA = [
+      ['سيف','غمد','قلم','جراب',['ورقة','محبرة','ممحاة'],'آلة وحافظها'],
+      ['عالم','مختبر','طبيب','مستشفى',['صيدلية','تمريض','عملية'],'مكان العمل'],
+      ['ماء','عطش','طعام','جوع',['شرب','شبع','ملح'],'يزيل الحاجة'],
+      ['شمس','نهار','قمر','ليل',['نجم','سماء','صبح'],'مصدر الضوء وزمنه'],
+      ['بذرة','نبتة','بيضة','طائر',['عش','قشرة','مرقاب'],'مرحلة العمر'],
+      ['قاضٍ','حكم','مدرب','تدريب',['لاعب','ملعب','فوز'],'إصدار قرار'],
+      ['مطرقة','حديد','منشار','خشب',['مسمار','نجار','ورشة'],'أداة ومادتها'],
+      ['قفاز','يد','حذاء','قدم',['جورب','مشي','رِجل'],'ما يلبس على العضو'],
+      ['مستمع','إصغاء','مشاهد','متابعة',['نظارة','مقعد','شاشة'],'فعل الحواس'],
+      ['ديك','صياح','أسد','زئير',['غزال','ركض','فرو'],'صوت الحيوان'],
+      ['قصر','أمير','خلية','نحلة',['عسل','أزيز','شمع'],'مأوى ومالكه'],
+      ['صاروخ','وقود','سيارة','بنزين',['طريق','عجلة','سائق'],'ما يمنح الحركة'],
+      ['نهر','جدول','بحر','خليج',['محيط','شاطئ','سفينة'],'تدرّج المساحة'],
+      ['معلمة','درس','ممرضة','حقنة',['دواء','سرير','طبيب'],'خدمة عملها'],
+      ['ساعة','وقت','ميزان','وزن',['طول','حرارة','كتلة'],'وحدة القياس'],
+      ['ثمرة','شجرة','حبة','سنبلة',['حقل','ماء','تراب'],'ما تنتجه النبتة'],
+      ['مفتاح','باب','كلمة مرور','حساب',['شبكة','هاتف','صورة'],'أداة الوصول'],
+      ['فنان','لوحة','شاعر','قصيدة',['قافية','كتاب','ورق'],'إنتاجه'],
+      ['ثلج','برودة','نار','حرارة',['ضوء','دخان','حطب'],'أثر مباشر'],
+      ['رصيف','شارع','ضفة','نهر',['سفينة','ماء','مرسى'],'محاذاة وموقع'],
+      ['معلّم','سبورة','خطاط','قلم',['ورق','مكتب','حبر'],'أداة مهنته'],
+      ['بحّار','مرساة','نجّار','منشار',['خشب','مسمار','ورشة'],'أداة مهنته']
+    ];
+    const VA_REL = ['آلة وحافظها','سبب ونتيجة','جزء وكل','متضادان'];
+    const VS = [
+      ['كان القائد ___ على جنوده.','حريصًا',['حرصًا','حرص','حارص'],'خبر كان منصوب بالفتحة.'],
+      ['لم ___ الطالب الدرس.','يُذاكرْ',['يذاكر','يذاكرُ','ذاكر'],'لم تجزم الفعل، والمضارع المجزوم ساكن الآخر.'],
+      ['إنّ الطلاب ___.','مجتهدون',['مجتهدين','مجتهدًا','مجتهد'],'اسم إن مرفوع بالواو.'],
+      ['إنّ المعلمين ___ في الشرح.','متمكنين',['متمكنون','متمكنًا','متمكن'],'اسم إن منصوب بالياء.'],
+      ['بين الفريقين ___ قوي.','تنافسٌ',['تنافسًا','تنافس','تنافسون'],'الفاعل مرفوع بالضمة.'],
+      ['سافر أخي ___ أبيه.','مع',['عن','في','من'],'المعنى يقتضي المصاحبة.'],
+      ['نجح الطالب ___ اجتهاد.','بسبب',['من','إلى','على'],'سببية النجاح.'],
+      ['كان الجو ___ فخرجنا.','معتدلًا',['معتدل','معتدلٌ','اعتدال'],'خبر كان منصوب.'],
+      ['___ أفضل من الكسل.','العملُ',['العملَ','العملِ','العملْ'],'المبتدأ مرفوع.'],
+      ['ما ___ أحدًا.','رأيت',['رأى','رأوا','ترى'],'تاء الفاعل للمتكلم.'],
+      ['لا ___ في الامتحان.','تتسرّعْ',['تتسرّعُ','تسرّع','متسرّع'],'لا الناهية تجزم المضارع.'],
+      ['كلما ___ الوقت زاد الإنجاز.','نظّمنا',['ننظم','منظّم','تنظيم'],'كلما تجزم فعلين ماضيين.']
+    ];
+    const VR = [
+      { p:'الماء نعمة لا تُقدَّر بثمن، فبه تحيا الأرض والأنفس، ومن دون ترشيد استهلاكه تتعرض البلاد للجفاف، ولهذا دعت الجهات المعنية إلى نشر الوعي بأهمية كل قطرة.', a:'الترشيد ضرورة للحفاظ على الماء', i:'نشر الوعي مسؤولية مشتركة', d:['تاريخ آبار المدينة','أنواع الصخور','أسعار المياه','طريقة حفر الآبار'] },
+      { p:'القراءة تبني العقل كما تبني الرياضة الجسد، ومن يقرأ كثيرًا يجد في نفسه قدرة أكبر على التعبير وترتيب الأفكار، ولو كانت الكتب قليلة في بدايته فإنه سرعان ما يجد طريقه.', a:'أثر القراءة في بناء العقل', i:'البداية القليلة لا تمنع التقدم', d:['أسعار الكتب','أنواع المكتبات','تجارة الورق','عدد صفحات الكتب'] },
+      { p:'في المدينة القديمة بقي الحيّ على حاله؛ الطريق ضيق والحجر صغير، ورغم ذلك صار مقصدًا للزوار بعد أن رُمم، إذ رأى فيه الناس ذاكرةً لا يجمعها كتاب.', a:'الحي القديم رمز للذاكرة', i:'الترميم أحيا المكان', d:['تكلفة الترميم','خرائط المدن','أسماء المقاولين','عدد المتاجر'] },
+      { p:'العمل الجماعي يوزّع الجهد ويسرّع الإنجاز، لكنه يشترط وضوح المهمة وتوزيع الأدوار؛ وكم من فريق قوي ضاع وقته لأن الأدوار كانت متداخلة.', a:'وضوح الأدوار شرط للعمل الجماعي', i:'الفريق القوي قد يفشل دون تنظيم', d:['عدد أعضاء الفريق','أنواع الشركات','أجور الموظفين','أسماء القادة'] },
+      { p:'الصبر مفتاح الفرج؛ فمن ثابر على عمله وجد ثمرته ولو تأخرت، ومن استعجل النتائج ضاع جهده في الطريق، والتجارب تدل على أن الخطوات الصغيرة المتتابعة تبلغ ما لا تبلغه القفزة الواحدة.', a:'المثابرة تبلغ ما لا تبلغه القفزة', i:'الخطوات الصغيرة المتتابعة فعّالة', d:['سرعة الإنجاز','عدد الخطوات','تقسيم الوقت','أنواع الأعمال'] }
+    ];
+    const VO = [
+      [['شجاع','جسور','مقدام','جَبان'],'جَبان','جَبان ضد الجرأة، وبقية الكلمات مترادفة.'],
+      [['كثير','وفير','غزير','شحيح'],'شحيح','شحيح ضد الكثرة.'],
+      [['عالم','فقيه','باحث','جاهل'],'جاهل','جاهل ضد العالِم.'],
+      [['صعب','عسير','شديد','هيّن'],'هيّن','هيّن ضد الصعوبة.'],
+      [['طويل','ممتد','باسق','قصير'],'قصير','قصير ضد الطول.'],
+      [['سريع','عاجل','وشيك','بطيء'],'بطيء','بطيء ضد السرعة.'],
+      [['غني','ثري','موسر','فقير'],'فقير','فقير ضد الغنى.'],
+      [['ذكي','نبيه','فَطِن','غافل'],'غافل','غافل ضد الفطنة.']
+    ];
+    const VP2 = [
+      [['نجّار','حدّاد','خيّاط','طبيب'],'طبيب','البقية حرف يدوية.'],
+      [['مطرقة','منشار','مقص','قلم'],'قلم','البقية أدوات قص أو طرق.'],
+      [['تفاح','برتقال','عنب','جزر'],'جزر','الجزر خضار لا فاكهة.'],
+      [['ماء','حليب','عصير','رمل'],'رمل','الرمل ليس شرابًا.'],
+      [['يناير','مارس','يوليو','رمضان'],'رمضان','رمضان شهر هجري لا ميلادي.']
+    ];
+    const VP = [
+      ['أدوات الكتابة','مسمار',['قلم','محبرة','ممحاة'],'المسمار أداة نجارة لا كتابة.'],
+      ['أدوات المطبخ','منشار',['مِلعقة','قدر','مقلاة'],'المنشار أداة نجارة.'],
+      ['وسائل النقل','مرقاب',['قطار','طائرة','سفينة'],'المرقاب أداة رصد.'],
+      ['فصول السنة','رمضان',['ربيع','صيف','شتاء'],'رمضان شهر لا فصلًا.'],
+      ['أعضاء النطق','أذن',['لسان','شفتان','حنجرة'],'الأذن للسمع لا للنطق.'],
+      ['مصادر الطاقة','حديد',['نفط','غاز','فحم'],'الحديد مادة بناء.'],
+      ['وحدات القياس','ريال',['متر','كيلوغرام','لتر'],'الريال عملة لا وحدة قياس.']
+    ];
+    const VC = [
+      ['قرأت كتابٌ مفيد','كتابٌ',['قرأت','مفيد','الكتاب'],'الصواب: كتابًا، مفعول به منصوب.'],
+      ['ذهبوا الطلاب إلى المدرسة','ذهبوا',['الطلاب','إلى','المدرسة'],'الصواب: ذهب الطلاب؛ الفعل يطابق الفاعل في التقديم.'],
+      ['هذا الكتب جديدة','هذا',['الكتب','جديدة','هذا الكتب'],'الصواب: هذه الكتب جديدة.'],
+      ['إن الطالب مجتهدٌ','مجتهدٌ',['إن','الطالب','إن الطالب مجتهدٌ'],'الصواب: مجتهدًا؛ اسم إن منصوب.'],
+      ['كان الطلاب حاضرين','حاضرين',['كان','الطلاب','حاضرين'],'الصواب: حاضرون؛ خبر كان مرفوع.']
+    ];
+    const S4 = a => { const b=[...a]; for(let i=b.length-1;i;i--){const j=R(0,i);[b[i],b[j]]=[b[j],b[i]];} return b; };
+    const BANKV = {
+      analogy: [
+        ['سهل', () => { const x = PB(VA); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
+        ['متوسط', () => { const x = PB(VA); return { q: `حدّد العلاقة بين: ${x[0]} و ${x[1]}`, answer: x[5], distractors: VA_REL, exp: `بينهما ${x[5]}.` }; }],
+        ['صعب', () => { const x = PB(VA); return { q: `${x[0]} : ${x[1]} = ؟ : ${x[3]}`, answer: x[2], distractors: [x[0], x[1], PB(VA)[0]], exp: `نفس العلاقة معكوسة: ${x[5]}.` }; }]
+      ],
+      sentence: [
+        ['سهل', () => { const x = PB(VS); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['متوسط', () => { const x = PB(VS); return { q: `الكلمة الأنسب للفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['صعب', () => { const x = PB(VS); return { q: `أكمل الجملة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      reading: [
+        ['سهل', () => { const x = PB(VR); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
+        ['متوسط', () => { const x = PB(VR); return { q: `${x.p}\n\nأي عنوان أنسب لهذا النص؟`, answer: x.a, distractors: x.d, exp: 'العنوان يعكس الفكرة العامة.' }; }],
+        ['صعب', () => { const x = PB(VR); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
+      ],
+      oddword: [
+        ['سهل', () => { const x = PB(VO); return { q: `المفردة الشاذة: ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+        ['متوسط', () => { const x = PB(VO); return { q: `ثلاث كلمات تشترك في معنى، فما المختلفة؟ ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
+        ['صعب', () => { const x = PB(VP2); return { q: `أي كلمة لا تنتمي للمجموعة: ${S4(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
+      ],
+      pairing: [
+        ['سهل', () => { const x = PB(VP); return { q: `أي الكلمات لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['متوسط', () => { const x = PB(VP); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['صعب', () => { const x = PB(VP); return { q: `ما الرابط الذي يجمع: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      contexterr: [
+        ['سهل', () => { const x = PB(VC); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
+        ['صعب', () => { const x = PB(VC); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
+      ],
+      cloze: [
+        ['سهل', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS), pl = PB(VERB_PLACES); return { q: `لم ___ ${n} ${o} في ${pl}.`, answer: v, distractors: [v + 'ُ', v.slice(0, -1), 'سوف ' + v], exp: 'لم تجزم الفعل، فيسكن آخره.' }; }],
+        ['متوسط', () => { const n = PB(VERB_NAMES), o = PB(VERB_OBJECTS); return { q: `كان ${n} قد ___ ${o} قبل وصول الفريق.`, answer: 'أنجزَ', distractors: ['أنجزْ', 'ينجز', 'إنجاز'], exp: 'بعد «قد» يأتي الفعل الماضي.' }; }],
+        ['صعب', () => { const n = PB(VERB_NAMES), pl = PB(VERB_PLACES); return { q: `سوف ___ ${n} إلى ${pl} غدًا.`, answer: 'يذهبُ', distractors: ['يذهبْ', 'ذهب', 'ذهاب'], exp: 'سوف تبقي المضارع مرفوعًا.' }; }]
+      ]
+    };
+    // محرّك التوليد: نضمن عدم التكرار عبر سجل محفوظ
+    const BANKKEY = 'maestro_bank_seen_v1';
+    let bankStore = {};
+    try { bankStore = JSON.parse(localStorage.getItem(BANKKEY)) || {}; } catch {}
+    const bankSeen = {};
+    const bankHash = s => { let a = 5381, b = 52711; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a, 33) ^ x; b = Math.imul(b, 31) ^ x; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+    const bankShuffle = a => { for (let i = a.length - 1; i; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const BQNUM = s => s.replace(/\\D/g, '');
+    const BANK_TYPES = { analogy:'y', sentence:'n', reading:'t', oddword:'o', pairing:'i', contexterr:'u', cloze:'z' };
+    function bankNext(section, used, level) {
+      const numeric = T[section];
+      const list = numeric ? numeric.filter(t => !level || t[0] === level) : (BANKV[section] || []).filter(t => !level || t[0] === level);
+      const key = numeric ? section.slice(0, 1) : BANK_TYPES[section];
+      const seen = bankSeen[section] ||= new Set(bankStore[section] || []);
+      for (let i = 0; list.length && i < 4000; i++) {
+        const [lv, make] = PB(list);
+        const x = make();
+        if (!x) continue;
+        const question = numeric ? x.q : x.q;
+        const answer = numeric ? x.a : x.answer;
+        const wrong = numeric ? x.d : x.distractors;
+        const id = bankHash(question);
+        if (seen.has(id)) continue;
+        const opts = new Set([String(answer)]);
+        for (const w of wrong) if (opts.size < 4 && (typeof w === 'string' || (w > 0 && w % 1 === 0))) opts.add(String(w));
+        for (let k = 1; opts.size < 4; k++) opts.add(typeof answer === 'number' ? String(answer + k) : `${answer} (${k})`);
+        seen.add(id);
+        bankStore[section] = [...seen];
+        try { localStorage.setItem(BANKKEY, JSON.stringify(bankStore)); } catch {}
+        const options = section === 'compare' ? C4 : bankShuffle([...opts]);
+        return { id: `${key}:${id}`, level: lv, question, options, answer, explanation: numeric ? x.e : x.exp };
+      }
+      return null;
+    }
     const SECTIONS = [
       { id: 1, name: 'نسب مئوية', icon: '%', bank: 'percent' },
       { id: 2, name: 'جبر', icon: '𝑥', bank: 'algebra' },
@@ -655,57 +863,8 @@
       { id: 107, name: 'الجملة الواحدة', icon: '🧷', bank: 'cloze' }
     ];
     const ALL_SECTIONS = [...SECTIONS, ...VERBAL_SECTIONS];
-    const SEC = id => ALL_SECTIONS.find(s => s.id === id) || SECTIONS[0];
     const isVerbal = id => Number(id) >= 101;
-    const VB = {
-      analogy: [
-        ['سهل', () => { const x = pick(A_PAIRS); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
-        ['متوسط', () => { const x = pick(A_PAIRS); return { q: `حدّد العلاقة: ${x[0]} : ${x[1]}`, answer: x[5], distractors: A_REL, exp: `بينهما ${x[5]}.` }; }]
-      ],
-      sentence: [
-        ['سهل', () => { const x = pick(S_FILL); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: `الأنسب ${x[1]}؛ ${x[3]}.` }; }],
-        ['متوسط', () => { const x = pick(S_FILL); return { q: `أي كلمة تكمل الجملة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-      ],
-      reading: [
-        ['سهل', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
-        ['متوسط', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nأي عنوان أنسب لهذا النص؟`, answer: x.a, distractors: x.d, exp: 'العنوان يعكس الفكرة العامة.' }; }],
-        ['صعب', () => { const x = pick(R_MAIN); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
-      ],
-      oddword: [
-        ['سهل', () => { const x = pick(O_SET); return { q: `المفردة الشاذة: ${shuffle(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
-        ['متوسط', () => { const x = pick(O_SET); return { q: `ثلاث كلمات تشترك في معنى واحد، فما الكلمة المختلفة؟ ${shuffle(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
-      ],
-      pairing: [
-        ['سهل', () => { const x = pick(P_SET); return { q: `أي الكلمات الآتية لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['متوسط', () => { const x = pick(P_SET); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-      ],
-      contexterr: [
-        ['سهل', () => { const x = pick(C_ERR); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['صعب', () => { const x = pick(C_ERR); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-      ],
-      cloze: [
-        ['سهل', () => { const x = pick(K_SETS); return { q: `الفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-        ['متوسط', () => { const x = pick(K_SETS); return { q: `اختر الفعل المناسب: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-      ]
-    };
-    function bankVerbal(section, level) {
-      const list = VB[section].filter(t => !level || t[0] === level);
-      for (let i = 0; list.length && i < 40; i++) {
-        const x = pick(list)[1]();
-        const opts = shuffle([x.answer, ...x.distractors.slice(0, 3)]);
-        const q = { sig: `${VERBAL_SECTIONS.find(v => v.bank === section).id}`, diff: level || pick(list)[0], q: x.q, opts, ans: opts.indexOf(x.answer), exp: x.exp };
-        if (new Set(opts).size === 4 && q.ans >= 0) return q;
-      }
-      return null;
-    }
-    function verbalLevelQuestion(secId) {
-      const sec = SEC(secId), level = pick(['سهل', 'متوسط', 'صعب']);
-      for (let i = 0; i < 4; i++) {
-        const x = bankVerbal(sec.bank, i < 2 ? level : null);
-        if (x && !(state.seenSignatures || []).includes(x.sig)) return x;
-      }
-      return bankVerbal(sec.bank, null);
-    }
+    const SEC = id => ALL_SECTIONS.find(x => x.id === id) || SECTIONS[0];
 
     const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const todayISO = () => toISO(new Date());
@@ -732,346 +891,20 @@
       return { opts, ans: opts.indexOf(String(correct)) };
     };
 
-// ===== بنك الأسئلة المدمج (كمي + لفظي) =====
-const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const PB = a => a[R(0, a.length - 1)];
-const G = (a, b) => b ? G(b, a % b) : a;
-const F = (a, b) => `${a / G(a, b)}/${b / G(a, b)}`;
-const C = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
-const cmp = (a, b) => a > b ? C[0] : a < b ? C[1] : C[2];
-// q السؤال، a الجواب، d خيارات خاطئة شائعة، e الشرح
-const Q = (q, a, d, e) => ({ q, a, d, e });
-const T = {
-percent: [
- ['سهل', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20; return Q(`ما قيمة ${p}% من ${n}؟`, p * n / 100, [n - p * n / 100, p * n / 100 + n / 20], `${n} × ${p} ÷ 100`); }],
- ['متوسط', () => { const p = R(1, 19) * 5, n = R(2, 60) * 20, x = p * n / 100; return Q(`إذا كان ${p}% من عدد يساوي ${x}، فما العدد؟`, n, [n + 20, n - x, n + x], `${x} ÷ ${p} × 100`); }],
- ['تريكات', () => { const n = R(1, 20) * 100, p = R(1, 6) * 10, r = R(1, 6) * 10; return Q(`زاد العدد ${n} بنسبة ${p}% ثم نقص الناتج بنسبة ${r}%، فكم أصبح؟`, n * (100 + p) * (100 - r) / 1e4, [n * (100 + p - r) / 100, n], `النسبة الثانية تُحسب من الناتج الجديد: ${n * (100 + p) / 100} × ${100 - r} ÷ 100`); }]],
-algebra: [
- ['سهل', () => { const a = R(2, 12), x = R(2, 20), b = R(1, 30); return Q(`إذا كان ${a}س + ${b} = ${a * x + b}، فما قيمة س؟`, x, [x + 1, x - 1, x + 2], `اطرح ${b} ثم اقسم على ${a}`); }],
- ['متوسط', () => { const y = R(1, 20), x = y + R(1, 15); return Q(`إذا كان س + ص = ${x + y} و س − ص = ${x - y}، فما قيمة س × ص؟`, x * y, [(x + y) * (x - y), x * y + y, x * y - x], `س = ${x} و ص = ${y}`); }],
- ['صعب', () => { const y = R(1, 20), x = y + R(2, 15); return Q(`إذا كان س² − ص² = ${x * x - y * y} و س − ص = ${x - y}، فما قيمة س + ص؟`, x + y, [x, x + y + 2, x + y - 1], `فرق مربعين: ${x * x - y * y} ÷ ${x - y}`); }]],
-speed: [
- ['سهل', () => { const v = R(8, 28) * 5, t = R(2, 9); return Q(`سيارة سرعتها ${v} كم/س، كم ساعة تحتاج لقطع ${v * t} كم؟`, t, [t + 1, t - 1, t + 2], `الزمن = ${v * t} ÷ ${v}`); }],
- ['متوسط', () => { const a = R(8, 22) * 5, b = a + R(1, 8) * 5, t = R(2, 6); return Q(`سيارتان المسافة بينهما ${(a + b) * t} كم، تتحركان باتجاه بعضهما بسرعة ${a} و ${b} كم/س. بعد كم ساعة تلتقيان؟`, t, [t + 1, t - 1, t + 2], `اجمع السرعتين: ${(a + b) * t} ÷ ${a + b}`); }],
- ['صعب', () => { const a = R(6, 22) * 5, b = a + R(1, 10) * 5, h = R(1, 5), t = a * h / (b - a); return t % 1 || t > 15 ? null : Q(`انطلقت سيارة بسرعة ${a} كم/س، وبعد زمن قدره ${h} ساعة انطلقت خلفها ثانية بسرعة ${b} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟`, t, [t + h, t + 1, t + 2], `مسافة السبق ${a * h} ÷ فرق السرعتين ${b - a}`); }],
- ['تريكات', () => { const a = R(4, 30) * 5, b = a + R(1, 24) * 5, v = 2 * a * b / (a + b); return v % 1 ? null : Q(`ذهب شخص بسرعة ${a} كم/س وعاد من الطريق نفسه بسرعة ${b} كم/س. ما متوسط سرعته للرحلة كاملة؟`, v, [(a + b) / 2, a, b], `2 × ${a} × ${b} ÷ ${a + b}، وليس متوسط السرعتين`); }]],
-geometry: [
- ['سهل', () => { const w = R(2, 20), l = w + R(1, 15); return Q(`مستطيل محيطه ${2 * (w + l)} سم وطوله ${l} سم، فما مساحته بالسنتيمتر المربع؟`, w * l, [2 * (w + l), l * (w + l), w * l + l], `العرض ${w}، والمساحة ${l} × ${w}`); }],
- ['متوسط', () => { const [a, b, c] = PB([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 12); return Q(`مثلث قائم طولا ضلعي القائمة ${a * k} سم و ${b * k} سم، فما طول الوتر بالسنتيمتر؟`, c * k, [(a + b) * k, (c + 1) * k, (c + 2) * k], `فيثاغورس: مضاعف ${a}، ${b}، ${c}`); }],
- ['صعب', () => { const a = R(1, 8), b = R(a, 9), c = R(b, 12), s = a + b + c; return 180 % s || c === b ? null : Q(`النسبة بين زوايا مثلث ${a} : ${b} : ${c}، فما قياس أكبر زاوية بالدرجات؟`, 180 / s * c, [180 / s * b, 180 / s * (a + b), 180 / s * a], `الجزء = 180 ÷ ${s}`); }],
- ['تريكات', () => { const s = R(2, 25), k = R(2, 6); return Q(`مربع طول ضلعه ${s} سم. إذا أصبح طول ضلعه ${k} أمثاله، فكم تزيد مساحته بالسنتيمتر المربع؟`, s * s * (k * k - 1), [s * s * k * k, s * s * k, s * s * (k - 1)], `المساحة الجديدة ${s * s * k * k} ناقص القديمة ${s * s}`); }]],
-average: [
- ['سهل', () => { const m = R(10, 60), a = R(1, 9), b = R(1, 9); return Q(`ما متوسط الأعداد ${m - a}، ${m + a + b}، ${m - b}؟`, m, [m + 1, m - 1, m + 2], `المجموع ${3 * m} ÷ 3`); }],
- ['متوسط', () => { const n = R(3, 9), m = R(10, 50), k = R(1, 6); return Q(`متوسط أعداد عددها ${n} هو ${m}. أُضيف إليها عدد فأصبح المتوسط ${m + k}، فما العدد المضاف؟`, m + k * (n + 1), [m + k, m + k * n, m + 2 * k], `المجموع الجديد ${(n + 1) * (m + k)} ناقص القديم ${n * m}`); }],
- ['صعب', () => { const n = PB([3, 5, 7, 9]), m = R(6, 60) * 2; return Q(`مجموع أعداد زوجية متتالية عددها ${n} يساوي ${n * m}، فما أكبرها؟`, m + n - 1, [m, m + n + 1, m + n - 3], `الأوسط ${n * m} ÷ ${n} = ${m}`); }]],
-sequence: [
- ['سهل', () => { const a = R(1, 30), d = R(2, 15); return Q(`ما الحد التالي: ${[0, 1, 2, 3].map(i => a + i * d).join('، ')}، ...؟`, a + 4 * d, [a + 5 * d, a + 4 * d + 1, a + 4 * d - 1], `نضيف ${d} كل مرة`); }],
- ['متوسط', () => { const a = R(1, 20), d = R(2, 12), n = R(10, 40); return Q(`متتابعة حسابية حدها الأول ${a} وأساسها ${d}، فما الحد رقم ${n}؟`, a + (n - 1) * d, [a + n * d, n * d, a + (n - 2) * d], `${a} + ${n - 1} × ${d}`); }],
- ['صعب', () => { const s = [R(1, 9)], r = R(2, 4), c = R(1, 9); for (let i = 0; i < 4; i++) s.push(s[i] * r + c); return Q(`ما الحد التالي: ${s.slice(0, 4).join('، ')}، ...؟`, s[4], [s[4] - c, s[4] + r, s[4] + c], `اضرب في ${r} ثم أضف ${c}`); }]],
-ratio: [
- ['سهل', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(3, 40); return G(a, b) > 1 ? null : Q(`قُسم مبلغ ${(a + b) * k} ريال بين شخصين بنسبة ${a} : ${b}، فكم نصيب الأكبر؟`, b * k, [a * k, (b + 1) * k, (b - a) * k], `قيمة الجزء ${(a + b) * k} ÷ ${a + b} = ${k}`); }],
- ['متوسط', () => { const a = R(1, 7), b = R(a + 1, 9), k = R(2, 30); return G(a, b) > 1 ? null : Q(`النسبة بين عددين ${a} : ${b} والفرق بينهما ${(b - a) * k}، فما مجموعهما؟`, (a + b) * k, [b * k, a * k, (a + b + 1) * k], `قيمة الجزء ${(b - a) * k} ÷ ${b - a} = ${k}`); }],
- ['صعب', () => { const w = R(2, 20), d = R(3, 30), x = R(2, 30), t = w * d / x; return t % 1 || x === w || t < 2 ? null : Q(`عدد العمال ${w} ينجزون عملًا في مدة ${d} يوم. إذا أصبح عددهم ${x} بالكفاءة نفسها، فكم يومًا يحتاجون؟`, t, [d * x / w, t + 1, t + 2], `تناسب عكسي: ${w} × ${d} ÷ ${x}`); }]],
-discount: [
- ['سهل', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5; return Q(`سلعة سعرها ${n} ريال عليها خصم ${p}%، فكم سعرها بعد الخصم؟`, n * (100 - p) / 100, [n * p / 100, n - p, n * (105 - p) / 100], `${n} × ${100 - p} ÷ 100`); }],
- ['متوسط', () => { const n = R(2, 60) * 20, p = R(1, 15) * 5, s = n * (100 - p) / 100; return Q(`بعد خصم ${p}% أصبح سعر سلعة ${s} ريال، فكم سعرها الأصلي؟`, n, [s * (100 + p) / 100, n + 20, s + p], `${s} ÷ ${100 - p} × 100`); }],
- ['تريكات', () => { const a = R(1, 7) * 10, b = R(1, 7) * 10, x = a + b - a * b / 100; return Q(`خصم ${a}% يليه خصم ${b}% على السعر الجديد، يعادل خصمًا واحدًا نسبته كم %؟`, x, [a + b, (a + b) / 2, x + 5], `المتبقي ${100 - x}% من السعر الأصلي`); }],
- ['صعب', () => { const c = R(2, 40) * 20, p = R(1, 12) * 5; return Q(`اشترى تاجر سلعة بمبلغ ${c} ريال وباعها بمبلغ ${c * (100 + p) / 100} ريال، فما نسبة ربحه المئوية؟`, p, [p + 5, p + 10, c * p / 100], `الربح ÷ سعر الشراء ${c} × 100`); }]],
-compare: [
- ['سهل', () => { const p = R(1, 19) * 5, n = R(1, 20) * 20, q = R(1, 19) * 5, m = R(1, 20) * 20; return p === q || n === m ? null : Q(`قارن: القيمة الأولى ${p}% من ${n}، القيمة الثانية ${q}% من ${m}`, cmp(p * n, q * m), C, `الأولى ${p * n / 100}، الثانية ${q * m / 100}`); }],
- ['متوسط', () => { const a = R(1, 11), b = R(a + 1, 13), c = R(1, 11), d = R(c + 1, 13); return a === c && b === d ? null : Q(`قارن: القيمة الأولى ${a}/${b}، القيمة الثانية ${c}/${d}`, cmp(a * d, c * b), C, `الضرب التبادلي: ${a * d} مقابل ${c * b}`); }],
- ['تريكات', () => { const k = R(2, 15), m = R(-20, 20); return Q(`إذا كان س² = ${k * k}، قارن: القيمة الأولى س، القيمة الثانية ${m}`, m > k ? C[1] : m < -k ? C[0] : C[3], C, `س قد تكون ${k} أو −${k}`); }]],
-probability: [
- ['سهل', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال أن تكون حمراء؟`, F(r, s), [F(b, s), F(r, b + g), F(b + g, s)], `${r} من ${s}`); }],
- ['متوسط', () => { const r = R(2, 12), b = R(2, 12), g = R(2, 12), s = r + b + g; return Q(`صندوق فيه كرات: ${r} حمراء و ${b} زرقاء و ${g} خضراء. سُحبت كرة عشوائيًا، ما احتمال ألا تكون زرقاء؟`, F(r + g, s), [F(b, s), F(r, s), F(g, s)], `${r + g} من ${s}`); }],
- ['صعب', () => { const r = R(2, 15), b = R(2, 15), s = r + b; return Q(`صندوق فيه ${r} كرات حمراء و ${b} زرقاء. سُحبت كرتان دون إرجاع، ما احتمال أن تكونا حمراوين؟`, F(r * (r - 1), s * (s - 1)), [F(r * r, s * s), F(r, s), F(r - 1, s - 1)], `${r}/${s} × ${r - 1}/${s - 1}`); }]]
-};
-const KEY = 'maestro_seen_v2';
-let store = {};
-try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const seen = {};
-const bankShuffle = a => { for (let i = a.length - 1; i; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const hash = s => { let a = 5381, b = 52711; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a, 33) ^ x; b = Math.imul(b, 31) ^ x; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
-function next(section, level) {
-  const list = T[section].filter(t => !level || t[0] === level);
-  const used = seen[section] ||= new Set(store[section] || []);
-  for (let i = 0; list.length && i < 5000; i++) {
-    const [lv, make] = PB(list), x = make();
-    if (!x) continue;
-    const id = hash(x.q);
-    if (used.has(id)) continue;
-    const opts = new Set([x.a]);
-    for (const d of x.d) if (opts.size < 4 && (typeof d === 'string' || (d > 0 && d % 1 === 0))) opts.add(d);
-    for (let k = 1; opts.size < 4; k++) opts.add(typeof x.a === 'number' ? x.a + k : F(k, k + 4));
-    used.add(id);
-    store[section] = [...used];
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {}
-    const options = section === 'compare' ? C : bankShuffle([...opts]);
-    return { id, section, level: lv, question: x.q, options, correctIndex: options.indexOf(x.a), explanation: x.e };
-  }
-  return null; // انتهت الأسئلة الجديدة
-}
-function reset(section) { delete store[section]; delete seen[section]; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
-
-// ===== بنك اللفظي: قوالب تولّد أسئلة جديدة بأرقام وكلمات متغيرة =====
-const VERB_NAMES = ['أحمد','خالد','سعود','نورة','ليان','فهد','ريم','عبدالله','سارة','يوسف','مي','حسن'];
-const VERB_PLACES = ['المكتبة','المدرسة','المستشفى','المطار','السوق','المعمل','الحديقة','الملعب','الميناء','المصنع'];
-const VERB_VERBS = ['قرأ','كتب','شرح','بنى','أصلح','نظّم','حلّل','قاد','زرع','درّب'];
-const VERB_OBJECTS = ['الدرس','التقرير','المشكلة','الآلة','الخطة','البحث','المباراة','الرحلة','السؤال','التجربة'];
-const BANKV = {
-  analogy: [
-    ['سهل', () => { const x = PB(VA); return { q: `أكمل التناظر: ${x[0]} : ${x[1]} = ${x[2]} : ؟`, answer: x[3], distractors: x[4], exp: `العلاقة: ${x[5]}.` }; }],
-    ['متوسط', () => { const x = PB(VA); return { q: `حدّد العلاقة بين: ${x[0]} و ${x[1]}`, answer: x[5], distractors: VA_REL, exp: `بينهما ${x[5]}.` }; }],
-    ['صعب', () => { const x = PB(VA); return { q: `${x[0]} : ${x[1]} = ؟ : ${x[3]}`, answer: x[2], distractors: [x[0], x[1], PB(VA)[0]], exp: `نفس العلاقة معكوسة: ${x[5]}.` }; }]
-  ],
-  sentence: [
-    ['سهل', () => { const x = PB(VS); return { q: `أكمل: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-    ['متوسط', () => { const x = PB(VS); return { q: `الكلمة الأنسب للفراغ: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-    ['صعب', () => { const x = PB(VS); return { q: `أكمل الجملة أكمل إكمال: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-  ],
-  reading: [
-    ['سهل', () => { const x = PB(VR); return { q: `${x.p}\n\nالفكرة الرئيسة للنص:`, answer: x.a, distractors: x.d, exp: `النص يتحدث عن ${x.a}.` }; }],
-    ['متوسط', () => { const x = PB(VR); return { q: `${x.p}\n\nأي عنوان أنسب لهذا النص؟`, answer: x.a, distractors: x.d, exp: 'العنوان يعكس الفكرة العامة.' }; }],
-    ['صعب', () => { const x = PB(VR); return { q: `${x.p}\n\nما الذي يمكن استنتاجه من النص؟`, answer: x.i, distractors: x.d, exp: `الاستنتاج: ${x.i}` }; }]
-  ],
-  oddword: [
-    ['سهل', () => { const x = PB(VO); return { q: `المفردة الشاذة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
-    ['متوسط', () => { const x = PB(VO); return { q: `ثلاث كلمات تشترك في معنى، فما المختلفة؟ ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }],
-    ['صعب', () => { const x = PB(VP2); return { q: `أي كلمة لا تنتمي للمجموعة: ${S(x[0]).join(' — ')}`, answer: x[1], distractors: x[0].filter(w => w !== x[1]), exp: x[2] }; }]
-  ],
-  pairing: [
-    ['سهل', () => { const x = PB(VP); return { q: `أي الكلمات لا تنتمي إلى المجموعة «${x[0]}»؟`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-    ['متوسط', () => { const x = PB(VP); return { q: `اختر ما يكمل المجموعة: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-    ['صعب', () => { const x = PB(VP); return { q: `ما الرابط الذي يجمع: ${x[0]}`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-  ],
-  contexterr: [
-    ['سهل', () => { const x = PB(VC); return { q: `استخرج الخطأ من الجملة: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }],
-    ['صعب', () => { const x = PB(VC); return { q: `حدّد الكلمة التي تفسد المعنى: «${x[0]}»`, answer: x[1], distractors: x[2], exp: x[3] }; }]
-  ],
-  cloze: [
-    ['سهل', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS), pl = PB(VERB_PLACES); return { q: `لم ___ ${n} ${o} في ${pl}.`, answer: v + 'ْ'.repeat(v.slice(-1) !== 'ى' ? 1 : 0), distractors: [v + 'ُ', v.slice(0, -1), 'سوف ' + v], exp: 'لم تجزم الفعل، فيسكن آخره.' }; }],
-    ['متوسط', () => { const n = PB(VERB_NAMES), v = PB(VERB_VERBS), o = PB(VERB_OBJECTS); return { q: `كان ${n} قد ___ ${o} قبل وصول الفريق.`, answer: 'أنجزَ', distractors: ['أنجزْ', 'ينجز', 'إنجاز'], exp: 'بعد «قد» يأتي الفعل الماضي.' }; }],
-    ['صعب', () => { const n = PB(VERB_NAMES), pl = PB(VERB_PLACES); return { q: `سوف ___ ${n} إلى ${pl} غدًا.`, answer: 'يذهبُ', distractors: ['يذهبْ', 'ذهب', 'ذهاب'], exp: 'سوف تبقي المضارع مرفوعًا.' }; }]
-  ]
-};
-const VA = [
-  ['سيف','غمد','قلم','جراب',['ورقة','محبرة','ممحاة'],'آلة وحافظها'],
-  ['عالم','مختبر','طبيب','مستشفى',['صيدلية','تمريض','عملية'],'مكان العمل'],
-  ['ماء','عطش','طعام','جوع',['شرب','شبع','ملح'],'يزيل الحاجة'],
-  ['شمس','نهار','قمر','ليل',['نجم','سماء','صبح'],'مصدر الضوء وزمنه'],
-  ['بذرة','نبتة','بيضة','طائر',['عش','قشرة','مرقاب'],'مرحلة العمر'],
-  ['قاضٍ','حكم','مدرب','تدريب',['لاعب','ملعب','فوز'],'إصدار قرار'],
-  ['مطرقة','حديد','منشار','خشب',['مسمار','نجار','ورشة'],'أداة ومادتها'],
-  ['قفاز','يد','حذاء','قدم',['جورب','مشي','رِجل'],'ما يلبس على العضو'],
-  ['مستمع','إصغاء','مشاهد','متابعة',['نظارة','مقعد','شاشة'],'فعل الحواس'],
-  ['ديك','صياح','أسد','زئير',['غزال','ركض','فرو'],'صوت الحيوان'],
-  ['قصر','أمير','خلية','نحلة',['عسل','أزيز','شمع'],'مأوى ومالكه'],
-  ['صاروخ','وقود','سيارة','بنزين',['طريق','عجلة','سائق'],'ما يمنح الحركة'],
-  ['نهر','جدول','بحر','خليج',['محيط','شاطئ','سفينة'],'تدرّج المساحة'],
-  ['معلمة','درس','ممرضة','حقنة',['دواء','سرير','طبيب'],'خدمة عملها'],
-  ['ساعة','وقت','ميزان','وزن',['طول','حرارة','كتلة'],'وحدة القياس'],
-  ['ثمرة','شجرة','حبة','سنبلة',['حقل','ماء','تراب'],'ما تنتجه النبتة'],
-  ['مفتاح','باب','كلمة مرور','حساب',['شبكة','هاتف','صورة'],'أداة الوصول'],
-  ['فنان','لوحة','شاعر','قصيدة',['قافية','كتاب','ورق'],'إنتاجه'],
-  ['ثلج','برودة','نار','حرارة',['ضوء','دخان','حطب'],'أثر مباشر'],
-  ['رصيف','شارع','ضفة','نهر',['سفينة','ماء','مرسى'],'محاذاة وموقع'],
-  ['معلّم','سبورة','خطاط','قلم',['ورق','مكتب','حبر'],'أداة مهنته'],
-  ['بحّار','مرساة','نجّار','منشار',['خشب','مسمار','ورشة'],'أداة مهنته']
-];
-const VA_REL = ['آلة وحافظها','سبب ونتيجة','جزء وكل','متضادان'];
-const VS = [
-  ['كان القائد ___ على جنوده.','حريصًا',['حرصًا','حرص','حارص'],'خبر كان منصوب بالفتحة.'],
-  ['لم ___ الطالب الدرس.','يُذاكرْ',['يذاكر','يذاكرُ','ذاكر'],'لم تجزم الفعل، والمضارع المجزوم ساكن الآخر.'],
-  ['إنّ الطلاب ___.','مجتهدون',['مجتهدين','مجتهدًا','مجتهد'],'اسم إن مرفوع بالواو.'],
-  ['إنّ المعلمين ___ في الشرح.','متمكنين',['متمكنون','متمكنًا','متمكن'],'اسم إن منصوب بالياء.'],
-  ['بين الفريقين ___ قوي.','تنافسٌ',['تنافسًا','تنافس','تنافسون'],'الفاعل مرفوع بالضمة.'],
-  ['سافر أخي ___ أبيه.','مع',['عن','في','من'],'المعنى يقتضي المصاحبة.'],
-  ['نجح الطالب ___ اجتهاد.','بسبب',['من','إلى','على'],'سببية النجاح.'],
-  ['كان الجو ___ فخرجنا.','معتدلًا',['معتدل','معتدلٌ','اعتدال'],'خبر كان منصوب.'],
-  ['___ أفضل من الكسل.','العملُ',['العملَ','العملِ','العملْ'],'المبتدأ مرفوع.'],
-  ['ما ___ أحدًا.','رأيت',['رأى','رأوا','ترى'],'تاء الفاعل للمتكلم.'],
-  ['لا ___ في الامتحان.','تتسرّعْ',['تتسرّعُ','تسرّع','متسرّع'],'لا الناهية تجزم المضارع.'],
-  ['كلما ___ الوقت زاد الإنجاز.','نظّمنا',['ننظم','منظّم','تنظيم'],'كلما تجزم فعلين ماضيين.']
-];
-const VR = [
-  { p:'الماء نعمة لا تُقدَّر بثمن، فبه تحيا الأرض والأنفس، ومن دون ترشيد استهلاكه تتعرض البلاد للجفاف، ولهذا دعت الجهات المعنية إلى نشر الوعي بأهمية كل قطرة.', a:'الترشيد ضرورة للحفاظ على الماء', i:'نشر الوعي مسؤولية مشتركة', d:['تاريخ آبار المدينة','أنواع الصخور','أسعار المياه','طريقة حفر الآبار'] },
-  { p:'القراءة تبني العقل كما تبني الرياضة الجسد، ومن يقرأ كثيرًا يجد في نفسه قدرة أكبر على التعبير وترتيب الأفكار، ولو كانت الكتب قليلة في بدايته فإنه سرعان ما يجد طريقه.', a:'أثر القراءة في بناء العقل', i:'البداية القليلة لا تمنع التقدم', d:['أسعار الكتب','أنواع المكتبات','تجارة الورق','عدد صفحات الكتب'] },
-  { p:'في المدينة القديمة بقي الحيّ على حاله؛ الطريق ضيق والحجر صغير، ورغم ذلك صار مقصدًا للزوار بعد أن رُمم، إذ رأى فيه الناس ذاكرةً لا يجمعها كتاب.', a:'الحي القديم رمز للذاكرة', i:'الترميم أحيا المكان', d:['تكلفة الترميم','خرائط المدن','أسماء المقاولين','عدد المتاجر'] },
-  { p:'العمل الجماعي يوزّع الجهد ويسرّع الإنجاز، لكنه يشترط وضوح المهمة وتوزيع الأدوار؛ وكم من فريق قوي ضاع وقته لأن الأدوار كانت متداخلة.', a:'وضوح الأدوار شرط للعمل الجماعي', i:'الفريق القوي قد يفشل دون تنظيم', d:['عدد أعضاء الفريق','أنواع الشركات','أجور الموظفين','أسماء القادة'] },
-  { p:'الصبر مفتاح الفرج؛ فمن ثابر على عمله وجد ثمرته ولو تأخرت، ومن استعجل النتائج ضاع جهده في الطريق، والتجارب تدل على أن الخطوات الصغيرة المتتابعة تبلغ ما لا تبلغه القفزة الواحدة.', a:'المثابرة تبلغ ما لا تبلغه القفزة', i:'الخطوات الصغيرة المتتابعة فعّالة', d:['سرعة الإنجاز','عدد الخطوات','تقسيم الوقت','أنواع الأعمال'] }
-];
-const VO = [
-  [['شجاع','جسور','مقدام','جَبان'],'جَبان','جَبان ضد الجرأة، وبقية الكلمات مترادفة.'],
-  [['كثير','وفير','غزير','شحيح'],'شحيح','شحيح ضد الكثرة.'],
-  [['عالم','فقيه','باحث','جاهل'],'جاهل','جاهل ضد العالِم.'],
-  [['صعب','عسير','شديد','هيّن'],'هيّن','هيّن ضد الصعوبة.'],
-  [['طويل','ممتد','باسق','قصير'],'قصير','قصير ضد الطول.'],
-  [['سريع','عاجل','وشيك','بطيء'],'بطيء','بطيء ضد السرعة.'],
-  [['غني','ثري','موسر','فقير'],'فقير','فقير ضد الغنى.'],
-  [['ذكي','نبيه','فَطِن','غافل'],'غافل','غافل ضد الفطنة.']
-];
-const VP2 = [
-  [['نجّار','حدّاد','خيّاط','طبيب'],'طبيب','البقية حرف يدوية.'],
-  [['مطرقة','منشار','مقص','قلم'],'قلم','البقية أدوات قص أو طرق.'],
-  [['تفاح','برتقال','عنب','جزر'],'جزر','الجزر خضار لا فاكهة.'],
-  [['ماء','حليب','عصير','رمل'],'رمل','الرمل ليس شرابًا.'],
-  [['يناير','مارس','يوليو','رمضان'],'رمضان','رمضان شهر هجري لا ميلادي.']
-];
-const VP = [
-  ['أدوات الكتابة','مسمار',['قلم','محبرة','ممحاة'],'المسمار أداة نجارة لا كتابة.'],
-  ['أدوات المطبخ','منشار',['مِلعقة','قدر','مقلاة'],'المنشار أداة نجارة.'],
-  ['وسائل النقل','مرقاب',['قطار','طائرة','سفينة'],'المرقاب أداة رصد.'],
-  ['فصول السنة','رمضان',['ربيع','صيف','شتاء'],'رمضان شهر لا فصلًا.'],
-  ['أعضاء النطق','أذن',['لسان','شفتان','حنجرة'],'الأذن للسمع لا للنطق.'],
-  ['مصادر الطاقة','حديد',['نفط','غاز','فحم'],'الحديد مادة بناء.'],
-  ['وحدات القياس','ريال',['متر','كيلوغرام','لتر'],'الريال عملة لا وحدة قياس.']
-];
-const VC = [
-  ['قرأت كتابٌ مفيد','كتابٌ',['قرأت','مفيد','الكتاب'],'الصواب: كتابًا، مفعول به منصوب.'],
-  ['ذهبوا الطلاب إلى المدرسة','ذهبوا',['الطلاب','إلى','المدرسة'],'الصواب: ذهب الطلاب؛ الفعل يطابق الفاعل في التقديم.'],
-  ['هذا الكتب جديدة','هذا',['الكتب','جديدة','هذا الكتب'],'الصواب: هذه الكتب جديدة.'],
-  ['إن الطالب مجتهدٌ','مجتهدٌ',['إن','الطالب','إن الطالب مجتهدٌ'],'الصواب: مجتهدًا؛ اسم إن منصوب.'],
-  ['كان الطلاب حاضرين','حاضرين',['كان','الطلاب','حاضرين'],'الصواب: حاضرون؛ خبر كان مرفوع.']
-];
-const S = a => { const b=[...a]; for(let i=b.length-1;i;i--){const j=R(0,i);[b[i],b[j]]=[b[j],b[i]];} return b; };
-globalThis.MaestroBank.V = BANKV;
-
-globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[s].map(t => t[0]))], next, reset, _T: T, V: TV };
-
-    // ===== قوالب اللفظي وربطها بالبنك =====
-    const A_PAIRS = [
-      ['سيف', 'غمد', 'قلم', 'جراب', ['ورقة', 'محبرة', 'ممحاة'], 'آلة وحافظها'],
-      ['عالم', 'مختبر', 'طبيب', 'مستشفى', ['صيدلية', 'تمريض', 'عملية'], 'مكان العمل'],
-      ['ماء', 'عطش', 'طعام', 'جوع', ['شرب', 'شبع', 'ملح'], 'يزيل الحاجة'],
-      ['شمس', 'نهار', 'قمر', 'ليل', ['نجم', 'سماء', 'صبح'], 'مصدر الضوء وزمنه'],
-      ['بذرة', 'نبتة', 'بيضة', 'طائر', ['عش', 'قشرة', 'عفش'], 'مرحلة العمر'],
-      ['قاضٍ', 'حكم', 'مدرب', 'تدريب', ['لاعب', 'ملعب', 'فوز'], 'إصدار قرار'],
-      ['مطرقة', 'حديد', 'منشار', 'خشب', ['مسمار', 'نجار', 'ورشة'], 'أداة ومادتها'],
-      ['قفاز', 'يد', 'حذاء', 'قدم', ['جورب', 'مشي', 'رِجل'], 'ما يلبس على العضو'],
-      ['مستمع', 'إصغاء', 'مشاهد', 'متابعة', ['نظارة', 'مقعد', 'شاشة'], 'فعل الحواس'],
-      ['ديك', 'صياح', 'أسد', 'زئير', ['غزال', 'ركض', 'فرو'], 'صوت الحيوان'],
-      ['قصر', 'أمير', 'خلية', 'نحلة', ['عسل', 'أزيز', 'شمع'], 'مأوى ومالكه'],
-      ['صاروخ', 'وقود', 'سيارة', 'بنزين', ['طريق', 'عجلة', 'سائق'], 'ما يمنح الحركة'],
-      ['نهر', 'جدول', 'بحر', 'خليج', ['محيط', 'شاطئ', 'سفينة'], 'تدرّج المساحة'],
-      ['معلمة', 'درس', 'ممرضة', 'حقنة', ['دواء', 'سرير', 'طبيب'], 'خدمة عملها'],
-      ['ساعة', 'وقت', 'ميزان', 'وزن', ['طول', 'حرارة', 'كتلة'], 'وحدة القياس'],
-      ['ثمرة', 'شجرة', 'حبة', 'سنبلة', ['حقل', 'ماء', 'تراب'], 'ما تنتجه النبتة'],
-      ['مفتاح', 'باب', 'كلمة مرور', 'حساب', ['شبكة', 'هاتف', 'صورة'], 'أداة الوصول'],
-      ['فنان', 'لوحة', 'شاعر', 'قصيدة', ['قافية', 'كتاب', 'ورق'], 'إنتاجه'],
-      ['ثلج', 'برودة', 'نار', 'حرارة', ['ضوء', 'دخان', 'حطب'], 'أثر مباشر'],
-      ['رصيف', 'شارع', 'ضفة', 'نهر', ['سفينة', 'ماء', 'مرسى'], 'محاذاة وموقع']
-    ];
-    const A_REL = ['آلة وحافظها', 'سبب ونتيجة', 'جزء وكل', 'متضادان'];
-    const S_FILL = [
-      ['كان القائد ___ على جنوده.', 'حريصًا', ['حرصًا', 'حرص', 'حارص'], 'خبر كان منصوب بالفتحة.'],
-      ['لم ___ الطالب الدرس.', 'يُذاكرْ', ['يذاكر', 'يذاكرُ', 'ذاكر'], 'لم تجزم الفعل، والمضارع المجزوم ساكن الآخر.'],
-      ['إنّ الطلاب ___.', 'مجتهدون', ['مجتهدين', 'مجتهدًا', 'مجتهد'], 'اسم إن مرفوع بالواو.'],
-      ['إنّ المعلمين ___ في الشرح.', 'متمكنين', ['متمكنون', 'متمكنًا', 'متمكن'], 'اسم إن منصوب بالياء.'],
-      ['بين الفريقين ___ قوي.', 'تنافسٌ', ['تنافسًا', 'تنافس', 'تنافسون'], 'الفاعل مرفوع بالضمة.'],
-      ['سافر أخي ___ أبيه.', 'مع', ['عَنْ', 'في', 'مِن'], 'المعنى يقتضي المصاحبة.'],
-      ['نجح الطالب ___ اجتهاد.', 'بسبب', ['من', 'إلى', 'على'], 'سببيه النجاح.'],
-      ['كان الجو ___ فخرجنا.', 'معتدلًا', ['معتدل', 'معتدلٌ', 'اعتدال'], 'خبر كان منصوب.'],
-      ['___ أفضل من الكسل.', 'العملُ', ['العملَ', 'العملِ', 'العملْ'], 'المبتدأ مرفوع.'],
-      ['ما ___ أحدًا.', 'رأيت', ['رأى', 'رأوا', 'ترى'], 'تاء الفاعل للمتكلم.']
-    ];
-    const R_MAIN = [
-      { p: 'الماء نعمة لا تُقدَّر بثمن، فبه تحيا الأرض والأنفس، ومن دون ترشيد استهلاكه تتعرض البلاد للجفاف، ولهذا دعت الجهات المعنية إلى نشر الوعي بأهمية كل قطرة.', a: 'الترشيد ضرورة للحفاظ على الماء', i: 'نشر الوعي مسؤولية مشتركة', d: ['تاريخ آبار المدينة', 'أنواع الصخور', 'أسعار المياه', 'طريقة حفر الآبار'] },
-      { p: 'القراءة تبني العقل كما تبني الرياضة الجسد، ومن يقرأ كثيرًا يجد في نفسه قدرة أكبر على التعبير وترتيب الأفكار، ولو كانت الكتب قليلة في بدايته فإنه سرعان ما يجد طريقه.', a: 'أثر القراءة في بناء العقل', i: 'البداية القليلة لا تمنع التقدم', d: ['أسعار الكتب', 'أنواع المكتبات', 'تجارة الورق', 'عدد صفحات الكتب'] },
-      { p: 'في المدينة القديمة بقي الحيّ على حاله؛ الطريق ضيق والحجر صغير، ورغم ذلك صار مقصدًا للزوار بعد أن رُمم، إذ رأى فيه الناس ذاكرةً لا يجمعها كتاب.', a: 'الحي القديم رمز للذاكرة', i: 'الترميم أحيا المكان', d: ['تكلفة الترميم', 'خرائط المدن', 'أسماء المقاولين', 'عدد المتاجر'] },
-      { p: 'العمل الجماعي يوزّع الجهد ويسرّع الإنجاز، لكنه يشترط وضوح المهمة وتوزيع الأدوار؛ وكم من فريق قوي ضاع وقته لأن الأدوار كانت متداخلة.', a: 'وضوح الأدوار شرط للعمل الجماعي', i: 'الفريق القوي قد يفشل دون تنظيم', d: ['عدد أعضاء الفريق', 'أنواع الشركات', 'أجور الموظفين', 'أسماء القادة'] }
-    ];
-    const O_SET = [
-      [['شجاع', 'جسور', 'مقدام', 'جَبَان'], 'جبان', 'جبان ضد الجرأة، وبقية الكلمات مترادفة.'],
-      [['كثير', 'وفير', 'غزير', 'شحيح'], 'شحيح', 'شحيح ضد الكثرة.'],
-      [['عالم', 'فقيه', 'باحث', 'جاهل'], 'جاهل', 'جاهل ضد العالِم.'],
-      [['صعب', 'عسير', 'شديد', 'هيّن'], 'هيّن', 'هيّن ضد الصعوبة.'],
-      [['طويل', 'ممتد', 'باسق', 'قصير'], 'قصير', 'قصير ضد الطول.'],
-      [['سريع', 'عاجل', 'وشيك', 'بطيء'], 'بطيء', 'بطيء ضد السرعة.'],
-      [['غني', 'ثري', 'موسر', 'فقير'], 'فقير', 'فقير ضد الغنى.']
-    ];
-    const P_SET = [
-      ['أدوات الكتابة', 'مسمار', ['قلم', 'محبرة', 'ممحاة'], 'المسمار أداة نجارة لا كتابة.'],
-      ['أدوات المطبخ', 'منشار', ['مِلعقة', 'قدر', 'مقلاة'], 'المنشار أداة نجارة.'],
-      ['وسائل النقل', 'مرقاب', ['قطار', 'طائرة', 'سفينة'], 'المرقاب أداة رصد.'],
-      ['فصول السنة', 'رمضان', ['ربيع', 'صيف', 'شتاء'], 'رمضان شهر لا فصلًا.'],
-      ['أعضاء النطق', 'أذن', ['لسان', 'شفتان', 'حنجرة'], 'الأذن للسمع لا للنطق.'],
-      ['مصادر الطاقة', 'حديد', ['نفط', 'غاز', 'فحم'], 'الحديد مادة بناء.'],
-      ['وحدات القياس', 'ريال', ['متر', 'كيلوغرام', 'لتر'], 'الريال عملة لا وحدة قياس.']
-    ];
-    const C_ERR = [
-      ['قرأت كتابٌ مفيد', 'كتابٌ', ['قرأت', 'مفيد', 'الكتاب'], 'الصواب: كتابًا، مفعول به منصوب.'],
-      ['ذهبوا الطلاب إلى المدرسة', 'ذهبوا', ['الطلاب', 'إلى', 'المدرسة'], 'الصواب: ذهب الطلاب؛ الفعل يطابق الفاعل في التقديم.'],
-      ['هذا الكتب جديدة', 'هذا', ['الكتب', 'جديدة', 'هذا الكتب'], 'الصواب: هذه الكتب جديدة.'],
-      ['المعلمون مجتهدون في عملهم دائمًا', 'المعلمون', ['مجتهدون', 'عملهم', 'دائمًا'], 'الجملة سليمة، والخطأ المقصود في التقديم.', 'الجملة صحيحة أصلًا.'],
-      ['إن الطالب مجتهدٌ', 'مجتهدٌ', ['إن', 'الطالب', 'إن الطالب مجتهدٌ'], 'الصواب: مجتهدًا؛ اسم إن منصوب.'],
-      ['كان الطلاب حاضرين', 'حاضرين', ['كان', 'الطلاب', 'حاضرين'], 'الصواب: حاضرون؛ خبر كان مرفوع.']
-    ];
-    const K_SETS = [
-      ['لم ___ اللاعب الكرة.', 'يُسددْ', ['يسدد', 'سدد', 'تسديد'], 'مضارع مجزوم ساكن الآخر.'],
-      ['سوف ___ المسافر غدًا.', 'يسافرُ', ['يسافرْ', 'سافر', 'سفر'], 'سوف تبقي المضارع مرفوعًا.'],
-      ['الطلاب ___ في القاعة.', 'يجلسون', ['يجلسوا', 'يجلس', 'جلوس'], 'الفعل مرفوع بثبوت النون.'],
-      ['لمّا ___ الوقت.', 'يحنِ', ['يحن', 'حان', 'حنين'], 'الفعل المنقوص تُحذف ياؤه.']
-    ];
-
-    // ===== المولّد الجديد: بنك أسئلة ضخم بدون تكرار =====
-    const bankCtx = () => {
-      const split = (state.seenSignatures || []).filter(x => typeof x === 'string' && x.includes(':'));
-      const part = k => split.filter(x => x.startsWith(k + ':'));
-      return {
-        percent: part('p'), algebra: part('a'), speed: part('s'), geometry: part('g'), average: part('v'),
-        sequence: part('q'), ratio: part('r'), discount: part('d'), compare: part('c'), probability: part('b'),
-        analogy: part('y'), sentence: part('n'), reading: part('t'), oddword: part('o'),
-        pairing: part('i'), contexterr: part('u'), cloze: part('z')
-      };
-    };
-    const bankChecked = q => {
-      const list = [String(q.answer), ...q.options.map(String)];
-      if (new Set(list).size !== list.length) return false;
-      if (typeof q.answer === 'number' && (!Number.isFinite(q.answer) || q.answer <= 0 || q.answer % 1 !== 0)) return false;
-      return true;
-    };
-    function bankQuestion(section, level) {
-      if (!window.MaestroBank) return null;
-      const ctx = bankCtx();
-      for (let i = 0; i < 60; i++) {
-        const raw = MaestroBank.next(section, ctx[section], level);
-        if (!raw || !bankChecked(raw)) continue;
+    // صيغة السؤال من البنك إلى شكل الواجهة
+    function fromBank(sec, level) {
+      if (!sec || !sec.bank) return null;
+      for (let i = 0; i < 4; i++) {
+        const raw = bankNext(sec.bank, null, i === 0 ? level : null);
+        if (!raw) continue;
         const opts = raw.options.slice(0, 4).map(String);
-        return { sig: `${section === 'probability' ? 'b' : section[0]}:${raw.id}`, diff: raw.level, q: raw.question, opts, ans: opts.indexOf(String(raw.answer)), exp: raw.explanation };
+        if (new Set(opts).size !== 4) continue;
+        const ans = opts.indexOf(String(raw.answer));
+        if (ans < 0) continue;
+        if (typeof raw.answer === 'number' && (!Number.isFinite(raw.answer) || raw.answer <= 0 || raw.answer % 1 !== 0)) continue;
+        return { sig: raw.id, diff: raw.level, q: raw.question, opts, ans, exp: raw.explanation };
       }
       return null;
-    }
-    const sectionKey = id => (SECTIONS.find(s => s.id === id) || {}).bank || null;
-
-    // مولّد أسئلة واسع ومتنوع بدون تكرار
-    function generateQuestionForSection(secId) {
-      return solveQuestion(sectionKey(secId) || 'percent', null, secId) || fallbackQuestion(secId);
-    }
-
-    // قوالب بأرقام واسعة عشان ما تتكرر الأسئلة
-    function wideQuestion(id) {
-      const make = (key, diff, q, right, wrong, exp) => ({ sig: `${id}-x-${key}`, diff, q, exp, ...buildOptions(right, wrong) });
-      const a = randInt(2, 9), b = randInt(2, 11), k = randInt(2, 15);
-      if (id === 1) { const p = 5 * randInt(1, 19), n = 20 * randInt(2, 60), r = p * n / 100;
-        return make(`${p}-${n}`, 'سهل', `ما قيمة ${p}% من ${n}؟`, r, [r + 10, r + n / 20, r * 2], `${p} ÷ 100 × ${n} = ${r}.`); }
-      if (id === 3) { const v = randInt(35, 140), t = randInt(2, 9);
-        return make(`${v}-${t}`, 'متوسط', `قطعت سيارة ${v * t} كم في ${t} ساعات بسرعة ثابتة، ما سرعتها (كم/س)؟`, v, [v + 5, v - 5, v + 10], `${v * t} ÷ ${t} = ${v}.`); }
-      if (id === 4) { const w = randInt(3, 25), l = w + randInt(1, 25);
-        return make(`${l}-${w}`, 'متوسط', `مستطيل محيطه ${2 * (l + w)} سم وطوله ${l} سم، ما مساحته (سم²)؟`, l * w, [l * w + l, 2 * (l + w), l * l], `العرض = ${l + w} − ${l} = ${w}، المساحة = ${l * w}.`); }
-      if (id === 5) { const m = randInt(20, 60), x = m + randInt(-9, 9), y = m + randInt(-9, 9), z = 3 * m - x - y;
-        return make(`${m}-${x}-${y}`, 'متوسط', `متوسط ثلاثة أعداد ${m}، اثنان منها ${x} و ${y}، فما الثالث؟`, z, [z + 3, z - 3, m === z ? z + 6 : m], `${3 * m} − ${x} − ${y} = ${z}.`); }
-      if (id === 6) { const f = randInt(2, 30), d = randInt(2, 12), n = randInt(8, 20), r = f + (n - 1) * d;
-        return make(`${f}-${d}-${n}`, 'صعب', `متتالية حدها الأول ${f} وأساسها ${d}، ما حدها رقم ${n}؟`, r, [r + d, r - d, f + n], `${f} + (${n} − 1) × ${d} = ${r}.`); }
-      if (id === 7) { const c = a === b ? b + 1 : b, r = c * k;
-        return make(`${a}-${c}-${k}`, 'متوسط', `النسبة بين الأولاد والبنات ${a} : ${c}، وعدد الأولاد ${a * k}، فكم عدد البنات؟`, r, [r + c, r - a, a * k + c], `الجزء = ${k}، البنات = ${c} × ${k} = ${r}.`); }
-      if (id === 8) { const d = 5 * randInt(1, 12), o = 20 * randInt(3, 50), now = o * (100 - d) / 100;
-        return make(`${d}-${o}`, 'صعب', `بعد خصم ${d}% صار سعر سلعة ${now} ريال، كم سعرها الأصلي؟`, o, [o + 20, o - 20, now + d], `${now} ÷ ${(100 - d) / 100} = ${o}.`); }
-      if (id === 9) { const m = randInt(6, 30), n = randInt(6, 30), c = m + randInt(-3, 3), e = n + randInt(-3, 3), x = m * n, y = c * e;
-        const names = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان'];
-        return make(`${m}-${n}-${c}-${e}`, 'متوسط', `قارن: الأولى ${m} × ${n}، الثانية ${c} × ${e}`, names[x > y ? 0 : y > x ? 1 : 2], [...names, 'المعطيات غير كافية'], `الأولى = ${x}، الثانية = ${y}.`); }
-      if (id === 10) { const r = randInt(2, 10), g = randInt(2, 10), w = randInt(2, 10), t = r + g + w;
-        return make(`${r}-${g}-${w}`, 'صعب', `كيس فيه ${r} كرات حمراء و ${g} خضراء و ${w} بيضاء، ما احتمال سحب كرة ليست بيضاء؟`, `${r + g}/${t}`, [`${w}/${t}`, `${r}/${t}`, `${r + g}/${t + 1}`, `${t}/${t + w}`], `${r} + ${g} = ${r + g} من ${t}.`); }
-      return baseQuestion(id);
     }
 
     function baseQuestion(secId) {
@@ -1094,7 +927,7 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
         if (kind === 2) {
           const pct = pick([10, 20, 25, 30]);
           const finalVal = (100 - pct) * (100 + pct) / 100;
-          const drop = (100 - finalVal).toFixed(1).replace(/\.0$/, '');
+          const drop = (100 - finalVal).toFixed(1).replace(/\\.0$/, '');
           const { opts, ans } = buildOptions(`نقص ${drop}%`, ['لم يتغير', `زيادة ${drop}%`, `نقص ${pct}%`]);
           return { sig: `1-trick-${pct}`, diff: 'تريك', q: `خُصم ${pct}% من سعر سلعة ثم زيد ${pct}% على السعر الجديد، ماذا حدث؟`, opts, ans, exp: `التغير المتتالي لا يعود للأصل؛ الناتج ${finalVal}% أي نقص ${drop}%.` };
         }
@@ -1121,138 +954,53 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
         const { opts, ans } = buildOptions(s * s, [s * 2, s * 4, s * s + s]);
         return { sig: `2-id-${s}`, diff: 'تريك', q: `إذا كان س + ص = ${s}، فما قيمة (س + ص)²؟`, opts, ans, exp: `تعويض مباشر: ${s}² = ${s * s}.` };
       }
-      if (secId === 3) {
-        const kind = randInt(0, 2);
-        if (kind === 0) {
-          const v = pick([50, 60, 70, 80, 90, 100, 110, 120]);
-          const t = pick([1.5, 2, 2.5, 3, 4]);
-          const d = v * t;
-          const { opts, ans } = buildOptions(`${d} كم`, [`${d + 20} كم`, `${Math.max(10, d - 25)} كم`, `${v} كم`]);
-          return { sig: `3-dist-${v}-${t}`, diff: 'سهل', q: `سيارة تسير بسرعة ${v} كم/س لمدة ${t} ساعة، كم تقطع؟`, opts, ans, exp: `المسافة = ${v} × ${t} = ${d} كم.` };
-        }
-        if (kind === 1) {
-          const v1 = pick([40, 60, 80]), v2 = pick([60, 80, 120]);
-          const avg = ((2 * v1 * v2) / (v1 + v2)).toFixed(1).replace(/\.0$/, '');
-          const { opts, ans } = buildOptions(`${avg} كم/س`, [`${(v1 + v2) / 2} كم/س`, `${v1} كم/س`, `${v2} كم/س`]);
-          return { sig: `3-harm-${v1}-${v2}`, diff: 'تريك', q: `ذهاب بسرعة ${v1} كم/س وعودة بنفس المسافة بسرعة ${v2} كم/س، ما متوسط السرعة؟`, opts, ans, exp: `2×v1×v2 ÷ (v1+v2) = ${avg} كم/س.` };
-        }
-        const vSum = pick([100, 120, 150, 180]), h = pick([2, 3, 4]);
-        const dist = vSum * h;
-        const { opts, ans } = buildOptions(`${h} ساعات`, [`${h + 1} ساعات`, `${Math.max(1, h - 1)} ساعة`, `${h * 2} ساعات`]);
-        return { sig: `3-meet-${vSum}-${h}`, diff: 'صعب', q: `سيارتان متقابلتان مجموع سرعتيهما ${vSum} كم/س على مسافة ${dist} كم، متى تلتقيان؟`, opts, ans, exp: `الزمن = ${dist} ÷ ${vSum} = ${h} ساعات.` };
-      }
-      if (secId === 4) {
-        const kind = randInt(0, 2);
-        if (kind === 0) {
-          const side = randInt(4, 15);
-          const { opts, ans } = buildOptions(side * side, [side * 4, side * 2, side * side + 4]);
-          return { sig: `4-sq-${side}`, diff: 'سهل', q: `مربع محيطه ${side * 4} سم، ما مساحته؟`, opts, ans, exp: `الضلع = ${side}، المساحة = ${side}² = ${side * side}.` };
-        }
-        if (kind === 1) {
-          const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]);
-          const { opts, ans } = buildOptions(c, [a + b, c + 2, Math.abs(b - a)]);
-          return { sig: `4-pyt-${a}-${b}`, diff: 'متوسط', q: `مثلث قائم الزاوية ضلعاه ${a} و ${b}، ما طول وتره؟`, opts, ans, exp: `ثلاثية فيثاغورس: ${a}، ${b}، ${c}.` };
-        }
-        const ang = randInt(25, 130);
-        const { opts, ans } = buildOptions(`${180 - ang}°`, [`${90 - (ang % 90)}°`, `${ang}°`, `${360 - ang}°`]);
-        return { sig: `4-supp-${ang}`, diff: 'سهل', q: `زاويتان متكاملتان إحداهما ${ang}°، فما قياس الأخرى؟`, opts, ans, exp: `180 − ${ang} = ${180 - ang}°.` };
-      }
-      if (secId === 5) {
-        const n = pick([3, 4, 5, 6]), avg = randInt(8, 25);
-        const kind = randInt(0, 1);
-        if (kind === 0) {
-          const sum = n * avg;
-          const { opts, ans } = buildOptions(sum, [sum + avg, Math.max(1, sum - avg), avg]);
-          return { sig: `5-sum-${n}-${avg}`, diff: 'سهل', q: `متوسط ${n} أعداد يساوي ${avg}، فما مجموعها؟`, opts, ans, exp: `المجموع = ${n} × ${avg} = ${sum}.` };
-        }
-        const add = randInt(2, 9);
-        const { opts, ans } = buildOptions(avg + add, [avg, avg * add, Math.max(1, avg - add)]);
-        return { sig: `5-shift-${avg}-${add}`, diff: 'تريك', q: `مجموعة متوسطها ${avg}، أضفنا ${add} إلى كل عدد فيها، كم يصبح المتوسط؟`, opts, ans, exp: `الجمع الثابت يضاف مباشرة للمتوسط: ${avg + add}.` };
-      }
-      if (secId === 6) {
-        const kind = randInt(0, 2);
-        if (kind === 0) {
-          const a1 = randInt(2, 12), d = randInt(3, 9);
-          const seq = [0, 1, 2, 3].map(i => a1 + i * d);
-          const next = a1 + 4 * d;
-          const { opts, ans } = buildOptions(next, [next + d, next - 2, next + 5]);
-          return { sig: `6-arith-${a1}-${d}`, diff: 'سهل', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الزيادة الثابتة +${d}.` };
-        }
-        if (kind === 1) {
-          const a1 = pick([2, 3, 5]), r = pick([2, 3]);
-          const seq = [0, 1, 2, 3].map(i => a1 * (r ** i));
-          const next = a1 * (r ** 4);
-          const { opts, ans } = buildOptions(next, [seq[3] + r, next * r, next - r]);
-          return { sig: `6-geo-${a1}-${r}`, diff: 'متوسط', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الضرب في ${r}.` };
-        }
-        const base = randInt(6, 12);
-        const seq = [base ** 2, (base - 1) ** 2, (base - 2) ** 2];
-        const next = (base - 3) ** 2;
-        const { opts, ans } = buildOptions(next, [seq[2] - base, next + 6, next - 4]);
-        return { sig: `6-sq-${base}`, diff: 'صعب', q: `أكمل المتتالية: ${seq.join('، ')}، __`, opts, ans, exp: `مربعات أعداد متناقصة: (${base - 3})² = ${next}.` };
-      }
-      if (secId === 7) {
-        const r1 = randInt(2, 5), r2 = randInt(3, 7), mult = randInt(3, 9);
-        const total = (r1 + r2) * mult, big = Math.max(r1, r2) * mult;
-        const { opts, ans } = buildOptions(big, [Math.min(r1, r2) * mult, total, big + mult]);
-        return { sig: `7-ratio-${r1}-${r2}-${mult}`, diff: 'متوسط', q: `نسبة عددين ${r1} : ${r2} ومجموعهما ${total}، ما قيمة العدد الأكبر؟`, opts, ans, exp: `الجزء = ${total} ÷ ${r1 + r2} = ${mult}، الأكبر = ${big}.` };
-      }
-      if (secId === 8) {
-        const cost = pick([100, 120, 160, 200, 250, 300, 400]);
-        const pct = pick([10, 15, 20, 25, 30]);
-        const isProfit = randInt(0, 1) === 0;
-        const price = isProfit ? cost + (cost * pct) / 100 : cost - (cost * pct) / 100;
-        const { opts, ans } = buildOptions(price, [cost, price + 20, Math.max(10, price - 15)]);
-        return { sig: `8-${isProfit ? 'p' : 'd'}-${cost}-${pct}`, diff: 'سهل', q: `سلعة بـ ${cost} ريال، ${isProfit ? 'ربح' : 'خصم'} ${pct}%، كم يصبح السعر؟`, opts, ans, exp: `${cost} × ${isProfit ? (100 + pct) / 100 : (100 - pct) / 100} = ${price}.` };
-      }
-      if (secId === 9) {
-        const mode = randInt(0, 2);
-        if (mode === 0) {
-          const p1 = pick([10, 20, 25]), b1 = pick([100, 200, 300]);
-          const p2 = pick([10, 20, 25]), b2 = pick([100, 200, 300]);
-          const v1 = (p1 * b1) / 100, v2 = (p2 * b2) / 100;
-          const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
-          const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
-          return { sig: `9-pct-${p1}-${b1}-${p2}-${b2}`, diff: 'تريك', q: `قارن بين (${p1}% من ${b1}) و (${p2}% من ${b2}):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
-        }
-        const a = randInt(2, 6), b = randInt(3, 8);
-        const v1 = a * b * 2, v2 = (a + b) * 3;
-        const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
-        const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
-        return { sig: `9-cmp-${a}-${b}`, diff: 'متوسط', q: `قارن بين (2 × ${a} × ${b}) و (3 × (${a} + ${b})):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
-      }
-      const red = randInt(2, 7), blue = randInt(3, 9), total = red + blue;
-      const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `${red}/${total + 2}`, `${red + 1}/${total}`]);
-      return { sig: `10-prob-${red}-${blue}`, diff: 'سهل', q: `كيس فيه ${red} كرات حمراء و ${blue} زرقاء، ما احتمال سحب كرة حمراء؟`, opts, ans, exp: `الاحتمال = ${red} ÷ ${total}.` };
+      const p = pick([5, 10, 20, 25, 50]), n = pick([20, 40, 60, 80, 120, 200, 300]);
+      const { opts, ans } = buildOptions(`${(p * n) / 100}`, [(p * n) / 100 + 10, (p * n) / 100 - 8, p * n]);
+      return { sig: `${secId}-f-${p}-${n}`, diff: 'سهل', q: `${p}% من ${n} تساوي؟`, opts, ans, exp: `${p}/100 × ${n} = ${(p * n) / 100}.` };
     }
 
-    const state = {
-      screen: 'authScreen',
-      activeTab: 'train',
-      loggedIn: false,
-      isGuest: false,
-      displayName: '',
-      email: '',
-      phone: '',
-      exam: 'قدرات',
-      examDate: '',
-      mode: 'تدريب',
-      planType: 'تدريب',
-      planSource: 'المنصف',
-      planUnitType: 'أقسام',
-      planUnitCount: 10,
-      solvedBySection: Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
-      correctTotal: 0,
-      attemptsTotal: 0,
-      activeSectionId: 1,
-      qIndex: 0,
-      seenSignatures: [],
-      currentQuestion: null,
-      reviewKey: null,
-      mistakes: [],
-      tasksByDate: {},
-      restDays: [],
-      viewMonth: todayISO().slice(0, 7)
+    // مولّد الأسئلة: البنك أولًا، وإذا انتهى القسم نكمل من القوالب الأساسية
+    function generateQuestionForSection(secId) {
+      const sec = SEC(secId);
+      return fromBank(sec, null) || fromBank(sec, 'سهل') || fromBank(sec, 'متوسط') || baseQuestion(secId);
+    }
+
+    // صورة توضيحية لأقسام الهندسة والمقارنات
+    function figureFor(secId, item) {
+      if (!item || !item.q) return null;
+      const txt = item.q;
+      if (secId === 4) {
+        const nums = (txt.match(/\\d+/g) || []).map(Number);
+        if (txt.includes('مستطيل') && nums.length >= 2) {
+          const l = Math.max(...nums.slice(0, 2)), w = Math.min(...nums.slice(0, 2));
+          const sc = 240 / Math.max(l, w, 1);
+          const W = Math.round(l * sc), H = Math.round(w * sc);
+          return `<svg viewBox="0 0 ${W + 40} ${H + 40}" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="${W}" height="${H}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + W / 2}" y="14" fill="#f3bd2d" font-size="14" text-anchor="middle">${l} سم</text><text x="${W + 30}" y="${20 + H / 2 + 5}" fill="#f3bd2d" font-size="14">${w} سم</text></svg>`;
+        }
+        if (txt.includes('مربع') && nums.length >= 1) {
+          const s = nums[0], sc = 200 / Math.max(s, 1);
+          return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="${sc}" height="${sc}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + sc / 2}" y="14" fill="#f3bd2d" font-size="14" text-anchor="middle">${s} سم</text></svg>`;
+        }
+        if (txt.includes('مثلث') && nums.length >= 2) {
+          const a = nums[0], b = nums[1], mx = Math.max(a, b);
+          const A = Math.round(a / mx * 170), B = Math.round(b / mx * 170);
+          return `<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg"><polygon points="20,180 ${20 + A},180 20,${180 - B}" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="3"/><text x="${20 + A / 2}" y="196" fill="#f3bd2d" font-size="13" text-anchor="middle">${a} سم</text><text x="14" y="${180 - B / 2}" fill="#f3bd2d" font-size="13" text-anchor="end">${b} سم</text><text x="${30 + A / 2}" y="${175 - B / 2}" fill="#34d399" font-size="13">؟</text></svg>`;
+        }
+      }
+      if (secId === 9 && txt.includes('قارن')) {
+        return `<svg viewBox="0 0 260 90" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="20" width="110" height="50" rx="12" fill="rgba(155,132,243,0.18)" stroke="#9b84f3" stroke-width="2"/><text x="63" y="50" fill="#f5f3ff" font-size="13" text-anchor="middle">القيمة الأولى</text><rect x="142" y="20" width="110" height="50" rx="12" fill="rgba(243,189,45,0.14)" stroke="#f3bd2d" stroke-width="2"/><text x="197" y="50" fill="#f5f3ff" font-size="13" text-anchor="middle">القيمة الثانية</text></svg>`;
+      }
+      return null;
+    }
+
+    let state = {
+      loggedIn: false, isGuest: false, userId: null, displayName: '', email: '', phone: '',
+      exam: 'قدرات', examDate: '', mode: 'تدريب', track: 'quant', activeTab: 'train',
+      planType: 'تدريب', planSource: 'المنصف', planUnitType: 'أقسام', planUnitCount: 10,
+      solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, seenSignatures: [],
+      mistakes: [], tasksByDate: {}, restDays: [], viewMonth: todayISO().slice(0, 7),
+      activeSectionId: null, currentQuestion: null, qIndex: 0, reviewKey: null,
+      screen: 'authScreen', savedAt: 0
     };
 
     function saveState() {
@@ -1292,7 +1040,7 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
     function getSafeDisplayName() {
       const chosen = String(state.displayName || '').trim();
       if (chosen) return chosen.slice(0, 20);
-      const local = maskedPhone(state.phone) || '';
+      const local = String(state.email || '').split('@')[0].trim();
       return local ? local.slice(0, 14) : 'زائر';
     }
 
@@ -1330,59 +1078,50 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
     const authMsg = document.getElementById('authMsg');
     const setEmailStatus = (text, type = '') => { emailMsg.textContent = text; emailMsg.className = 'msg ' + type; };
 
-    const gulfPhone = (code, digits) => {
-      const d = String(digits).replace(/^0+/, '');
-      if (code === '+966') return `${code}${d}`;
-      return code === '+20' ? `${code}1${d}` : `${code}${d}`;
-    };
-    const maskedPhone = raw => {
-      const d = String(raw || '').replace(/\D/g, '');
-      return d.length <= 4 ? d : `${d.slice(0, 4)}•••${d.slice(-2)}`;
-    };
-    async function domainHasMx(host) {
+    async function hasMxRecord(domain) {
       try {
-        const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=MX`, { headers: { Accept: 'application/dns-json' } });
-        if (!res.ok) return null;
+        const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`, { headers: { Accept: 'application/dns-json' } });
+        if (!res.ok) return true;
         const data = await res.json();
         return Array.isArray(data.Answer) && data.Answer.some(r => r.type === 15);
-      } catch { return null; }
-    }
-    async function validateSaudiPhone(rawPhone) {
-      const code = document.getElementById('countryCode').value;
-      let digits = String(rawPhone || '').replace(/\D/g, '');
-      if (code === '+966') {
-        digits = digits.replace(/^0+/, '');
-        if (!/^5\d{8}$/.test(digits)) return { ok: false, reason: 'اكتب رقم جوال سعودي صحيح يبدأ بـ 5 ومكوّن من 9 أرقام.' };
-      } else {
-        if (digits.length < 8 || digits.length > 13) return { ok: false, reason: `اكتب رقمًا صحيحًا لمفتاح الدولة ${code}.` };
-      }
-      const full = gulfPhone(code, digits);
-      if (code === '+966' || code === '+20') {
-        const host = `0${digits}.srv.${code === '+966' ? 'sa' : 'eg'}.imap.mailgw.net`;
-        const mx = await domainHasMx(host);
-        // إذا تعذّر الاستعلام نمرر الرقم ولا نعطّل التسجيل
-        if (mx === false) return { ok: false, reason: 'هذا الرقم لا يبدو فعّالًا (جوال منقطع). تأكد من الرقم أو تواصل معنا.' };
-      }
-      return { ok: true, digits, full };
+      } catch { return true; }
     }
 
-    const phoneInput = document.getElementById('phoneInput');
-    phoneInput.addEventListener('blur', async () => {
-      const raw = phoneInput.value.trim();
-      if (!raw) { setEmailStatus(''); return; }
-      const check = await validateSaudiPhone(raw);
-      setEmailStatus(check.ok ? '✓ صيغة الرقم سليمة' : check.reason, check.ok ? 'ok' : 'err');
+    async function validateRealEmailFormat(rawEmail) {
+      const email = String(rawEmail || '').trim().toLowerCase();
+      if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)+$/.test(email)) return { ok: false, reason: 'صيغة البريد الإلكتروني غير صحيحة.' };
+      const [local, domain] = email.split('@');
+      if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) return { ok: false, reason: 'اسم المستخدم في البريد غير صحيح.' };
+      if (TYPO_DOMAIN_SUGGESTIONS[domain]) return { ok: false, reason: `هل تقصد ${local}@${TYPO_DOMAIN_SUGGESTIONS[domain]}؟` };
+      if (BLOCKED_DISPOSABLE_DOMAINS.has(domain)) return { ok: false, reason: 'البريد المؤقت غير مسموح.' };
+      if (!(await hasMxRecord(domain))) return { ok: false, reason: 'هذا النطاق لا يملك خادم استقبال بريد (MX) فعلي.' };
+      return { ok: true, email };
+    }
+
+    emailInput.addEventListener('blur', async () => {
+      const raw = emailInput.value.trim();
+      if (!raw) return setEmailStatus('');
+      const check = await validateRealEmailFormat(raw);
+      setEmailStatus(check.ok ? '✓ صيغة النطاق سليمة' : check.reason, check.ok ? 'ok' : 'err');
     });
 
     const $ = id => document.getElementById(id);
+    let pending = null;
     const say = (text, type = 'err') => { authMsg.textContent = text; authMsg.className = 'msg ' + type; };
+
+    const currentPhone = () => {
+      const digits = String($('phoneInput') ? $('phoneInput').value : '').replace(/\\D/g, '').replace(/^0+/, '');
+      const code = $('countryCode') ? $('countryCode').value : '+966';
+      if (!digits) return '';
+      return code === '+20' ? `${code}1${digits}` : `${code}${digits}`;
+    };
 
     async function loadCloud(user) {
       const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
       const newHere = state.userId !== user.id;
       if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
       userId = state.userId = user.id;
-      Object.assign(state, { isGuest: false, loggedIn: true, phone: user.user_metadata?.phone || state.phone || '', email: '', displayName: user.user_metadata?.display_name || state.displayName });
+      Object.assign(state, { isGuest: false, loggedIn: true, email: user.email || '', displayName: user.user_metadata?.display_name || state.displayName, phone: user.user_metadata?.phone || state.phone || '' });
       if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
       if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
       lastSnap = snapshot(); cloudReady = true;
@@ -1393,18 +1132,57 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
       await loadCloud(user); saveState(); syncUI(); show('examScreen');
     }
 
-    $('resetPhoneBtn').onclick = async () => {
-      const check = await validateSaudiPhone($('phoneInput').value);
+    function askCode(email, type) {
+      pending = { email, type };
+      $('otpBox').classList.remove('hidden');
+      say('أرسلنا رمز التحقق إلى بريدك (شيّك على الرسائل غير المرغوبة).', 'ok');
+    }
+
+    $('authSubmitBtn').onclick = async () => {
+      const name = displayNameInput.value.trim().slice(0, 20);
+      const password = $('passwordInput').value;
+      const btn = $('authSubmitBtn');
+      const check = await validateRealEmailFormat(emailInput.value);
       if (!check.ok) return say(check.reason);
-      const newPass = $('passwordInput').value;
-      if (newPass.length < 6) return say('اكتب الرقم وكلمة المرور الجديدة (6 أحرف على الأقل).');
-      const email = `p${check.full.replace(/\D/g, '')}@users.maestro-qudrat.app`;
-      let session = (await sb.auth.signInWithPassword({ email, password: newPass })).data?.session;
-      if (!session) return say('الرقم غير مسجل عندنا؛ اضغط «متابعة» لإنشاء حساب جديد.');
-      const res = await sb.auth.updateUser({ password: newPass });
-      if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
-      say('تم تغيير كلمة المرور، جاري الدخول...', 'ok');
-      await enter(session.user);
+      if (password.length < 6) return say('كلمة المرور 6 أحرف على الأقل.');
+      btn.disabled = true;
+      try {
+        const email = check.email;
+        const login = await sb.auth.signInWithPassword({ email, password });
+        if (!login.error) return await enter(login.data.user);
+        if (login.error.code === 'email_not_confirmed') {
+          const { error } = await sb.auth.resend({ type: 'signup', email });
+          if (error) throw error;
+          return askCode(email, 'email');
+        }
+        if (name.length < 2) return say('للتسجيل الجديد اكتب اسمك. وإذا عندك حساب فتأكد من كلمة المرور.');
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name, phone: currentPhone() } } });
+        if (error) throw error;
+        if (data.session) return await enter(data.user);
+        if (!data.user?.identities?.length) return say('هذا البريد مسجل، وكلمة المرور غير صحيحة.');
+        askCode(email, 'email');
+      } catch (e) { say('ما تمت العملية: ' + e.message); }
+      finally { btn.disabled = false; }
+    };
+
+    $('otpBtn').onclick = async () => {
+      if (!pending) return;
+      const { data, error } = await sb.auth.verifyOtp({ email: pending.email, token: $('otpInput').value.trim(), type: pending.type });
+      if (error) return say('الرمز غير صحيح أو انتهت صلاحيته.');
+      if (pending.type === 'recovery') {
+        const res = await sb.auth.updateUser({ password: $('passwordInput').value });
+        if (res.error) return say('تعذر تغيير كلمة المرور: ' + res.error.message);
+      }
+      $('otpBox').classList.add('hidden'); $('otpInput').value = ''; say('', 'ok');
+      await enter(data.user);
+    };
+
+    $('forgotBtn').onclick = async () => {
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email || $('passwordInput').value.length < 6) return say('اكتب بريدك وكلمة المرور الجديدة، ثم اضغط «نسيت كلمة المرور».');
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      if (error) return say('تعذر الإرسال: ' + error.message);
+      askCode(email, 'recovery');
     };
 
     document.getElementById('guestEnterBtn').onclick = () => {
@@ -1415,46 +1193,38 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
     };
     document.getElementById('guestRegisterBtn').onclick = () => { state.isGuest = false; state.loggedIn = false; saveState(); show('authScreen'); };
 
-    const examNotice = document.getElementById('examNotice');
-    const qudratDateBox = document.getElementById('qudratDateBox');
     function applyExamSelection(ex) {
       state.exam = ex;
       document.querySelectorAll('[data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === ex));
-      if (ex === 'قدرات') { examNotice.classList.add('hidden'); qudratDateBox.classList.remove('hidden'); }
-      else { qudratDateBox.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
+      const examNotice = document.getElementById('examNotice'), box = document.getElementById('qudratDateBox');
+      if (ex === 'قدرات') { examNotice.classList.add('hidden'); box.classList.remove('hidden'); }
+      else { box.classList.add('hidden'); examNotice.textContent = `${ex}: قريبًا`; examNotice.classList.remove('hidden'); }
     }
     document.querySelectorAll('[data-exam]').forEach(btn => btn.onclick = () => { applyExamSelection(btn.dataset.exam); saveState(); });
-    document.getElementById('enterMaestroBtn').onclick = () => {
-      state.examDate = document.getElementById('examDate').value || state.examDate || '';
-      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
-      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
-    };
-    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
-    document.getElementById('backToExamBtn').onclick = () => show('examScreen');
 
-    const barPanel = document.getElementById('barPanel');
     const setBar = (id, mode, openScreen = true) => {
       state.mode = mode;
       ['barTasees', 'barTadreeb', 'barZubda'].forEach(b => document.getElementById(b).classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (mode === 'تأسيس') { barPanel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; barPanel.classList.remove('hidden'); }
-      else if (mode === 'زبدة الكمي') { barPanel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
-      else barPanel.classList.add('hidden');
+      const panel = document.getElementById('barPanel');
+      if (mode === 'تأسيس') { panel.innerHTML = `<span class="gold-pill" style="cursor:default;">قائمين على الشروحات</span><p>شروحات التأسيس قيد الإعداد داخل المايسترو.</p>`; panel.classList.remove('hidden'); }
+      else if (mode === 'زبدة الكمي') { panel.classList.add('hidden'); if (openScreen) show('zubdaScreen'); }
+      else panel.classList.add('hidden');
       saveState();
     };
     document.getElementById('barTasees').onclick = () => setBar('barTasees', 'تأسيس');
     document.getElementById('barTadreeb').onclick = () => setBar('barTadreeb', 'تدريب');
+    document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
+    document.getElementById('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
+
     const setTrack = track => {
       state.track = track; state.activeSectionId = null; state.currentQuestion = null;
       document.getElementById('barQuant').classList.toggle('active', track === 'quant');
       document.getElementById('barVerbal').classList.toggle('active', track === 'verbal');
-      document.getElementById('resetSeenBtn').textContent = track === 'verbal' ? 'تصفير سجل عدم التكرار (اللفظي)' : 'تصفير سجل عدم التكرار (الكمي)';
       renderSections(); saveState();
     };
     document.getElementById('barQuant').onclick = () => setTrack('quant');
     document.getElementById('barVerbal').onclick = () => setTrack('verbal');
-    document.getElementById('barZubda').onclick = () => setBar('barZubda', 'زبدة الكمي');
-    document.getElementById('backFromZubdaBtn').onclick = () => { setBar('barTadreeb', 'تدريب', false); show('maestroScreen'); };
 
     function setTab(tab) {
       state.activeTab = tab;
@@ -1479,6 +1249,7 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
     window.closeSourceModal = () => document.getElementById('sourceModal').classList.remove('open');
     document.getElementById('sourceDropdownBtn').onclick = () => document.getElementById('sourceModal').classList.add('open');
     document.querySelectorAll('[data-source-opt]').forEach(btn => btn.onclick = () => { state.planSource = btn.dataset.sourceOpt; saveState(); renderPlanUI(); closeSourceModal(); });
+    window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
 
     const planDateBtn = document.getElementById('planExamDateBtn');
     const planDateInput = document.getElementById('planExamDateInput');
@@ -1576,48 +1347,39 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
 
     window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
     function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderCalendar(); openDayModal(toDate); }
-    window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
+    window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\\d{4}-\\d{2}-\\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
     window.dropTaskToDay = (e, toDate) => { e.preventDefault(); const raw = e.dataTransfer.getData('text/plain'); if (!raw) return; const { fromDate, taskId } = JSON.parse(raw); if (fromDate !== toDate) moveTask(fromDate, taskId, toDate); };
-    window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
-    window.openDayModal = (dateKey) => {
-      const tasks = state.tasksByDate[dateKey] || [];
-      document.getElementById('dayModalTitle').textContent = `مهام ${dateKey}`;
-      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+    window.openDayModal = key => {
+      const tasks = state.tasksByDate[key] || [];
+      document.getElementById('dayModalTitle').textContent = `مهام ${key}`;
+      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row"><span class="${t.done ? 'task-done' : ''}">${t.title}</span><button class="mini-btn" type="button" onclick="toggleTaskDone('${key}','${t.id}')">${t.done ? 'إلغاء' : 'تم'}</button></div>`).join('') : '<p>لا مهام في هذا اليوم.</p>';
       document.getElementById('dayModal').classList.add('open');
     };
 
-    function recordMistake(sec, item) {
-      const key = item.sig;
-      const existing = state.mistakes.find(m => m.key === key);
-      if (existing) existing.wrongCount += 1;
-      else state.mistakes.unshift({ key, secId: sec.id, secName: sec.name, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff, wrongCount: 1 });
-    }
+    function recordMistake(sec, item) { const key = item.sig; if (state.mistakes.some(m => m.key === key)) return; state.mistakes.unshift({ key, section: sec.name, sectionId: sec.id, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff }); state.mistakes = state.mistakes.slice(0, 60); }
     function resolveMistake(key) { state.mistakes = state.mistakes.filter(m => m.key !== key); }
 
     function renderMistakes() {
-      const pill = document.getElementById('weakestTopicPill'), summary = document.getElementById('mistakesSummary'), list = document.getElementById('mistakesList');
-      if (!state.mistakes.length) { pill.textContent = 'لا توجد أخطاء'; summary.textContent = 'ممتاز! أي سؤال تغلط فيه أثناء التدريب راح ينزل هنا لتعيد حله.'; list.innerHTML = ''; return; }
-      const byTopic = {}; state.mistakes.forEach(m => { byTopic[m.secName] = (byTopic[m.secName] || 0) + m.wrongCount; });
-      const topTopic = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0];
-      pill.textContent = `أكثر موضوع: ${topTopic[0]}`;
-      summary.textContent = `لديك ${state.mistakes.length} سؤال مسجل في الأخطاء (${topTopic[1]} محاولة خاطئة في ${topTopic[0]}).`;
-      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${m.secName}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${m.q}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
+      const list = document.getElementById('mistakesList');
+      const pill = document.getElementById('weakestTopicPill');
+      const counts = {};
+      state.mistakes.forEach(m => counts[m.section] = (counts[m.section] || 0) + 1);
+      const weakest = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      pill.textContent = weakest ? `أضعف قسم: ${weakest[0]} (${weakest[1]})` : 'لا توجد أخطاء';
+      document.getElementById('mistakesSummary').textContent = state.mistakes.length ? 'اضغط أي سؤال لإعادة حله الآن.' : 'ممتاز! أي سؤال تغلط فيه أثناء التدريب راح ينزل هنا لتعيد حله.';
+      list.innerHTML = state.mistakes.map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><strong>${esc(m.section)}</strong><span class="diff-badge">${esc(m.diff || '')}</span></div><p style="color:var(--text);margin-top:8px;">${esc(m.q)}</p><button class="btn primary" style="margin-top:10px;" type="button" onclick="reviewMistake('${m.key}')">إعادة الحل</button></div>`).join('');
     }
-
-    window.retryMistake = (key) => {
-      const m = state.mistakes.find(x => x.key === key);
-      if (!m) return;
-      state.activeSectionId = m.secId;
-      state.reviewKey = key;
-      state.currentQuestion = { sig: m.key, diff: m.diff || 'مراجعة', q: m.q, opts: m.opts, ans: m.ans, exp: m.exp };
-      saveState(); show('quizScreen'); renderQ();
+    window.reviewMistake = key => {
+      const m = state.mistakes.find(x => x.key === key); if (!m) return;
+      state.reviewKey = key; state.activeSectionId = m.sectionId;
+      state.currentQuestion = { sig: m.key, diff: m.diff, q: m.q, opts: m.opts, ans: m.ans, exp: m.exp };
+      show('quizScreen'); renderQ();
     };
 
     function updateStats() {
       const solved = Object.values(state.solvedBySection).reduce((a, b) => a + b, 0);
-      const acc = state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0;
       document.getElementById('statSolved').textContent = solved;
-      document.getElementById('statAcc').textContent = `${acc}%`;
+      document.getElementById('statAcc').textContent = `${state.attemptsTotal ? Math.round((state.correctTotal / state.attemptsTotal) * 100) : 0}%`;
       document.getElementById('statStreak').textContent = `${computeStreak()}🔥`;
     }
 
@@ -1627,39 +1389,23 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
       head.className = 'section-heading'; head.style.gridColumn = '1 / -1'; head.style.margin = '4px 0 0';
       head.textContent = state.track === 'verbal' ? 'اللفظي — 7 أقسام' : 'الكمي — 10 أقسام';
       grid.appendChild(head);
-      const cardFor = sec => {
+      (state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS).forEach(sec => {
         const solved = state.solvedBySection[sec.id] || 0, pct = (solved % 300) / 3;
         const card = document.createElement('button'); card.type = 'button'; card.className = 'sec-card';
-        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} سؤال محلول</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
+        card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} سؤال محلول (بدون تكرار)</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
         card.onclick = () => startSection(sec.id);
-        return card;
-      };
-      (state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS).forEach(sec => grid.appendChild(cardFor(sec)));
+        grid.appendChild(card);
+      });
     }
 
     document.getElementById('resetSeenBtn').onclick = () => {
+      bankStore = {}; for (const k in bankSeen) delete bankSeen[k];
+      try { localStorage.removeItem(BANKKEY); } catch {}
       state.seenSignatures = [];
       state.currentQuestion = null;
       saveState();
       alert('تم تصفير سجل عدم التكرار؛ ستظهر أسئلة جديدة بالكامل.');
     };
-
-    function solveQuestion(section, level, secId) {
-      if (secId && isVerbal(secId)) {
-        const v = bankVerbal(section, level);
-        if (v) return v;
-      }
-      for (let i = 0; i < 3; i++) { const q = bankQuestion(section, i === 0 ? level : null); if (q) return q; }
-      if (secId && isVerbal(secId)) return verbalLevelQuestion(secId);
-      return null;
-    }
-    function fallbackQuestion(secId) {
-      const sec = SEC(secId), seed = Date.now() % 100000;
-      if (secId >= 101) return { sig: `${sec.bank}:f${seed}`, diff: 'سهل', q: `انتهت أسئلة «${sec.name}» غير المكررة في هذا الجهاز. صفّر سجل عدم التكرار من تبويب «تدرّب» لتبدأ دورة جديدة، أو تابع القسم التالي.`, opts: ['صفّر السجل وأكمل', 'ابدأ دورة جديدة لاحقًا', 'راجع أخطائي', 'بدّل القسم'], ans: 0, exp: 'كل سؤال يظهر يُحفظ في سجل عدم التكرار؛ عند اكتماله نبدأ دورة جديدة.' };
-      const p = pick([5, 10, 20, 25, 50]), n = pick([20, 40, 60, 80, 120, 200, 300]);
-      const { opts, ans } = buildOptions(`${(p * n) / 100}`, [(p * n) / 100 + 10, (p * n) / 100 - 8, p * n]);
-      return { sig: `1:f${seed}`, diff: 'سهل', q: `${p}% من ${n} تساوي؟`, opts, ans, exp: `${p}/100 × ${n} = ${(p * n) / 100}.` };
-    }
 
     function generateFreshNonRepeatingQuestion(secId) {
       const seen = new Set(state.seenSignatures);
@@ -1675,108 +1421,8 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
       return q;
     }
 
-    function verbalSectionOf(sectionId) {
-      return sectionId >= 101 ? sectionId : 101; // اللفظي قسم واحد في الدورة
-    }
-    function startMock() {
-      const pool = shuffle([...(state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS)]);
-      const box = document.getElementById('examScreen');
-      state.mock = { items: [], i: 0, right: 0, timer: 600, active: true, pool };
-      box.classList.remove('hidden');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختبار محاكي</h2><span class="streak-badge" id="mTime">10:00</span></div>
-        <p id="mProg"></p><h3 id="mQ" style="margin-top:14px;line-height:1.7;"></h3><div id="mOpts"></div>
-        <p id="mMsg" style="margin-top:10px;"></p><button id="mExit" class="btn" style="margin-top:14px;" type="button">إنهاء الاختبار</button>`;
-      $('mExit').onclick = () => finishMock('أوقفت الاختبار');
-      loadMockQuestion();
-      state.mock.int = setInterval(() => {
-        if (!state.mock.active) return;
-        state.mock.timer--;
-        const t = state.mock.timer, el = $('mTime');
-        if (el) el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-        if (t <= 0) finishMock('انتهى الوقت');
-      }, 1000);
-    }
-    function loadMockQuestion() {
-      const m = state.mock;
-      if (m.i >= 10) return finishMock('أكملت الاختبار');
-      const sec = m.pool[m.i % m.pool.length];
-      const q = solveQuestion(sec.bank, null, sec.id) || fallbackQuestion(sec.id);
-      m.items.push({ sec, q });
-      $('mProg').textContent = `السؤال ${m.i + 1} من 10 • ${sec.name}`;
-      $('mQ').textContent = q.q;
-      $('mMsg').textContent = '';
-      const box = $('mOpts'); box.innerHTML = '';
-      q.opts.forEach((opt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'option'; b.textContent = opt;
-        b.onclick = () => {
-          if (!m.active) return;
-          box.querySelectorAll('.option').forEach(o => o.disabled = true);
-          if (i === q.ans) { b.classList.add('ok'); m.right++; } else { b.classList.add('bad'); box.children[q.ans].classList.add('ok'); }
-          $('mMsg').textContent = `الشرح: ${q.exp}`;
-          m.i++;
-          setTimeout(() => { if (m.active) loadMockQuestion(); }, 1200);
-        };
-        box.appendChild(b);
-      });
-    }
-    function finishMock(reason) {
-      const m = state.mock;
-      if (!m || !m.active) return;
-      m.active = false; clearInterval(m.int);
-      const wrong = m.items.filter(x => false);
-      const bySection = {};
-      m.items.forEach(it => { if (!bySection[it.sec.id]) bySection[it.sec.id] = { name: it.sec.name, total: 0 }; bySection[it.sec.id].total++; });
-      const pct = Math.round((m.right / Math.max(1, m.i)) * 100);
-      if (pct < 60) {
-        const weakest = m.pool[(m.i - 1 + m.pool.length) % m.pool.length];
-        state.planFocus = weakest.id;
-      }
-      const box = document.getElementById('examScreen');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>نتيجة الاختبار المحاكي</h2><span class="streak-badge">${reason}</span></div>
-        <div class="grid-3" style="margin-top:14px;">
-          <div class="stat-box"><div class="stat-num">${m.right}/${m.i}</div><div class="stat-lbl">صحيحة</div></div>
-          <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-lbl">دقتك</div></div>
-          <div class="stat-box"><div class="stat-num">${m.timer > 0 ? '—' : '0'}</div><div class="stat-lbl">الوقت المتبقي</div></div>
-        </div>
-        <p style="margin-top:12px;">أقسام الاختبار: ${Object.values(bySection).map(x => x.name).join(' · ')}</p>
-        <p style="margin-top:8px;color:${pct < 60 ? 'var(--err)' : 'var(--ok)'};">${pct < 60 ? 'مستواك يحتاج تثبيتًا؛ ركّز على أضعف قسم مع «أخطائي»، وستظهر لك أسئلته أكثر.' : 'أداء جيد؛ ارفع المستوى إلى «صعب» في الأقسام التي أخطأت فيها.'}</p>
-        <button id="mAgain" class="btn primary" style="margin-top:14px;" type="button">اختبار جديد</button>
-        <button id="mBack" class="btn" style="margin-top:10px;" type="button">العودة للمايسترو</button>`;
-      $('mAgain').onclick = () => { rebuildExamScreen(); startMock(); };
-      $('mBack').onclick = () => { rebuildExamScreen(); show('maestroScreen'); };
-      saveState(); updateStats();
-    }
-    function rebuildExamScreen() {
-      const box = document.getElementById('examScreen');
-      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختر اختبارك وموعدك</h2><span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span></div>
-        <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
-        <div class="grid-3" style="margin-top:14px;">
-          <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
-          <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
-          <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
-        </div>
-        <div id="examNotice" class="notice hidden"></div>
-        <div id="qudratDateBox" style="margin-top:14px;">
-          <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
-          <input id="examDate" class="input" type="date" />
-          <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
-        </div>
-        <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>`;
-      document.getElementById('enterMaestroBtn').onclick = () => {
-        state.examDate = document.getElementById('examDate').value || state.examDate || '';
-        if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
-        state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
-      };
-      document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
-      if (state.examDate) document.getElementById('examDate').value = state.examDate;
-      if ($('userPill')) $('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
-    }
     function startSection(secId) {
-      state.activeSectionId = secId;
-      state.qIndex = 0;
-      state.reviewKey = null;
-      state.currentQuestion = generateFreshNonRepeatingQuestion(secId);
+      state.activeSectionId = secId; state.qIndex = 0; state.currentQuestion = null; state.reviewKey = null;
       saveState(); show('quizScreen'); renderQ();
     }
 
@@ -1790,6 +1436,11 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
       document.getElementById('quizProg').textContent = `غير مكرر: ${state.seenSignatures.length}`;
       document.getElementById('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
 
+      const fig = document.getElementById('quizFig');
+      const svg = figureFor(sec.id, item);
+      if (svg) { fig.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`; fig.alt = 'شكل توضيحي للسؤال'; fig.classList.remove('hidden'); }
+      else { fig.removeAttribute('src'); fig.classList.add('hidden'); }
+
       const box = document.getElementById('quizOpts'), exp = document.getElementById('quizExplain'), nextBtn = document.getElementById('nextQBtn');
       box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
 
@@ -1799,7 +1450,7 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
           box.querySelectorAll('.option').forEach(o => (o.disabled = true));
           state.attemptsTotal++;
           if (!state.reviewKey) {
-            state.solvedBySection[sec.id] = Math.min(sec.count, (state.solvedBySection[sec.id] || 0) + 1);
+            state.solvedBySection[sec.id] = (state.solvedBySection[sec.id] || 0) + 1;
             if (!state.seenSignatures.includes(item.sig)) state.seenSignatures.push(item.sig);
           }
           if (i === item.ans) {
@@ -1825,31 +1476,112 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
     };
     document.getElementById('exitQBtn').onclick = () => { state.reviewKey = null; state.currentQuestion = null; renderSections(); show('maestroScreen'); };
 
+    function startMock() {
+      const pool = shuffle([...(state.track === 'verbal' ? VERBAL_SECTIONS : SECTIONS)]);
+      state.mock = { items: [], i: 0, right: 0, timer: 600, active: true, pool };
+      const box = document.getElementById('examScreen');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختبار محاكي</h2><span class="streak-badge" id="mTime">10:00</span></div>
+        <p id="mProg"></p><h3 id="mQ" style="margin-top:14px;line-height:1.7;"></h3><div id="mOpts"></div>
+        <p id="mMsg" style="margin-top:10px;"></p><button id="mExit" class="btn" style="margin-top:14px;" type="button">إنهاء الاختبار</button>`;
+      document.getElementById('mExit').onclick = () => finishMock('أوقفت الاختبار');
+      loadMockQuestion();
+      state.mock.int = setInterval(() => {
+        if (!state.mock.active) return;
+        state.mock.timer--;
+        const t = state.mock.timer, el = document.getElementById('mTime');
+        if (el) el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+        if (t <= 0) finishMock('انتهى الوقت');
+      }, 1000);
+    }
+    function loadMockQuestion() {
+      const m = state.mock;
+      if (m.i >= 10) return finishMock('أكملت الاختبار');
+      const sec = m.pool[m.i % m.pool.length];
+      const q = generateFreshNonRepeatingQuestion(sec.id);
+      m.items.push({ sec, q });
+      document.getElementById('mProg').textContent = `السؤال ${m.i + 1} من 10 • ${sec.name}`;
+      document.getElementById('mQ').textContent = q.q;
+      document.getElementById('mMsg').textContent = '';
+      const box = document.getElementById('mOpts'); box.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'option'; b.textContent = opt;
+        b.onclick = () => {
+          if (!m.active) return;
+          box.querySelectorAll('.option').forEach(o => o.disabled = true);
+          if (i === q.ans) { b.classList.add('ok'); m.right++; } else { b.classList.add('bad'); box.children[q.ans].classList.add('ok'); }
+          document.getElementById('mMsg').textContent = `الشرح: ${q.exp}`;
+          m.i++;
+          setTimeout(() => { if (m.active) loadMockQuestion(); }, 1300);
+        };
+        box.appendChild(b);
+      });
+    }
+    function finishMock(reason) {
+      const m = state.mock;
+      if (!m || !m.active) return;
+      m.active = false; clearInterval(m.int);
+      const pct = Math.round((m.right / Math.max(1, m.i)) * 100);
+      const box = document.getElementById('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>نتيجة الاختبار المحاكي</h2><span class="streak-badge">${reason}</span></div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="stat-box"><div class="stat-num">${m.right}/${m.i}</div><div class="stat-lbl">صحيحة</div></div>
+          <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-lbl">دقتك</div></div>
+          <div class="stat-box"><div class="stat-num">${Math.max(0, 600 - m.timer)}ث</div><div class="stat-lbl">وقتك</div></div>
+        </div>
+        <p style="margin-top:12px;">${pct < 60 ? 'مستواك يحتاج تثبيتًا؛ راجع «أخطائي» وركّز على أصعب قسم.' : 'أداء جيد؛ ارفع المستوى في الأقسام التي أخطأت فيها.'}</p>
+        <button id="mAgain" class="btn primary" style="margin-top:14px;" type="button">اختبار جديد</button>
+        <button id="mBack" class="btn" style="margin-top:10px;" type="button">العودة للمايسترو</button>`;
+      document.getElementById('mAgain').onclick = () => { rebuildExamScreen(); startMock(); };
+      document.getElementById('mBack').onclick = () => { rebuildExamScreen(); show('maestroScreen'); };
+      saveState(); updateStats();
+    }
+    function rebuildExamScreen() {
+      const box = document.getElementById('examScreen');
+      box.innerHTML = `<div class="row" style="justify-content:space-between;"><h2>اختر اختبارك وموعدك</h2><span id="userPill" style="color:var(--purple);font-weight:800;font-size:0.9rem;"></span></div>
+        <p>القدرات مفتوح بالكامل؛ ستيب وتحصيلي ضمن مسار «قريبًا».</p>
+        <div class="grid-3" style="margin-top:14px;">
+          <button class="btn active" data-exam="قدرات" type="button">قدرات</button>
+          <button class="btn locked" data-exam="ستيب" type="button">ستيب</button>
+          <button class="btn locked" data-exam="تحصيلي" type="button">تحصيلي</button>
+        </div>
+        <div id="examNotice" class="notice hidden"></div>
+        <div id="qudratDateBox" style="margin-top:14px;">
+          <label for="examDate" class="field-lbl" style="margin-top:0;">موعد الاختبار</label>
+          <input id="examDate" class="input" type="date" />
+          <button id="enterMaestroBtn" class="btn primary" style="margin-top:14px;" type="button">دخول المايسترو</button>
+        </div>
+        <button id="backToAuthBtn" class="btn" style="margin-top:10px;" type="button">تغيير الحساب / التسجيل</button>`;
+      document.getElementById('enterMaestroBtn').onclick = () => {
+        state.examDate = document.getElementById('examDate').value || state.examDate || '';
+        if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+        state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+      };
+      document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+      document.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => { applyExamSelection(b.dataset.exam); saveState(); });
+      if (state.examDate) document.getElementById('examDate').value = state.examDate;
+      const pill = document.getElementById('userPill'); if (pill) pill.textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email || '').split('@')[0]);
+    }
+    document.getElementById('mockBtn').onclick = startMock;
+    document.getElementById('enterMaestroBtn').onclick = () => {
+      state.examDate = document.getElementById('examDate').value || state.examDate || '';
+      if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
+      state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+    };
+    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+    document.getElementById('backToExamBtn').onclick = () => show('examScreen');
+
     function syncUI() {
       if (state.displayName) displayNameInput.value = state.displayName;
-      if (state.phone && $('phoneInput') && !$('phoneInput').value) $('phoneInput').value = String(state.phone).slice(-9);
+      if (state.email && !emailInput.value) emailInput.value = state.email;
       if (state.examDate) document.getElementById('examDate').value = state.examDate;
       document.getElementById('guestBanner').classList.toggle('hidden', !state.isGuest);
-      document.getElementById('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || maskedPhone(state.phone));
+      const pill = document.getElementById('userPill');
+      if (pill) pill.textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email || '').split('@')[0]);
       applyExamSelection(state.exam || 'قدرات');
       renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
       setTrack(state.track || 'quant');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
-      else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
-      else setBar('barTadreeb', 'تدريب', false);
-    }
-
-    (async () => {
-      loadState(); lastSnap = snapshot();
-      const { data } = await sb.auth.getSession();
-      if (data.session) await loadCloud(data.session.user);
-      else if (!state.isGuest) state.loggedIn = false;
-      const last = state.screen;
-      syncUI();
-      if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
-      else show(data.session ? 'examScreen' : 'authScreen', false);
-    })();
-  </script>
-</body>
-</html>
+      else if (state.mode === 'زبدة الكمي') setBar('barZubda
