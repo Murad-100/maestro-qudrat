@@ -603,7 +603,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'maestro_session_v7';
+    const STORAGE_KEY = 'maestro_session_v8';
     const ALLOWED_SOURCES = ['المنصف', 'المفكر', 'عماد'];
 
     const CLOUD_PHONE = 'https://cloudflare-dns.com/dns-query?name=MYMFYSC3.mailgw.net&type=MX';
@@ -1398,7 +1398,7 @@ globalThis.MaestroBank = { sections: Object.keys(T), levels: s => [...new Set(T[
       if (!check.ok) return say(check.reason);
       const newPass = $('passwordInput').value;
       if (newPass.length < 6) return say('اكتب الرقم وكلمة المرور الجديدة (6 أحرف على الأقل).');
-      const email = `p${check.full.replace(/\D/g, '')}@otp.maestro.local`;
+      const email = `p${check.full.replace(/\D/g, '')}@users.maestro-qudrat.app`;
       let session = (await sb.auth.signInWithPassword({ email, password: newPass })).data?.session;
       if (!session) return say('الرقم غير مسجل عندنا؛ اضغط «متابعة» لإنشاء حساب جديد.');
       const res = await sb.auth.updateUser({ password: newPass });
