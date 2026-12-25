@@ -20,20 +20,22 @@
       --err: #f87171;
       --rest: #64748b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Tajawal', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 0%, #241a3d 0%, var(--bg) 58%);
+      background: radial-gradient(circle at 15% 0%, #3b2378 0%, transparent 45%), radial-gradient(circle at 100% 30%, #14345c 0%, transparent 40%), var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       padding: 16px 14px 40px;
     }
     .wrap { max-width: 540px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .card, .hero-card, .stat-box {
+      background: linear-gradient(160deg, rgba(48,40,80,.85), rgba(25,21,42,.92));
+      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.1);
       border-radius: 24px;
       padding: 18px;
       margin-bottom: 14px;
@@ -57,6 +59,9 @@
     }
     .input:focus, .select:focus { border-color: var(--purple); }
 
+    .btn, .option, .bar-btn { transition: transform .15s, border-color .15s, filter .15s; }
+    .btn:hover, .option:hover:not(:disabled), .bar-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+
     .btn {
       width: 100%;
       border: 1px solid var(--border);
@@ -69,7 +74,8 @@
       cursor: pointer;
     }
     .btn.primary {
-      background: var(--purple);
+      background: linear-gradient(135deg, #c4b5fd, #8b6cf0);
+      box-shadow: 0 6px 18px rgba(139,108,240,.35);
       color: #161128;
       border-color: transparent;
       font-weight: 800;
@@ -147,21 +153,19 @@
     .top-tab.active { background: var(--purple); color: #171229; }
 
     .hero-card {
-      background: var(--purple);
-      color: #171229;
       border-radius: 28px;
       padding: 24px 18px;
       text-align: center;
       margin-bottom: 12px;
     }
-    .hero-title { font-size: 2.1rem; font-weight: 900; margin-top: 10px; }
-    .hero-sub {
-      margin: 8px auto 0;
-      max-width: 390px;
-      color: rgba(23, 18, 41, 0.88);
-      font-size: 1rem;
-      font-weight: 600;
-      line-height: 1.5;
+    .hero-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #f3bd2d, #c4b5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .three-bars {
@@ -184,8 +188,6 @@
     .bar-btn.gold-bar { border-color: rgba(243, 189, 45, 0.55); color: var(--gold); }
 
     .stat-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
       border-radius: 22px;
       padding: 16px 10px;
       text-align: center;
@@ -198,7 +200,7 @@
     .sec-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 16px;
       text-align: right;
       cursor: pointer;
@@ -211,8 +213,8 @@
     .sec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sec-title { font-size: 1.08rem; font-weight: 800; }
     .sec-count { margin-top: 14px; font-size: 0.92rem; color: var(--muted); }
-    .meter { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-    .meter > i { display: block; height: 100%; width: 0%; background: var(--purple); }
+    .meter { height: 8px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 10px; }
+    .meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f3bd2d, #34d399); }
 
     .option {
       width: 100%;
@@ -261,6 +263,152 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* ===== مسار أبراج الرياض التصاعدي (Riyadh Towers Ascent) ===== */
+    .riyadh-skyline-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b1026 0%, #1a1535 55%, #24193c 100%);
+      border: 1.5px solid rgba(243, 189, 45, 0.35);
+      border-radius: 26px;
+      padding: 18px 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .skyline-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.38;
+      z-index: 0;
+    }
+    .skyline-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .skyline-summit-banner {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, rgba(243,189,45,0.18), rgba(155,132,243,0.22), rgba(243,189,45,0.18));
+      border: 1px solid rgba(243,189,45,0.45);
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fde68a;
+    }
+    .riyadh-roadmap {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 64px;
+      gap: 12px;
+    }
+    .riyadh-steps {
+      display: flex;
+      flex-direction: column-reverse; /* الصعود من الأسفل إلى قمة البرج */
+      gap: 12px;
+    }
+    .riyadh-step-card {
+      background: rgba(18, 15, 34, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 13px 14px;
+      transition: all 0.25s ease;
+    }
+    .riyadh-step-card.active {
+      border: 1.5px solid var(--gold);
+      background: rgba(34, 26, 58, 0.94);
+      box-shadow: 0 0 24px rgba(243, 189, 45, 0.22);
+    }
+    .riyadh-step-card.done {
+      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(16, 42, 38, 0.78);
+    }
+    .tower-shaft {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+    }
+    /* هيكل برج مضيء */
+    .tower-shaft::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(243,189,45,0.35), rgba(155,132,243,0.18));
+      border: 1px solid rgba(243, 189, 45, 0.35);
+    }
+    .tower-floor-node {
+      position: relative;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #131024;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+    }
+    .tower-floor-node.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 18px rgba(243, 189, 45, 0.45);
+    }
+    .tower-floor-node.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #072018;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+    }
+    .tower-climber {
+      position: absolute;
+      top: -24px;
+      font-size: 1.35rem;
+      animation: climberFloat 1.3s ease-in-out infinite;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));
+      pointer-events: none;
+    }
+    @keyframes climberFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .quick-check-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .quick-check-btn.checked {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #082018;
     }
 
     .cal-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-bottom: 10px; }
@@ -343,78 +491,34 @@
       overflow: auto;
     }
 
-    /* الواجهة الجديدة + المسار التفاعلي والإشعارات */
-    * { font-family: 'Tajawal', system-ui, sans-serif; }
-    body { background: radial-gradient(circle at 15% 0%, #3b2378 0%, transparent 45%), radial-gradient(circle at 100% 30%, #14345c 0%, transparent 40%), var(--bg); background-attachment: fixed; }
-    .card, .hero-card, .stat-box { background: linear-gradient(160deg, rgba(48,40,80,.85), rgba(25,21,42,.92)); box-shadow: 0 10px 30px rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
-    .hero-title { background: linear-gradient(90deg, #f3bd2d, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .btn, .option, .bar-btn { transition: transform .15s, border-color .15s, filter .15s; }
-    .btn:hover, .option:hover:not(:disabled), .bar-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
-    .btn.primary { background: linear-gradient(135deg, #c4b5fd, #8b6cf0); box-shadow: 0 6px 18px rgba(139,108,240,.35); }
-    #sectionsGrid > * { border-radius: 20px; }
-    .meter { height: 8px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 10px; }
-    .meter i { display: block; height: 100%; background: linear-gradient(90deg, #f3bd2d, #34d399); }
-    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .btn, .option, .bar-btn { transition: none; } }
-
-    .roadmap-wrap {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 56px;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .roadmap-steps { display: flex; flex-direction: column; gap: 10px; }
-    .roadmap-step {
-      background: linear-gradient(145deg, rgba(36,31,56,.92), rgba(20,17,34,.95));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px 14px;
-      cursor: pointer;
-      transition: .2s;
-    }
-    .roadmap-step.active { border-color: var(--gold); box-shadow: 0 0 18px rgba(243,189,45,.18); }
-    .roadmap-step.done { border-color: rgba(52,211,153,.55); }
-    .roadmap-rail {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-around;
-      padding: 6px 0;
-    }
-    .roadmap-rail::before {
-      content: '';
-      position: absolute;
-      top: 12px; bottom: 12px; width: 4px;
-      border-radius: 999px;
-      background: repeating-linear-gradient(to bottom, rgba(243,189,45,.55) 0 10px, transparent 10px 18px);
-    }
-    .rail-node {
-      position: relative; z-index: 2;
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #141122; border: 2px solid rgba(255,255,255,.22);
-      display: grid; place-items: center; font-weight: 900; font-size: 0.85rem;
-    }
-    .rail-node.active { border-color: var(--gold); color: var(--gold); }
-    .rail-node.done { background: var(--ok); border-color: var(--ok); color: #0c1f17; }
-    .pixel-runner {
-      position: absolute; top: -22px; font-size: 1.25rem;
-      animation: runnerBob 1.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes runnerBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
-
     .maestro-toast {
-      position: fixed; bottom: 18px; left: 18px; right: 18px; max-width: 460px; margin: 0 auto;
-      background: rgba(24,20,42,.96); border: 1.5px solid var(--gold); border-radius: 18px;
-      padding: 12px 14px; z-index: 150; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 14px 36px rgba(0,0,0,.55); transform: translateY(140%); opacity: 0; transition: .3s;
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(20, 16, 38, 0.97);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 13px 15px;
+      z-index: 150;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.6);
+      transform: translateY(150%);
+      opacity: 0;
+      transition: .3s;
     }
     .maestro-toast.show { transform: translateY(0); opacity: 1; }
 
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .btn, .option, .bar-btn { transition: none; } }
+
     body.light { --bg:#f4f2fb; --panel:#fff; --panel-2:#ece8fa; --text:#1c1733; --muted:#585074; --border:rgba(30,20,70,.14); --gold:#8a6100; background:var(--bg); }
-    body.light :is(.card,.hero-card,.stat-box,.sec-card,.option,.bar-btn,.input,.select,.roadmap-step) { background:#fff; color:var(--text); }
+    body.light :is(.card,.hero-card,.stat-box,.sec-card,.option,.bar-btn,.input,.select) { background:#fff; color:var(--text); }
     body.light .option.ok { background:#c9f2df; } body.light .option.bad { background:#fbd5d5; }
     body.big { zoom:1.15; }
   </style>
@@ -503,7 +607,7 @@
 
       <div class="top-bar">
         <button id="tabTrain" class="top-tab active" type="button">🧮 تدرّب</button>
-        <button id="tabPlan" class="top-tab" type="button">📅 جدولي</button>
+        <button id="tabPlan" class="top-tab" type="button">🏙️ جدولي</button>
         <button id="tabMistakes" class="top-tab" type="button">❌ أخطائي</button>
         <button id="tabLeader" class="top-tab" type="button">🔥 الصدارة</button>
       </div>
@@ -559,6 +663,48 @@
       </div>
 
       <div id="planView" class="hidden">
+        <!-- مسار أبراج الرياض التصاعدي -->
+        <div class="riyadh-skyline-card">
+          <!-- رسم هندسي لأفق أبراج الرياض (المملكة + الفيصلية + أبراج المالية) -->
+          <svg class="skyline-bg-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice">
+            <defs>
+              <linearGradient id="towerGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3bd2d" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#9b84f3" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+            <!-- برج المملكة بقوسه الشهير -->
+            <path d="M165 320 L175 55 L192 55 L196 92 Q205 108 214 92 L218 55 L235 55 L245 320 Z" fill="url(#towerGrad)"/>
+            <rect x="190" y="58" width="30" height="5" rx="2" fill="#f3bd2d"/>
+            <!-- برج الفيصلية الهرمي بكرته الذهبية -->
+            <polygon points="75,320 100,95 125,320" fill="url(#towerGrad)"/>
+            <circle cx="100" cy="135" r="7" fill="#f3bd2d"/>
+            <!-- أبراج مركز الملك عبدالله المالي (KAFD) -->
+            <polygon points="275,320 282,115 312,130 318,320" fill="url(#towerGrad)"/>
+            <polygon points="325,320 330,145 358,135 365,320" fill="url(#towerGrad)"/>
+            <rect x="30" y="185" width="32" height="135" rx="4" fill="url(#towerGrad)"/>
+            <!-- نجوم خفيفة -->
+            <circle cx="50" cy="40" r="1.5" fill="#fde68a"/>
+            <circle cx="140" cy="30" r="2" fill="#fde68a"/>
+            <circle cx="310" cy="45" r="1.5" fill="#fde68a"/>
+            <circle cx="360" cy="70" r="2" fill="#fde68a"/>
+          </svg>
+
+          <div class="skyline-header">
+            <div>
+              <h3 style="font-size:1.18rem;">🏙️ صعود أبراج الرياض</h3>
+              <p style="font-size:0.82rem;margin-top:2px;">اصعد دور بعد دور نحو قمة المملكة (+95 بإذن الله)</p>
+            </div>
+            <span id="roadmapStreakPill" class="streak-badge">0🔥</span>
+          </div>
+
+          <div class="skyline-summit-banner">
+            👑 القمة: جسر برج المملكة — يوم الاختبار
+          </div>
+
+          <div id="roadmapContainer" class="riyadh-roadmap"></div>
+        </div>
+
         <div class="card">
           <div class="row" style="justify-content:space-between;">
             <h2>جدولي الذكي</h2>
@@ -594,15 +740,6 @@
 
           <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
           <div id="planMetaBox" class="notice"></div>
-        </div>
-
-        <!-- مسار الخطة التفاعلي -->
-        <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-            <h3>🗺️ مسار الخطة والستريك</h3>
-            <span id="roadmapStreakPill" class="streak-badge">0🔥</span>
-          </div>
-          <div id="roadmapContainer" class="roadmap-wrap"></div>
         </div>
 
         <div class="card">
@@ -676,7 +813,7 @@
   </div>
 
   <div id="maestroToast" class="maestro-toast" role="status" aria-live="polite">
-    <div id="maestroToastText" style="font-size:0.88rem;font-weight:700;"></div>
+    <div id="maestroToastText" style="font-size:0.86rem;font-weight:700;line-height:1.5;"></div>
     <button class="mini-btn" type="button" onclick="document.getElementById('maestroToast').classList.remove('show')">إغلاق</button>
   </div>
 
@@ -924,8 +1061,11 @@
       document.getElementById('maestroToastText').textContent = text;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 4500);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 5500);
     }
+
+    const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     async function sendExternalNotification(title, body) {
       showToast(`${title} — ${body}`);
@@ -936,7 +1076,14 @@
     }
 
     async function enableExternalNotifications() {
-      if (!('Notification' in window)) return showToast('المتصفح لا يدعم الإشعارات الخارجية.');
+      if (isIOS() && !isStandalone()) {
+        showToast('في الآيفون: اضغط زر المشاركة (⬆️) في الأسفل ثم «إضافة إلى الصفحة الرئيسية»، وبعدها فعّل الإشعارات لتصلك على شاشة القفل.');
+        return;
+      }
+      if (!('Notification' in window)) {
+        showToast('المتصفح الحالي لا يدعم إشعارات النظام؛ تم تفعيل التنبيهات الذكية داخل المايسترو.');
+        return;
+      }
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
         await sendExternalNotification('مايسترو للقدرات 🔔', 'تم تفعيل الإشعارات الخارجية لتذكيرك بمهامك.');
@@ -1183,7 +1330,7 @@
       document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
       document.getElementById('mistakesView').classList.toggle('hidden', tab !== 'mistakes');
       document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
-      if (tab === 'plan') { renderPlanUI(); renderRoadmap(); renderCalendar(); }
+      if (tab === 'plan') { renderPlanUI(); renderRiyadhRoadmap(); renderCalendar(); }
       if (tab === 'mistakes') renderMistakes();
       if (tab === 'leader') { syncLeaderboardProfile().finally(renderLeaderboard); }
       saveState();
@@ -1231,7 +1378,7 @@
         cursor = nextCursor;
       }
       state.tasksByDate = tasksByDate;
-      saveState(); syncLeaderboardProfile(); renderPlanUI(); renderRoadmap(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
+      saveState(); syncLeaderboardProfile(); renderPlanUI(); renderRiyadhRoadmap(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
     }
     document.getElementById('buildPlanBtn').onclick = buildSmartPlan;
 
@@ -1246,40 +1393,76 @@
       document.getElementById('planMetaBox').innerHTML = `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${Math.max(1, Math.ceil(state.planUnitCount / daysLeft))} ${state.planUnitType}/يوم`;
     }
 
-    function renderRoadmap() {
+    const LANDMARKS = [
+      'الدور 1 · ساحة البوليفارد',
+      'الدور 2 · حي السفارات',
+      'الدور 3 · مركز الملك عبدالله المالي',
+      'الدور 4 · برج مجدول الملتوي',
+      'الدور 5 · قبة برج الفيصلية',
+      'الدور 6 · إطلالة برج المملكة'
+    ];
+
+    window.toggleDayAllTasks = (e, dateKey) => {
+      e.stopPropagation();
+      const tasks = state.tasksByDate[dateKey] || [];
+      if (!tasks.length) return;
+      const targetState = !tasks.every(t => t.done);
+      tasks.forEach(t => (t.done = targetState));
+      saveState(); syncLeaderboardProfile(); renderMyTasks(); renderRiyadhRoadmap(); renderCalendar(); updateStats(); renderLeaderboard();
+      if (targetState) showToast('كفو! صعدت دور جديد في أبراج الرياض 🏙️🔥');
+    };
+
+    function renderRiyadhRoadmap() {
       const container = document.getElementById('roadmapContainer');
       if (!container) return;
       const streak = computeStreak();
       document.getElementById('roadmapStreakPill').textContent = `${streak}🔥`;
+
+      const countDays = Math.min(6, Math.max(4, getExamDaysRemaining()));
       const days = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < countDays; i++) {
         const dt = new Date(); dt.setDate(dt.getDate() + i);
         const key = toISO(dt);
         const tasks = state.tasksByDate[key] || [];
         const done = tasks.filter(t => t.done).length;
         const isDone = tasks.length > 0 && done === tasks.length;
-        days.push({ i, key, label: i === 0 ? 'اليوم' : dt.toLocaleDateString('ar-SA', { weekday: 'short', day: 'numeric' }), tasks, done, isDone });
+        const landmark = LANDMARKS[i] || `الدور ${i + 1}`;
+        days.push({
+          i, key, landmark,
+          dateLabel: i === 0 ? 'اليوم' : dt.toLocaleDateString('ar-SA', { weekday: 'short', day: 'numeric' }),
+          tasks, done, isDone
+        });
       }
-      let runnerPlaced = false;
+
+      let climberPlaced = false;
       const stepsHtml = days.map(d => `
-        <div class="roadmap-step ${d.i === 0 ? 'active' : ''} ${d.isDone ? 'done' : ''}" onclick="openDayModal('${d.key}')">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${d.label} · ${d.key}</strong>
-            <span class="counter-pill" style="background:rgba(0,0,0,.35);padding:2px 8px;border-radius:8px;font-size:.8rem;">${d.done} / ${d.tasks.length}</span>
+        <div class="riyadh-step-card ${d.i === 0 ? 'active' : ''} ${d.isDone ? 'done' : ''}" onclick="openDayModal('${d.key}')">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap;">
+            <div>
+              <div style="font-size:0.76rem;color:var(--gold);font-weight:800;">${d.landmark}</div>
+              <strong style="font-size:0.96rem;">${d.dateLabel} · ${d.key}</strong>
+            </div>
+            <div class="row" style="gap:6px;flex-wrap:nowrap;">
+              <span style="background:rgba(0,0,0,.4);padding:3px 8px;border-radius:8px;font-size:.78rem;font-weight:800;">${d.done}/${d.tasks.length}</span>
+              ${d.tasks.length ? `<button type="button" class="quick-check-btn ${d.isDone ? 'checked' : ''}" onclick="toggleDayAllTasks(event,'${d.key}')" title="إنجاز اليوم">✓</button>` : ''}
+            </div>
           </div>
-          <div style="margin-top:6px;font-size:.88rem;color:var(--muted);">
+          <div style="margin-top:6px;font-size:0.86rem;color:var(--muted);">
             ${d.tasks.length ? esc(d.tasks[0].title) : (state.restDays.includes(d.key) ? 'يوم راحة' : 'لا توجد مهام')}
           </div>
         </div>
       `).join('');
 
-      const railHtml = days.map(d => {
-        const showRunner = !runnerPlaced && !d.isDone;
-        if (showRunner) runnerPlaced = true;
-        return `<div class="rail-node ${d.isDone ? 'done' : (d.i === 0 ? 'active' : '')}">${showRunner ? '<span class="pixel-runner">🧗</span>' : ''}${d.isDone ? '✓' : d.i + 1}</div>`;
+      const shaftHtml = days.map(d => {
+        const showClimber = !climberPlaced && !d.isDone;
+        if (showClimber) climberPlaced = true;
+        return `<div class="tower-floor-node ${d.isDone ? 'done' : (d.i === 0 ? 'active' : '')}">
+          ${showClimber ? '<span class="tower-climber">🧗</span>' : ''}
+          ${d.isDone ? '★' : d.i + 1}
+        </div>`;
       }).join('');
 
-      container.innerHTML = `<div class="roadmap-steps">${stepsHtml}</div><div class="roadmap-rail">${railHtml}</div>`;
+      container.innerHTML = `<div class="riyadh-steps">${stepsHtml}</div><div class="tower-shaft">${shaftHtml}</div>`;
     }
 
     function computeStreak() {
@@ -1322,10 +1505,10 @@
 
     document.getElementById('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
     document.getElementById('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
-    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderRoadmap(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
+    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderRiyadhRoadmap(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
 
-    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderRoadmap(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
-    function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderRoadmap(); renderCalendar(); openDayModal(toDate); }
+    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderRiyadhRoadmap(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
+    function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderRiyadhRoadmap(); renderCalendar(); openDayModal(toDate); }
     window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
     window.dropTaskToDay = (e, toDate) => { e.preventDefault(); const raw = e.dataTransfer.getData('text/plain'); if (!raw) return; const { fromDate, taskId } = JSON.parse(raw); if (fromDate !== toDate) moveTask(fromDate, taskId, toDate); };
     window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
@@ -1555,7 +1738,7 @@
       document.getElementById('guestBanner').classList.toggle('hidden', !state.isGuest);
       document.getElementById('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email ? state.email.split('@')[0] : ''));
       applyExamSelection(state.exam || 'قدرات');
-      renderSections(); renderPlanUI(); renderRoadmap(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
+      renderSections(); renderPlanUI(); renderRiyadhRoadmap(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
       else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
