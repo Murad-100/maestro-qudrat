@@ -342,8 +342,8 @@
       max-height: 85vh;
       overflow: auto;
     }
-  
-    /* الواجهة الجديدة */
+
+    /* الواجهة الجديدة + المسار التفاعلي والإشعارات */
     * { font-family: 'Tajawal', system-ui, sans-serif; }
     body { background: radial-gradient(circle at 15% 0%, #3b2378 0%, transparent 45%), radial-gradient(circle at 100% 30%, #14345c 0%, transparent 40%), var(--bg); background-attachment: fixed; }
     .card, .hero-card, .stat-box { background: linear-gradient(160deg, rgba(48,40,80,.85), rgba(25,21,42,.92)); box-shadow: 0 10px 30px rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
@@ -356,9 +356,65 @@
     .meter i { display: block; height: 100%; background: linear-gradient(90deg, #f3bd2d, #34d399); }
     :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .btn, .option, .bar-btn { transition: none; } }
-  
+
+    .roadmap-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .roadmap-steps { display: flex; flex-direction: column; gap: 10px; }
+    .roadmap-step {
+      background: linear-gradient(145deg, rgba(36,31,56,.92), rgba(20,17,34,.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .roadmap-step.active { border-color: var(--gold); box-shadow: 0 0 18px rgba(243,189,45,.18); }
+    .roadmap-step.done { border-color: rgba(52,211,153,.55); }
+    .roadmap-rail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 0;
+    }
+    .roadmap-rail::before {
+      content: '';
+      position: absolute;
+      top: 12px; bottom: 12px; width: 4px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(to bottom, rgba(243,189,45,.55) 0 10px, transparent 10px 18px);
+    }
+    .rail-node {
+      position: relative; z-index: 2;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #141122; border: 2px solid rgba(255,255,255,.22);
+      display: grid; place-items: center; font-weight: 900; font-size: 0.85rem;
+    }
+    .rail-node.active { border-color: var(--gold); color: var(--gold); }
+    .rail-node.done { background: var(--ok); border-color: var(--ok); color: #0c1f17; }
+    .pixel-runner {
+      position: absolute; top: -22px; font-size: 1.25rem;
+      animation: runnerBob 1.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes runnerBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+    .maestro-toast {
+      position: fixed; bottom: 18px; left: 18px; right: 18px; max-width: 460px; margin: 0 auto;
+      background: rgba(24,20,42,.96); border: 1.5px solid var(--gold); border-radius: 18px;
+      padding: 12px 14px; z-index: 150; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.55); transform: translateY(140%); opacity: 0; transition: .3s;
+    }
+    .maestro-toast.show { transform: translateY(0); opacity: 1; }
+
     body.light { --bg:#f4f2fb; --panel:#fff; --panel-2:#ece8fa; --text:#1c1733; --muted:#585074; --border:rgba(30,20,70,.14); --gold:#8a6100; background:var(--bg); }
-    body.light :is(.card,.hero-card,.stat-box,.sec-card,.option,.bar-btn,.input,.select) { background:#fff; color:var(--text); }
+    body.light :is(.card,.hero-card,.stat-box,.sec-card,.option,.bar-btn,.input,.select,.roadmap-step) { background:#fff; color:var(--text); }
     body.light .option.ok { background:#c9f2df; } body.light .option.bad { background:#fbd5d5; }
     body.big { zoom:1.15; }
   </style>
@@ -493,11 +549,11 @@
           <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
         </div>
         <div id="analysisBox" class="card"></div>
-<button id="dailyBtn" class="btn" type="button" style="margin-bottom:8px;">🔥 تحدي اليوم (10 أسئلة)</button>
-<button id="placeBtn" class="btn" type="button" style="margin-bottom:8px;">🧭 حدد مستواك</button>
-<button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (صمّمه على كيفك)</button>
-<div class="row" style="flex-wrap:nowrap;margin-bottom:12px;"><button id="tabQuant" class="btn active" type="button">🧮 كمي</button><button id="tabVerbal" class="btn" type="button">📚 لفظي</button></div>
-<div id="sectionsGrid" class="grid-2"></div>
+        <button id="dailyBtn" class="btn" type="button" style="margin-bottom:8px;">🔥 تحدي اليوم (10 أسئلة)</button>
+        <button id="placeBtn" class="btn" type="button" style="margin-bottom:8px;">🧭 حدد مستواك</button>
+        <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (صمّمه على كيفك)</button>
+        <div class="row" style="flex-wrap:nowrap;margin-bottom:12px;"><button id="tabQuant" class="btn active" type="button">🧮 كمي</button><button id="tabVerbal" class="btn" type="button">📚 لفظي</button></div>
+        <div id="sectionsGrid" class="grid-2"></div>
 
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
@@ -508,6 +564,11 @@
             <h2>جدولي الذكي</h2>
             <button id="planExamDateBtn" class="gold-pill" type="button">بدون موعد</button>
             <input id="planExamDateInput" class="hidden" type="date" />
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="enableNotifyBtn" class="btn primary" style="flex:1;" type="button">🔔 تفعيل الإشعارات الخارجية</button>
+            <button id="testNotifyBtn" class="mini-btn" type="button">تجربة إشعار</button>
           </div>
 
           <label class="field-lbl">النوع</label>
@@ -533,6 +594,15 @@
 
           <button id="buildPlanBtn" class="btn primary" style="margin-top:14px;" type="button">ابنِ جدولي</button>
           <div id="planMetaBox" class="notice"></div>
+        </div>
+
+        <!-- مسار الخطة التفاعلي -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <h3>🗺️ مسار الخطة والستريك</h3>
+            <span id="roadmapStreakPill" class="streak-badge">0🔥</span>
+          </div>
+          <div id="roadmapContainer" class="roadmap-wrap"></div>
         </div>
 
         <div class="card">
@@ -603,6 +673,11 @@
       <button id="nextQBtn" class="btn primary hidden" style="margin-top:14px;" type="button">سؤال جديد غير مكرر</button>
       <button id="exitQBtn" class="btn" style="margin-top:10px;" type="button">العودة للأقسام</button>
     </section>
+  </div>
+
+  <div id="maestroToast" class="maestro-toast" role="status" aria-live="polite">
+    <div id="maestroToastText" style="font-size:0.88rem;font-weight:700;"></div>
+    <button class="mini-btn" type="button" onclick="document.getElementById('maestroToast').classList.remove('show')">إغلاق</button>
   </div>
 
   <div id="sourceModal" class="modal-bg">
@@ -700,7 +775,6 @@
       return { opts, ans: opts.indexOf(String(correct)) };
     };
 
-    // مولّد أسئلة واسع ومتنوع بدون تكرار
     const W = t => t.split(' ');
     const P = t => t.split('،').map(x => x.split(':'));
     const RELATIONS = [
@@ -718,7 +792,6 @@
     const ANT = P('الكرم:البخل،الشجاعة:الجبن،الصدق:الكذب،العسر:اليسر،الظاهر:الباطن،الإسهاب:الإيجاز،الوفاء:الغدر،التواضع:الكبر،الثراء:الفقر،الأمل:اليأس،النشاط:الخمول،الإقدام:الإحجام،القبول:الرفض،المدح:الذم،الوضوح:الغموض،الاتحاد:الفرقة');
     SYN.push(...P('اليم:البحر،الحبور:السرور،الأسى:الحزن،النجيب:الذكي،الوغى:الحرب،السنا:الضوء،الديجور:العتمة،الصمصام:السيف،القسورة:الأسد،الرمس:القبر،الوئام:الانسجام،الفطنة:النباهة،الشغف:الولع،الجلَد:الصبر،العتاب:اللوم،المهند:الصارم،الخِل:الصديق،الإملاق:العوز،الوصب:المرض،النصب:العناء'));
     ANT.push(...P('النور:الظلام،القوة:الضعف،السلم:الحرب،الربح:الخسارة،البداية:النهاية،الكثرة:القلة،الرطوبة:الجفاف،العلم:الجهل،الحضور:الغياب،السعة:الضيق،الصعود:الهبوط،الحلو:المر،الأمانة:الخيانة،البعد:القرب،الإسراف:التقتير،الحزم:التهاون،العدل:الجور،الرفق:العنف،التفاؤل:التشاؤم،الازدهار:الركود'));
-    // الإجابة الصحيحة أولًا
     const COMPLETE = ['من جدّ ....|وجد|نام|فقد|ندم','في التأني السلامة وفي العجلة ....|الندامة|الكرامة|الراحة|النجاة','العلم يرفع بيوتًا لا عماد لها، والجهل .... بيت العز والشرف|يهدم|يبني|يزين|يحمي','إذا كان الكلام من فضة فالسكوت من ....|ذهب|حديد|نحاس|خشب','الصديق وقت ....|الضيق|اللعب|السفر|النوم','الوقاية خير من ....|العلاج|الغذاء|الرياضة|الراحة','القراءة .... العقل كما يغذي الطعام الجسد|تغذي|ترهق|تحجب|تعطل','رغم .... الطريق، واصل المسافر رحلته|وعورة|سهولة|قصر|جمال','لا يُدرك النجاح بالتمني، وإنما بـ....|العمل|الانتظار|الحظ|الأحلام','كلما ازداد العالم علمًا ازداد ....|تواضعًا|غرورًا|جهلًا|كسلًا','ترشيد الاستهلاك يحفظ الموارد من ....|النفاد|الزيادة|النمو|التجدد','التعاون يجعل المهمة الصعبة ....|يسيرة|مستحيلة|معقدة|طويلة','من شبّ على شيء .... عليه|شاب|نام|ضحك|غاب','خير الكلام ما قلّ و....|دلّ|طال|ضلّ|ملّ','العقل السليم في الجسم ....|السليم|الضعيف|الخامل|المريض','لا تؤجل عمل اليوم إلى ....|الغد|الأمس|الصباح|البيت','من زرع ....|حصد|نام|خسر|هرب','الحاجة أمّ ....|الاختراع|الكسل|الراحة|النسيان','اتحاد الجهود يورث القوة، وتفرقها يورث ....|الضعف|العزة|النماء|الثبات','المطالعة المستمرة .... مدارك الإنسان|توسّع|تضيّق|تعطّل|تحجب','من كثر كلامه كثر ....|خطؤه|صمته|علمه|هدوؤه','الصبر مفتاح ....|الفرج|الضيق|التعب|الحزن','الأمانة .... صاحبها ثقة الناس|تمنح|تسلب|تنسي|تمنع','قليل دائم خير من كثير ....|منقطع|نافع|مستمر|ثابت','من استشار الناس .... عقولهم|شاركهم|خسر|جهل|ترك','لا خير في علم لا .... صاحبه|ينفع|يتعب|يسهر|يكتب','إتقان العمل دليل على .... صاحبه|إخلاص|إهمال|عجلة|ملل','الاعتذار عن الخطأ .... لا ضعف|شجاعة|خوف|تهرّب|غرور'];
     const CONTEXT = ['المجتهد يحصد ثمرة كسله في نهاية العام|كسله|المجتهد|ثمرة|العام','تشرق الشمس من الغرب كل صباح|الغرب|تشرق|الشمس|صباح','الصدق خلق ذميم يرفع قدر صاحبه|ذميم|الصدق|قدر|صاحبه','تساعد الرياضة على إضعاف الجسم وتنشيط الذهن|إضعاف|الرياضة|تنشيط|الذهن','يلجأ الناس إلى الظل هربًا من برودة الشمس|برودة|الظل|الناس|هربًا','الإسراف في الماء يؤدي إلى وفرته ونقص المخزون|وفرته|الإسراف|نقص|المخزون','القائد الحكيم يتسرع في دراسة الأمر قبل أن يقرر|يتسرع|الحكيم|دراسة|يقرر','كثرة السهر تمنح الإنسان التعب وقوة التركيز|قوة|السهر|التعب|الإنسان','المكتبة مكان هادئ يقصده الباحثون عن الضجيج والمعرفة|الضجيج|هادئ|الباحثون|المعرفة','زرع الفلاح البذور فحصد الندم قمحًا وفيرًا|الندم|الفلاح|البذور|وفيرًا','التلوث يحسّن صحة الإنسان ويضر بالبيئة|يحسّن|التلوث|يضر|البيئة','الكريم يمسك ماله عن المحتاج ويكرم ضيفه|يمسك|الكريم|المحتاج|ضيفه','الأمين يضيّع الأمانة ويؤديها إلى أهلها|يضيّع|الأمين|يؤديها|أهلها','الأشجار تنقي الهواء وتزيد من تلوث المدن|تزيد|الأشجار|تنقي|المدن','النوم المبكر يورث الجسم الإرهاق والنشاط|الإرهاق|النوم|المبكر|النشاط','العاقل يفكر بعد أن يتكلم حتى لا يندم|بعد|العاقل|يفكر|يندم','الحوار الهادئ يزيد الخلاف ويقرب وجهات النظر|يزيد|الحوار|الهادئ|يقرب','التخطيط الجيد سبب في ضياع الوقت وتحقيق الأهداف|ضياع|التخطيط|الجيد|الأهداف','العدل أساس الملك وسبب في خراب الأوطان|خراب|العدل|أساس|الأوطان','المتفائل يرى في كل محنة بابًا لليأس|لليأس|المتفائل|محنة|يرى','تحفظ اللقاحات الأطفال وتعرضهم للأمراض|تعرضهم|اللقاحات|تحفظ|الأطفال','الادخار يعين المرء على مواجهة الرخاء المفاجئ|الرخاء|الادخار|يعين|المفاجئ','الرفق في النصيحة ينفّر القلوب ويقربها|ينفّر|الرفق|النصيحة|يقربها','المثابر يستسلم أمام العقبات حتى يبلغ غايته|يستسلم|المثابر|العقبات|غايته'];
     const vPick = a => a[randInt(0, a.length - 1)];
@@ -765,7 +838,6 @@
       return Math.random() < 0.6 ? wideQuestion(secId) : baseQuestion(secId);
     }
 
-    // قوالب بأرقام واسعة عشان ما تتكرر الأسئلة
     function wideQuestion(id) {
       const make = (key, diff, q, right, wrong, exp) => ({ sig: `${id}-x-${key}`, diff, q, exp, ...buildOptions(right, wrong) });
       const a = randInt(2, 9), b = randInt(2, 11), k = randInt(2, 15);
@@ -794,183 +866,98 @@
     function baseQuestion(secId) {
       if (secId === 1) {
         const kind = randInt(0, 3);
-        if (kind === 0) {
-          const p = pick([5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 60, 75]);
-          const base = pick([20, 40, 50, 60, 80, 120, 160, 200, 240, 300, 400, 500]);
-          const val = (p * base) / 100;
-          const { opts, ans } = buildOptions(val, [val + 10, Math.max(1, val - 8), val * 2, val / 2]);
-          return { sig: `1-p-${p}-${base}`, diff: 'سهل', q: `${p}% من ${base} تساوي؟`, opts, ans, exp: `${p}/100 × ${base} = ${val}.` };
-        }
-        if (kind === 1) {
-          const oldP = pick([60, 80, 100, 120, 150, 200]);
-          const pct = pick([10, 20, 25, 50]);
-          const newP = oldP + (oldP * pct) / 100;
-          const { opts, ans } = buildOptions(`${pct}%`, [`${pct + 10}%`, `${Math.max(5, pct - 5)}%`, `${pct * 2}%`]);
-          return { sig: `1-inc-${oldP}-${newP}`, diff: 'متوسط', q: `ارتفع سعر منتج من ${oldP} إلى ${newP} ريال، ما نسبة الزيادة؟`, opts, ans, exp: `الفرق ${newP - oldP} ÷ ${oldP} × 100 = ${pct}%.` };
-        }
-        if (kind === 2) {
-          const pct = pick([10, 20, 25, 30]);
-          const finalVal = (100 - pct) * (100 + pct) / 100;
-          const drop = (100 - finalVal).toFixed(1).replace(/\.0$/, '');
-          const { opts, ans } = buildOptions(`نقص ${drop}%`, ['لم يتغير', `زيادة ${drop}%`, `نقص ${pct}%`]);
-          return { sig: `1-trick-${pct}`, diff: 'تريك', q: `خُصم ${pct}% من سعر سلعة ثم زيد ${pct}% على السعر الجديد، ماذا حدث؟`, opts, ans, exp: `التغير المتتالي لا يعود للأصل؛ الناتج ${finalVal}% أي نقص ${drop}%.` };
-        }
-        const pct = pick([20, 25, 40, 50]);
-        const part = pick([24, 30, 40, 50, 60, 80, 100]);
-        const total = Math.round((part * 100) / pct);
-        const { opts, ans } = buildOptions(total, [total + 40, Math.max(10, total - 30), part * 2]);
-        return { sig: `1-rev-${pct}-${part}`, diff: 'متوسط', q: `${pct}% من عدد يساوي ${part}، فما العدد؟`, opts, ans, exp: `العدد = ${part} ÷ (${pct}/100) = ${total}.` };
+        if (kind === 0) { const p = pick([5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 60, 75]); const base = pick([20, 40, 50, 60, 80, 120, 160, 200, 240, 300, 400, 500]); const val = (p * base) / 100; const { opts, ans } = buildOptions(val, [val + 10, Math.max(1, val - 8), val * 2, val / 2]); return { sig: `1-p-${p}-${base}`, diff: 'سهل', q: `${p}% من ${base} تساوي؟`, opts, ans, exp: `${p}/100 × ${base} = ${val}.` }; }
+        if (kind === 1) { const oldP = pick([60, 80, 100, 120, 150, 200]); const pct = pick([10, 20, 25, 50]); const newP = oldP + (oldP * pct) / 100; const { opts, ans } = buildOptions(`${pct}%`, [`${pct + 10}%`, `${Math.max(5, pct - 5)}%`, `${pct * 2}%`]); return { sig: `1-inc-${oldP}-${newP}`, diff: 'متوسط', q: `ارتفع سعر منتج من ${oldP} إلى ${newP} ريال، ما نسبة الزيادة؟`, opts, ans, exp: `الفرق ${newP - oldP} ÷ ${oldP} × 100 = ${pct}%.` }; }
+        if (kind === 2) { const pct = pick([10, 20, 25, 30]); const finalVal = (100 - pct) * (100 + pct) / 100; const drop = (100 - finalVal).toFixed(1).replace(/\.0$/, ''); const { opts, ans } = buildOptions(`نقص ${drop}%`, ['لم يتغير', `زيادة ${drop}%`, `نقص ${pct}%`]); return { sig: `1-trick-${pct}`, diff: 'تريك', q: `خُصم ${pct}% من سعر سلعة ثم زيد ${pct}% على السعر الجديد، ماذا حدث؟`, opts, ans, exp: `التغير المتتالي لا يعود للأصل؛ الناتج ${finalVal}% أي نقص ${drop}%.` }; }
+        const pct = pick([20, 25, 40, 50]); const part = pick([24, 30, 40, 50, 60, 80, 100]); const total = Math.round((part * 100) / pct); const { opts, ans } = buildOptions(total, [total + 40, Math.max(10, total - 30), part * 2]); return { sig: `1-rev-${pct}-${part}`, diff: 'متوسط', q: `${pct}% من عدد يساوي ${part}، فما العدد؟`, opts, ans, exp: `العدد = ${part} ÷ (${pct}/100) = ${total}.` };
       }
       if (secId === 2) {
         const kind = randInt(0, 2);
-        if (kind === 0) {
-          const a = randInt(2, 9), x = randInt(3, 15), b = randInt(2, 20);
-          const rhs = a * x + b;
-          const { opts, ans } = buildOptions(x, [x + 1, Math.max(1, x - 1), x + 3, rhs]);
-          return { sig: `2-lin-${a}-${b}-${x}`, diff: 'سهل', q: `إذا كان ${a}س + ${b} = ${rhs}، فما قيمة س؟`, opts, ans, exp: `${a}س = ${rhs - b} ⇒ س = ${x}.` };
-        }
-        if (kind === 1) {
-          const x = randInt(4, 12);
-          const { opts, ans } = buildOptions(x, [x * 2, x + 2, Math.max(1, x - 2)]);
-          return { sig: `2-sq-${x}`, diff: 'متوسط', q: `إذا كان س² − ${x * x} = 0 و س > 0، فما قيمة س؟`, opts, ans, exp: `س² = ${x * x} ⇒ س = ${x}.` };
-        }
-        const s = randInt(5, 12);
-        const { opts, ans } = buildOptions(s * s, [s * 2, s * 4, s * s + s]);
-        return { sig: `2-id-${s}`, diff: 'تريك', q: `إذا كان س + ص = ${s}، فما قيمة (س + ص)²؟`, opts, ans, exp: `تعويض مباشر: ${s}² = ${s * s}.` };
+        if (kind === 0) { const a = randInt(2, 9), x = randInt(3, 15), b = randInt(2, 20); const rhs = a * x + b; const { opts, ans } = buildOptions(x, [x + 1, Math.max(1, x - 1), x + 3, rhs]); return { sig: `2-lin-${a}-${b}-${x}`, diff: 'سهل', q: `إذا كان ${a}س + ${b} = ${rhs}، فما قيمة س؟`, opts, ans, exp: `${a}س = ${rhs - b} ⇒ س = ${x}.` }; }
+        if (kind === 1) { const x = randInt(4, 12); const { opts, ans } = buildOptions(x, [x * 2, x + 2, Math.max(1, x - 2)]); return { sig: `2-sq-${x}`, diff: 'متوسط', q: `إذا كان س² − ${x * x} = 0 و س > 0، فما قيمة س؟`, opts, ans, exp: `س² = ${x * x} ⇒ س = ${x}.` }; }
+        const s = randInt(5, 12); const { opts, ans } = buildOptions(s * s, [s * 2, s * 4, s * s + s]); return { sig: `2-id-${s}`, diff: 'تريك', q: `إذا كان س + ص = ${s}، فما قيمة (س + ص)²؟`, opts, ans, exp: `تعويض مباشر: ${s}² = ${s * s}.` };
       }
       if (secId === 3) {
         const kind = randInt(0, 2);
-        if (kind === 0) {
-          const v = pick([50, 60, 70, 80, 90, 100, 110, 120]);
-          const t = pick([1.5, 2, 2.5, 3, 4]);
-          const d = v * t;
-          const { opts, ans } = buildOptions(`${d} كم`, [`${d + 20} كم`, `${Math.max(10, d - 25)} كم`, `${v} كم`]);
-          return { sig: `3-dist-${v}-${t}`, diff: 'سهل', q: `سيارة تسير بسرعة ${v} كم/س لمدة ${t} ساعة، كم تقطع؟`, opts, ans, exp: `المسافة = ${v} × ${t} = ${d} كم.` };
-        }
-        if (kind === 1) {
-          const v1 = pick([40, 60, 80]), v2 = pick([60, 80, 120]);
-          const avg = ((2 * v1 * v2) / (v1 + v2)).toFixed(1).replace(/\.0$/, '');
-          const { opts, ans } = buildOptions(`${avg} كم/س`, [`${(v1 + v2) / 2} كم/س`, `${v1} كم/س`, `${v2} كم/س`]);
-          return { sig: `3-harm-${v1}-${v2}`, diff: 'تريك', q: `ذهاب بسرعة ${v1} كم/س وعودة بنفس المسافة بسرعة ${v2} كم/س، ما متوسط السرعة؟`, opts, ans, exp: `2×v1×v2 ÷ (v1+v2) = ${avg} كم/س.` };
-        }
-        const vSum = pick([100, 120, 150, 180]), h = pick([2, 3, 4]);
-        const dist = vSum * h;
-        const { opts, ans } = buildOptions(`${h} ساعات`, [`${h + 1} ساعات`, `${Math.max(1, h - 1)} ساعة`, `${h * 2} ساعات`]);
-        return { sig: `3-meet-${vSum}-${h}`, diff: 'صعب', q: `سيارتان متقابلتان مجموع سرعتيهما ${vSum} كم/س على مسافة ${dist} كم، متى تلتقيان؟`, opts, ans, exp: `الزمن = ${dist} ÷ ${vSum} = ${h} ساعات.` };
+        if (kind === 0) { const v = pick([50, 60, 70, 80, 90, 100, 110, 120]); const t = pick([1.5, 2, 2.5, 3, 4]); const d = v * t; const { opts, ans } = buildOptions(`${d} كم`, [`${d + 20} كم`, `${Math.max(10, d - 25)} كم`, `${v} كم`]); return { sig: `3-dist-${v}-${t}`, diff: 'سهل', q: `سيارة تسير بسرعة ${v} كم/س لمدة ${t} ساعة، كم تقطع؟`, opts, ans, exp: `المسافة = ${v} × ${t} = ${d} كم.` }; }
+        if (kind === 1) { const v1 = pick([40, 60, 80]), v2 = pick([60, 80, 120]); const avg = ((2 * v1 * v2) / (v1 + v2)).toFixed(1).replace(/\.0$/, ''); const { opts, ans } = buildOptions(`${avg} كم/س`, [`${(v1 + v2) / 2} كم/س`, `${v1} كم/س`, `${v2} كم/س`]); return { sig: `3-harm-${v1}-${v2}`, diff: 'تريك', q: `ذهاب بسرعة ${v1} كم/س وعودة بنفس المسافة بسرعة ${v2} كم/س، ما متوسط السرعة؟`, opts, ans, exp: `2×v1×v2 ÷ (v1+v2) = ${avg} كم/س.` }; }
+        const vSum = pick([100, 120, 150, 180]), h = pick([2, 3, 4]); const dist = vSum * h; const { opts, ans } = buildOptions(`${h} ساعات`, [`${h + 1} ساعات`, `${Math.max(1, h - 1)} ساعة`, `${h * 2} ساعات`]); return { sig: `3-meet-${vSum}-${h}`, diff: 'صعب', q: `سيارتان متقابلتان مجموع سرعتيهما ${vSum} كم/س على مسافة ${dist} كم، متى تلتقيان؟`, opts, ans, exp: `الزمن = ${dist} ÷ ${vSum} = ${h} ساعات.` };
       }
       if (secId === 4) {
         const kind = randInt(0, 2);
-        if (kind === 0) {
-          const side = randInt(4, 15);
-          const { opts, ans } = buildOptions(side * side, [side * 4, side * 2, side * side + 4]);
-          return { sig: `4-sq-${side}`, diff: 'سهل', q: `مربع محيطه ${side * 4} سم، ما مساحته؟`, opts, ans, exp: `الضلع = ${side}، المساحة = ${side}² = ${side * side}.` };
-        }
-        if (kind === 1) {
-          const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]);
-          const { opts, ans } = buildOptions(c, [a + b, c + 2, Math.abs(b - a)]);
-          return { sig: `4-pyt-${a}-${b}`, diff: 'متوسط', q: `مثلث قائم الزاوية ضلعاه ${a} و ${b}، ما طول وتره؟`, opts, ans, exp: `ثلاثية فيثاغورس: ${a}، ${b}، ${c}.` };
-        }
-        const ang = randInt(25, 130);
-        const { opts, ans } = buildOptions(`${180 - ang}°`, [`${90 - (ang % 90)}°`, `${ang}°`, `${360 - ang}°`]);
-        return { sig: `4-supp-${ang}`, diff: 'سهل', q: `زاويتان متكاملتان إحداهما ${ang}°، فما قياس الأخرى؟`, opts, ans, exp: `180 − ${ang} = ${180 - ang}°.` };
+        if (kind === 0) { const side = randInt(4, 15); const { opts, ans } = buildOptions(side * side, [side * 4, side * 2, side * side + 4]); return { sig: `4-sq-${side}`, diff: 'سهل', q: `مربع محيطه ${side * 4} سم، ما مساحته؟`, opts, ans, exp: `الضلع = ${side}، المساحة = ${side}² = ${side * side}.` }; }
+        if (kind === 1) { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); const { opts, ans } = buildOptions(c, [a + b, c + 2, Math.abs(b - a)]); return { sig: `4-pyt-${a}-${b}`, diff: 'متوسط', q: `مثلث قائم الزاوية ضلعاه ${a} و ${b}، ما طول وتره؟`, opts, ans, exp: `ثلاثية فيثاغورس: ${a}، ${b}، ${c}.` }; }
+        const ang = randInt(25, 130); const { opts, ans } = buildOptions(`${180 - ang}°`, [`${90 - (ang % 90)}°`, `${ang}°`, `${360 - ang}°`]); return { sig: `4-supp-${ang}`, diff: 'سهل', q: `زاويتان متكاملتان إحداهما ${ang}°، فما قياس الأخرى؟`, opts, ans, exp: `180 − ${ang} = ${180 - ang}°.` };
       }
       if (secId === 5) {
         const n = pick([3, 4, 5, 6]), avg = randInt(8, 25);
-        const kind = randInt(0, 1);
-        if (kind === 0) {
-          const sum = n * avg;
-          const { opts, ans } = buildOptions(sum, [sum + avg, Math.max(1, sum - avg), avg]);
-          return { sig: `5-sum-${n}-${avg}`, diff: 'سهل', q: `متوسط ${n} أعداد يساوي ${avg}، فما مجموعها؟`, opts, ans, exp: `المجموع = ${n} × ${avg} = ${sum}.` };
-        }
-        const add = randInt(2, 9);
-        const { opts, ans } = buildOptions(avg + add, [avg, avg * add, Math.max(1, avg - add)]);
-        return { sig: `5-shift-${avg}-${add}`, diff: 'تريك', q: `مجموعة متوسطها ${avg}، أضفنا ${add} إلى كل عدد فيها، كم يصبح المتوسط؟`, opts, ans, exp: `الجمع الثابت يضاف مباشرة للمتوسط: ${avg + add}.` };
+        if (randInt(0, 1) === 0) { const sum = n * avg; const { opts, ans } = buildOptions(sum, [sum + avg, Math.max(1, sum - avg), avg]); return { sig: `5-sum-${n}-${avg}`, diff: 'سهل', q: `متوسط ${n} أعداد يساوي ${avg}، فما مجموعها؟`, opts, ans, exp: `المجموع = ${n} × ${avg} = ${sum}.` }; }
+        const add = randInt(2, 9); const { opts, ans } = buildOptions(avg + add, [avg, avg * add, Math.max(1, avg - add)]); return { sig: `5-shift-${avg}-${add}`, diff: 'تريك', q: `مجموعة متوسطها ${avg}، أضفنا ${add} إلى كل عدد فيها، كم يصبح المتوسط؟`, opts, ans, exp: `الجمع الثابت يضاف مباشرة للمتوسط: ${avg + add}.` };
       }
       if (secId === 6) {
         const kind = randInt(0, 2);
-        if (kind === 0) {
-          const a1 = randInt(2, 12), d = randInt(3, 9);
-          const seq = [0, 1, 2, 3].map(i => a1 + i * d);
-          const next = a1 + 4 * d;
-          const { opts, ans } = buildOptions(next, [next + d, next - 2, next + 5]);
-          return { sig: `6-arith-${a1}-${d}`, diff: 'سهل', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الزيادة الثابتة +${d}.` };
-        }
-        if (kind === 1) {
-          const a1 = pick([2, 3, 5]), r = pick([2, 3]);
-          const seq = [0, 1, 2, 3].map(i => a1 * (r ** i));
-          const next = a1 * (r ** 4);
-          const { opts, ans } = buildOptions(next, [seq[3] + r, next * r, next - r]);
-          return { sig: `6-geo-${a1}-${r}`, diff: 'متوسط', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الضرب في ${r}.` };
-        }
-        const base = randInt(6, 12);
-        const seq = [base ** 2, (base - 1) ** 2, (base - 2) ** 2];
-        const next = (base - 3) ** 2;
-        const { opts, ans } = buildOptions(next, [seq[2] - base, next + 6, next - 4]);
-        return { sig: `6-sq-${base}`, diff: 'صعب', q: `أكمل المتتالية: ${seq.join('، ')}، __`, opts, ans, exp: `مربعات أعداد متناقصة: (${base - 3})² = ${next}.` };
+        if (kind === 0) { const a1 = randInt(2, 12), d = randInt(3, 9); const seq = [0, 1, 2, 3].map(i => a1 + i * d); const next = a1 + 4 * d; const { opts, ans } = buildOptions(next, [next + d, next - 2, next + 5]); return { sig: `6-arith-${a1}-${d}`, diff: 'سهل', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الزيادة الثابتة +${d}.` }; }
+        if (kind === 1) { const a1 = pick([2, 3, 5]), r = pick([2, 3]); const seq = [0, 1, 2, 3].map(i => a1 * (r ** i)); const next = a1 * (r ** 4); const { opts, ans } = buildOptions(next, [seq[3] + r, next * r, next - r]); return { sig: `6-geo-${a1}-${r}`, diff: 'متوسط', q: `الحد التالي في المتتالية ${seq.join('، ')} هو؟`, opts, ans, exp: `الضرب في ${r}.` }; }
+        const base = randInt(6, 12); const seq = [base ** 2, (base - 1) ** 2, (base - 2) ** 2]; const next = (base - 3) ** 2; const { opts, ans } = buildOptions(next, [seq[2] - base, next + 6, next - 4]); return { sig: `6-sq-${base}`, diff: 'صعب', q: `أكمل المتتالية: ${seq.join('، ')}، __`, opts, ans, exp: `مربعات أعداد متناقصة: (${base - 3})² = ${next}.` };
       }
-      if (secId === 7) {
-        const r1 = randInt(2, 5), r2 = randInt(3, 7), mult = randInt(3, 9);
-        const total = (r1 + r2) * mult, big = Math.max(r1, r2) * mult;
-        const { opts, ans } = buildOptions(big, [Math.min(r1, r2) * mult, total, big + mult]);
-        return { sig: `7-ratio-${r1}-${r2}-${mult}`, diff: 'متوسط', q: `نسبة عددين ${r1} : ${r2} ومجموعهما ${total}، ما قيمة العدد الأكبر؟`, opts, ans, exp: `الجزء = ${total} ÷ ${r1 + r2} = ${mult}، الأكبر = ${big}.` };
-      }
-      if (secId === 8) {
-        const cost = pick([100, 120, 160, 200, 250, 300, 400]);
-        const pct = pick([10, 15, 20, 25, 30]);
-        const isProfit = randInt(0, 1) === 0;
-        const price = isProfit ? cost + (cost * pct) / 100 : cost - (cost * pct) / 100;
-        const { opts, ans } = buildOptions(price, [cost, price + 20, Math.max(10, price - 15)]);
-        return { sig: `8-${isProfit ? 'p' : 'd'}-${cost}-${pct}`, diff: 'سهل', q: `سلعة بـ ${cost} ريال، ${isProfit ? 'ربح' : 'خصم'} ${pct}%، كم يصبح السعر؟`, opts, ans, exp: `${cost} × ${isProfit ? (100 + pct) / 100 : (100 - pct) / 100} = ${price}.` };
-      }
+      if (secId === 7) { const r1 = randInt(2, 5), r2 = randInt(3, 7), mult = randInt(3, 9); const total = (r1 + r2) * mult, big = Math.max(r1, r2) * mult; const { opts, ans } = buildOptions(big, [Math.min(r1, r2) * mult, total, big + mult]); return { sig: `7-ratio-${r1}-${r2}-${mult}`, diff: 'متوسط', q: `نسبة عددين ${r1} : ${r2} ومجموعهما ${total}، ما قيمة العدد الأكبر؟`, opts, ans, exp: `الجزء = ${total} ÷ ${r1 + r2} = ${mult}، الأكبر = ${big}.` }; }
+      if (secId === 8) { const cost = pick([100, 120, 160, 200, 250, 300, 400]); const pct = pick([10, 15, 20, 25, 30]); const isProfit = randInt(0, 1) === 0; const price = isProfit ? cost + (cost * pct) / 100 : cost - (cost * pct) / 100; const { opts, ans } = buildOptions(price, [cost, price + 20, Math.max(10, price - 15)]); return { sig: `8-${isProfit ? 'p' : 'd'}-${cost}-${pct}`, diff: 'سهل', q: `سلعة بـ ${cost} ريال، ${isProfit ? 'ربح' : 'خصم'} ${pct}%، كم يصبح السعر؟`, opts, ans, exp: `${cost} × ${isProfit ? (100 + pct) / 100 : (100 - pct) / 100} = ${price}.` }; }
       if (secId === 9) {
-        const mode = randInt(0, 2);
-        if (mode === 0) {
-          const p1 = pick([10, 20, 25]), b1 = pick([100, 200, 300]);
-          const p2 = pick([10, 20, 25]), b2 = pick([100, 200, 300]);
-          const v1 = (p1 * b1) / 100, v2 = (p2 * b2) / 100;
-          const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
-          const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
-          return { sig: `9-pct-${p1}-${b1}-${p2}-${b2}`, diff: 'تريك', q: `قارن بين (${p1}% من ${b1}) و (${p2}% من ${b2}):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
-        }
-        const a = randInt(2, 6), b = randInt(3, 8);
-        const v1 = a * b * 2, v2 = (a + b) * 3;
-        const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان';
-        const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']);
-        return { sig: `9-cmp-${a}-${b}`, diff: 'متوسط', q: `قارن بين (2 × ${a} × ${b}) و (3 × (${a} + ${b})):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
+        if (randInt(0, 2) === 0) { const p1 = pick([10, 20, 25]), b1 = pick([100, 200, 300]); const p2 = pick([10, 20, 25]), b2 = pick([100, 200, 300]); const v1 = (p1 * b1) / 100, v2 = (p2 * b2) / 100; const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان'; const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']); return { sig: `9-pct-${p1}-${b1}-${p2}-${b2}`, diff: 'تريك', q: `قارن بين (${p1}% من ${b1}) و (${p2}% من ${b2}):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` }; }
+        const a = randInt(2, 6), b = randInt(3, 8); const v1 = a * b * 2, v2 = (a + b) * 3; const ansText = v1 > v2 ? 'القيمة الأولى أكبر' : v2 > v1 ? 'القيمة الثانية أكبر' : 'متساويتان'; const { opts, ans } = buildOptions(ansText, ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'متساويتان', 'المعطيات غير كافية']); return { sig: `9-cmp-${a}-${b}`, diff: 'متوسط', q: `قارن بين (2 × ${a} × ${b}) و (3 × (${a} + ${b})):`, opts, ans, exp: `الأولى = ${v1}، الثانية = ${v2}.` };
       }
-      const red = randInt(2, 7), blue = randInt(3, 9), total = red + blue;
-      const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `${red}/${total + 2}`, `${red + 1}/${total}`]);
-      return { sig: `10-prob-${red}-${blue}`, diff: 'سهل', q: `كيس فيه ${red} كرات حمراء و ${blue} زرقاء، ما احتمال سحب كرة حمراء؟`, opts, ans, exp: `الاحتمال = ${red} ÷ ${total}.` };
+      const red = randInt(2, 7), blue = randInt(3, 9), total = red + blue; const { opts, ans } = buildOptions(`${red}/${total}`, [`${blue}/${total}`, `${red}/${blue}`, `${red}/${total + 2}`, `${red + 1}/${total}`]); return { sig: `10-prob-${red}-${blue}`, diff: 'سهل', q: `كيس فيه ${red} كرات حمراء و ${blue} زرقاء، ما احتمال سحب كرة حمراء؟`, opts, ans, exp: `الاحتمال = ${red} ÷ ${total}.` };
     }
 
     const state = {
-      screen: 'authScreen',
-      activeTab: 'train',
-      loggedIn: false,
-      isGuest: false,
-      displayName: '',
-      email: '',
-      phone: '',
-      exam: 'قدرات',
-      examDate: '',
-      mode: 'تدريب',
-      planType: 'تدريب',
-      planSource: 'المنصف',
-      planUnitType: 'أقسام',
-      planUnitCount: 10,
+      screen: 'authScreen', activeTab: 'train', loggedIn: false, isGuest: false,
+      displayName: '', email: '', phone: '', exam: 'قدرات', examDate: '', mode: 'تدريب',
+      planType: 'تدريب', planSource: 'المنصف', planUnitType: 'أقسام', planUnitCount: 10,
       solvedBySection: Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
-      correctTotal: 0,
-      attemptsTotal: 0,
-      activeSectionId: 1,
-      qIndex: 0,
-      seenSignatures: [],
-      currentQuestion: null,
-      reviewKey: null,
-      mistakes: [],
-      tasksByDate: {},
-      restDays: [],
-      viewMonth: todayISO().slice(0, 7)
+      correctTotal: 0, attemptsTotal: 0, activeSectionId: 1, qIndex: 0,
+      seenSignatures: [], currentQuestion: null, reviewKey: null, mistakes: [],
+      tasksByDate: {}, restDays: [], viewMonth: todayISO().slice(0, 7)
     };
+
+    function showToast(text) {
+      const el = document.getElementById('maestroToast');
+      document.getElementById('maestroToastText').textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 4500);
+    }
+
+    async function sendExternalNotification(title, body) {
+      showToast(`${title} — ${body}`);
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        try { new Notification(title, { body, tag: 'maestro-task-reminder' }); } catch {}
+      }
+    }
+
+    async function enableExternalNotifications() {
+      if (!('Notification' in window)) return showToast('المتصفح لا يدعم الإشعارات الخارجية.');
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        await sendExternalNotification('مايسترو للقدرات 🔔', 'تم تفعيل الإشعارات الخارجية لتذكيرك بمهامك.');
+      } else {
+        showToast('لم يتم السماح بالإشعارات من إعدادات المتصفح.');
+      }
+    }
+
+    function checkUnfinishedTasksReminder(force = false) {
+      const key = todayISO();
+      if (state.restDays.includes(key)) return;
+      const pending = (state.tasksByDate[key] || []).filter(t => !t.done);
+      if (!pending.length) return;
+      const last = Number(localStorage.getItem('maestro_last_notify_ts') || 0);
+      if (!force && Date.now() - last < 6 * 3600 * 1000) return;
+      localStorage.setItem('maestro_last_notify_ts', String(Date.now()));
+      sendExternalNotification('لا تقطع الستريك 🔥', `باقي عليك ${pending.length} مهمة لم تُنجز اليوم في المايسترو.`);
+    }
+
+    document.getElementById('enableNotifyBtn').onclick = enableExternalNotifications;
+    document.getElementById('testNotifyBtn').onclick = () => checkUnfinishedTasksReminder(true);
 
     function saveState() {
       const snap = snapshot();
@@ -987,10 +974,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed, {
-          solvedBySection: {
-            ...Object.fromEntries(SECTIONS.map(s => [s.id, 0])),
-            ...(parsed.solvedBySection || {})
-          },
+          solvedBySection: { ...Object.fromEntries(SECTIONS.map(s => [s.id, 0])), ...(parsed.solvedBySection || {}) },
           seenSignatures: Array.isArray(parsed.seenSignatures) ? parsed.seenSignatures : [],
           mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
         });
@@ -1085,15 +1069,13 @@
       if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
       userId = state.userId = user.id;
       Object.assign(state, { isGuest: false, loggedIn: true, phone: '', email: user.email, displayName: user.user_metadata?.display_name || user.user_metadata?.full_name?.split(' ')[0].slice(0, 20) || state.displayName });
-      if (error) return; // لا نرفع شيئًا فوق بيانات ما قدرنا نقرأها
+      if (error) return;
       if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
       lastSnap = snapshot(); cloudReady = true;
       await pushProgress();
     }
 
-    async function enter(user) {
-      await loadCloud(user); saveState(); syncUI(); show('examScreen');
-    }
+    async function enter(user) { await loadCloud(user); saveState(); syncUI(); show('examScreen'); }
 
     function askCode(email, type) {
       pending = { email, type };
@@ -1171,6 +1153,7 @@
       state.examDate = document.getElementById('examDate').value || state.examDate || '';
       if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
       state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
+      checkUnfinishedTasksReminder(false);
     };
     document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
@@ -1200,7 +1183,7 @@
       document.getElementById('planView').classList.toggle('hidden', tab !== 'plan');
       document.getElementById('mistakesView').classList.toggle('hidden', tab !== 'mistakes');
       document.getElementById('leaderView').classList.toggle('hidden', tab !== 'leader');
-      if (tab === 'plan') { renderPlanUI(); renderCalendar(); }
+      if (tab === 'plan') { renderPlanUI(); renderRoadmap(); renderCalendar(); }
       if (tab === 'mistakes') renderMistakes();
       if (tab === 'leader') { syncLeaderboardProfile().finally(renderLeaderboard); }
       saveState();
@@ -1248,7 +1231,7 @@
         cursor = nextCursor;
       }
       state.tasksByDate = tasksByDate;
-      saveState(); syncLeaderboardProfile(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
+      saveState(); syncLeaderboardProfile(); renderPlanUI(); renderRoadmap(); renderCalendar(); renderMyTasks(); renderLeaderboard(); updateStats();
     }
     document.getElementById('buildPlanBtn').onclick = buildSmartPlan;
 
@@ -1261,6 +1244,42 @@
       document.getElementById('planUnitType').value = state.planUnitType;
       document.getElementById('planUnitCount').value = state.planUnitCount;
       document.getElementById('planMetaBox').innerHTML = `النوع: ${state.planType} • المصدر: ${state.planSource}<br />المطلوب: ${state.planUnitCount} ${state.planUnitType} • المعدل: ${Math.max(1, Math.ceil(state.planUnitCount / daysLeft))} ${state.planUnitType}/يوم`;
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmapContainer');
+      if (!container) return;
+      const streak = computeStreak();
+      document.getElementById('roadmapStreakPill').textContent = `${streak}🔥`;
+      const days = [];
+      for (let i = 0; i < 6; i++) {
+        const dt = new Date(); dt.setDate(dt.getDate() + i);
+        const key = toISO(dt);
+        const tasks = state.tasksByDate[key] || [];
+        const done = tasks.filter(t => t.done).length;
+        const isDone = tasks.length > 0 && done === tasks.length;
+        days.push({ i, key, label: i === 0 ? 'اليوم' : dt.toLocaleDateString('ar-SA', { weekday: 'short', day: 'numeric' }), tasks, done, isDone });
+      }
+      let runnerPlaced = false;
+      const stepsHtml = days.map(d => `
+        <div class="roadmap-step ${d.i === 0 ? 'active' : ''} ${d.isDone ? 'done' : ''}" onclick="openDayModal('${d.key}')">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${d.label} · ${d.key}</strong>
+            <span class="counter-pill" style="background:rgba(0,0,0,.35);padding:2px 8px;border-radius:8px;font-size:.8rem;">${d.done} / ${d.tasks.length}</span>
+          </div>
+          <div style="margin-top:6px;font-size:.88rem;color:var(--muted);">
+            ${d.tasks.length ? esc(d.tasks[0].title) : (state.restDays.includes(d.key) ? 'يوم راحة' : 'لا توجد مهام')}
+          </div>
+        </div>
+      `).join('');
+
+      const railHtml = days.map(d => {
+        const showRunner = !runnerPlaced && !d.isDone;
+        if (showRunner) runnerPlaced = true;
+        return `<div class="rail-node ${d.isDone ? 'done' : (d.i === 0 ? 'active' : '')}">${showRunner ? '<span class="pixel-runner">🧗</span>' : ''}${d.isDone ? '✓' : d.i + 1}</div>`;
+      }).join('');
+
+      container.innerHTML = `<div class="roadmap-steps">${stepsHtml}</div><div class="roadmap-rail">${railHtml}</div>`;
     }
 
     function computeStreak() {
@@ -1282,7 +1301,7 @@
       const list = document.getElementById('myTasksList');
       if (state.restDays.includes(key)) { list.innerHTML = `<p>اليوم راحة في جدولك.</p>`; return; }
       if (!tasks.length) { list.innerHTML = `<p>لا توجد مهام لليوم؛ ابنِ جدولك من تبويب «جدولي».</p>`; return; }
-      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
+      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${esc(t.title)}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
     }
 
     function renderCalendar() {
@@ -1303,17 +1322,17 @@
 
     document.getElementById('prevMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m - 2, 15)).slice(0, 7); saveState(); renderCalendar(); };
     document.getElementById('nextMonthBtn').onclick = () => { const [y, m] = state.viewMonth.split('-').map(Number); state.viewMonth = toISO(new Date(y, m, 15)).slice(0, 7); saveState(); renderCalendar(); };
-    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
+    document.getElementById('restTodayBtn').onclick = () => { const k = todayISO(); state.restDays = state.restDays.includes(k) ? state.restDays.filter(x => x !== k) : [...state.restDays, k]; saveState(); syncLeaderboardProfile(); renderRoadmap(); renderCalendar(); renderMyTasks(); updateStats(); renderLeaderboard(); };
 
-    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
-    function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderCalendar(); openDayModal(toDate); }
+    window.toggleTaskDone = (dateKey, taskId) => { const item = (state.tasksByDate[dateKey] || []).find(t => t.id === taskId); if (item) item.done = !item.done; saveState(); syncLeaderboardProfile(); renderMyTasks(); renderRoadmap(); renderCalendar(); updateStats(); renderLeaderboard(); if (document.getElementById('dayModal').classList.contains('open')) openDayModal(dateKey); };
+    function moveTask(fromDate, taskId, toDate) { const src = state.tasksByDate[fromDate] || []; const idx = src.findIndex(t => t.id === taskId); if (idx === -1) return; const [task] = src.splice(idx, 1); state.tasksByDate[toDate] = state.tasksByDate[toDate] || []; state.tasksByDate[toDate].push(task); saveState(); renderMyTasks(); renderRoadmap(); renderCalendar(); openDayModal(toDate); }
     window.promptMoveTask = (fromDate, taskId) => { const target = prompt('انقل المهمة إلى تاريخ (YYYY-MM-DD):', todayISO()); if (target && /^\d{4}-\d{2}-\d{2}$/.test(target)) moveTask(fromDate, taskId, target); };
     window.dropTaskToDay = (e, toDate) => { e.preventDefault(); const raw = e.dataTransfer.getData('text/plain'); if (!raw) return; const { fromDate, taskId } = JSON.parse(raw); if (fromDate !== toDate) moveTask(fromDate, taskId, toDate); };
     window.closeDayModal = () => document.getElementById('dayModal').classList.remove('open');
     window.openDayModal = (dateKey) => {
       const tasks = state.tasksByDate[dateKey] || [];
       document.getElementById('dayModalTitle').textContent = `مهام ${dateKey}`;
-      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${esc(t.title)}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
       document.getElementById('dayModal').classList.add('open');
     };
 
@@ -1323,7 +1342,6 @@
       if (existing) { existing.wrongCount += 1; existing.step = 0; existing.due = 0; }
       else state.mistakes.unshift({ key, secId: sec.id, secName: sec.name, q: item.q, opts: item.opts, ans: item.ans, exp: item.exp, diff: item.diff, fig: item.fig, wrongCount: 1 });
     }
-    // مراجعة متباعدة: يرجع السؤال بعد يوم ثم 3 ثم 7، وبعدها ينحذف
     function resolveMistake(key) {
       const m = state.mistakes.find(x => x.key === key);
       if (!m) return;
@@ -1339,7 +1357,7 @@
       const topTopic = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0];
       pill.textContent = `أكثر موضوع: ${topTopic[0]}`;
       summary.textContent = `لديك ${state.mistakes.length} سؤال مسجل في الأخطاء (${topTopic[1]} محاولة خاطئة في ${topTopic[0]}).`;
-      list.innerHTML = [...state.mistakes].sort((a, b) => (a.due || 0) - (b.due || 0)).map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${m.secName}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة${m.due > Date.now() ? ` • مراجعته بعد ${Math.ceil((m.due - Date.now()) / 86400000)} يوم` : ' • راجعه اليوم'}</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${m.q}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
+      list.innerHTML = [...state.mistakes].sort((a, b) => (a.due || 0) - (b.due || 0)).map(m => `<div class="mistake-card"><div class="row" style="justify-content:space-between;"><span style="color:var(--purple);font-weight:800;">${esc(m.secName)}</span><span style="color:var(--err);font-weight:800;font-size:0.85rem;">أخطأت ${m.wrongCount} مرة${m.due > Date.now() ? ` • مراجعته بعد ${Math.ceil((m.due - Date.now()) / 86400000)} يوم` : ' • راجعه اليوم'}</span></div><div style="margin-top:8px;font-weight:700;line-height:1.5;">${esc(m.q)}</div><button class="btn primary" style="margin-top:10px;padding:10px;" type="button" onclick="retryMistake('${m.key}')">حل مرة ثانية</button></div>`).join('');
     }
 
     window.retryMistake = (key) => {
@@ -1396,10 +1414,8 @@
     }
 
     document.getElementById('resetSeenBtn').onclick = () => {
-      state.seenSignatures = [];
-      state.currentQuestion = null;
-      saveState();
-      alert('تم تصفير سجل عدم التكرار؛ ستظهر أسئلة جديدة بالكامل.');
+      state.seenSignatures = []; state.currentQuestion = null; saveState();
+      showToast('تم تصفير سجل عدم التكرار؛ ستظهر أسئلة جديدة بالكامل.');
     };
 
     function generateFreshNonRepeatingQuestion(secId) {
@@ -1409,9 +1425,7 @@
         q = generateQuestionForSection(secId);
         if (!seen.has(q.sig)) break;
       }
-      // خلصت أسئلة القسم: نبدأ دورة جديدة لهذا القسم فقط
       if (seen.has(q.sig)) state.seenSignatures = state.seenSignatures.filter(x => !x.startsWith(`${secId}-`));
-      // نسجل السؤال أول ما يظهر حتى لو ما انحل
       state.seenSignatures.push(q.sig);
       return q;
     }
@@ -1463,11 +1477,9 @@
           el('mQ').textContent = `س${n + 1} من ${qs.length}: ${item.q}`;
           el('mOpts').innerHTML = item.fig || '';
           item.opts.forEach((o, i) => {
-            const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'option'; btn.textContent = o;
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'option'; btn.textContent = o;
             btn.onclick = () => {
-              state.attemptsTotal++;
-              trackAnswer(item.sec.id, i === item.ans);
+              state.attemptsTotal++; trackAnswer(item.sec.id, i === item.ans);
               state.solvedBySection[item.sec.id] = Math.min(item.sec.count, (state.solvedBySection[item.sec.id] || 0) + 1);
               if (i === item.ans) { score++; state.correctTotal++; } else { wrong.push(item); recordMistake(item.sec, item); }
               n++; saveState(); draw();
@@ -1494,9 +1506,7 @@
     document.getElementById('dailyBtn').onclick = () => startMock({ count: 10, min: 10, shuffle: true });
 
     function startSection(secId) {
-      state.activeSectionId = secId;
-      state.qIndex = 0;
-      state.reviewKey = null;
+      state.activeSectionId = secId; state.qIndex = 0; state.reviewKey = null;
       state.currentQuestion = generateFreshNonRepeatingQuestion(secId);
       saveState(); show('quizScreen'); renderQ();
     }
@@ -1505,34 +1515,25 @@
       const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
       if (!state.currentQuestion) state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
       const item = state.currentQuestion;
-
       document.getElementById('quizMeta').textContent = `${sec.name} • ${state.mode}${state.reviewKey ? ' (إعادة حل)' : ''}`;
       document.getElementById('quizDiff').textContent = item.diff || 'متنوع';
       document.getElementById('quizProg').textContent = `غير مكرر: ${state.seenSignatures.length}`;
       document.getElementById('quizQ').textContent = `س${state.qIndex + 1}: ${item.q}`;
-
       const box = document.getElementById('quizOpts'), exp = document.getElementById('quizExplain'), nextBtn = document.getElementById('nextQBtn');
       box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
-
       if (item.fig) box.insertAdjacentHTML('beforeend', item.fig);
       const started = Date.now();
       item.opts.forEach((opt, i) => {
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'option'; btn.textContent = opt;
         btn.onclick = () => {
           box.querySelectorAll('.option').forEach(o => (o.disabled = true));
-          state.attemptsTotal++;
-          trackAnswer(sec.id, i === item.ans);
+          state.attemptsTotal++; trackAnswer(sec.id, i === item.ans);
           if (!state.reviewKey) {
             state.solvedBySection[sec.id] = Math.min(sec.count, (state.solvedBySection[sec.id] || 0) + 1);
             if (!state.seenSignatures.includes(item.sig)) state.seenSignatures.push(item.sig);
           }
-          if (i === item.ans) {
-            btn.classList.add('ok'); state.correctTotal++;
-            if (state.reviewKey) resolveMistake(state.reviewKey);
-          } else {
-            btn.classList.add('bad'); box.querySelectorAll('.option')[item.ans].classList.add('ok');
-            recordMistake(sec, item);
-          }
+          if (i === item.ans) { btn.classList.add('ok'); state.correctTotal++; if (state.reviewKey) resolveMistake(state.reviewKey); }
+          else { btn.classList.add('bad'); box.querySelectorAll('.option')[item.ans].classList.add('ok'); recordMistake(sec, item); }
           saveState(); updateStats(); renderMistakes();
           exp.textContent = `الشرح: ${item.exp} (وقتك ${Math.round((Date.now() - started) / 1000)} ثانية)`; exp.classList.remove('hidden'); nextBtn.classList.remove('hidden');
         };
@@ -1543,9 +1544,7 @@
     document.getElementById('nextQBtn').onclick = () => {
       if (state.reviewKey) { state.reviewKey = null; state.currentQuestion = null; saveState(); renderMistakes(); show('maestroScreen'); setTab('mistakes'); return; }
       const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
-      state.qIndex++;
-      state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
-      saveState(); renderQ();
+      state.qIndex++; state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id); saveState(); renderQ();
     };
     document.getElementById('exitQBtn').onclick = () => { state.reviewKey = null; state.currentQuestion = null; renderSections(); show('maestroScreen'); };
 
@@ -1556,7 +1555,7 @@
       document.getElementById('guestBanner').classList.toggle('hidden', !state.isGuest);
       document.getElementById('userPill').textContent = state.isGuest ? 'وضع زائر' : (state.displayName || (state.email ? state.email.split('@')[0] : ''));
       applyExamSelection(state.exam || 'قدرات');
-      renderSections(); renderPlanUI(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
+      renderSections(); renderPlanUI(); renderRoadmap(); renderCalendar(); renderMyTasks(); renderMistakes(); renderLeaderboard(); updateStats();
       setTab(state.activeTab || 'train');
       if (state.mode === 'تأسيس') setBar('barTasees', 'تأسيس', false);
       else if (state.mode === 'زبدة الكمي') setBar('barZubda', 'زبدة الكمي', false);
@@ -1587,8 +1586,7 @@
       clearTimeout(pushTimer); cloudReady = false;
       const { error } = await sb.rpc('delete_my_account');
       if (error) { e.target.textContent = 'تعذر الحذف'; return; }
-      await sb.auth.signOut({ scope: 'local' });
-      localStorage.removeItem(STORAGE_KEY); location.reload();
+      await sb.auth.signOut({ scope: 'local' }); localStorage.removeItem(STORAGE_KEY); location.reload();
     };
 
     $('barZubda').addEventListener('click', () => $('barPanel').insertAdjacentHTML('beforeend', '<hr><h3>زبدة اللفظي</h3><p><b>التناظر:</b> كوّن جملة تربط الكلمتين ثم طبقها على الخيارات بنفس الترتيب.</p><p><b>إكمال الجمل:</b> انتبه لأدوات الربط مثل «لكن» و«لذلك».</p><p><b>الخطأ السياقي:</b> دوّر الكلمة اللي تعكس معنى الجملة.</p><p><b>المقروء:</b> اقرأ السؤال أولًا، ولا تجاوب من معلوماتك الخارجية.</p>'));
@@ -1635,7 +1633,6 @@
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
       if (error) say('تعذر الدخول: ' + error.message);
     };
-    // إذا قوقل مفعّل في Supabase نخفي تسجيل الإيميل
     fetch(`${CONFIG.supabaseUrl}/auth/v1/settings`, { headers: { apikey: CONFIG.supabaseAnonKey } }).then(r => r.json()).then(c => {
       if (!c.external?.google) return;
       $('googleBtn').classList.remove('hidden');
@@ -1654,6 +1651,7 @@
       const c = location.hash.match(/^#c=(\d{1,9})$/); if (c) setTimeout(() => challenge(Number(c[1])), 300);
       if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
       else show(data.session ? 'examScreen' : 'authScreen', false);
+      if (state.loggedIn) checkUnfinishedTasksReminder(false);
     })();
   </script>
 </body>
