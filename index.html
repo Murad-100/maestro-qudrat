@@ -1927,7 +1927,8 @@
       finally { Math.random = real; }
     };
     const challenge = seed => startMock({ count: 10, min: 10, qs: seededQs(seed), link: `${location.origin}/#c=${seed}` });
-    addBtn($('dailyBtn'), '🤝 تحدي صديق', () => challenge(1 + Math.floor(Math.random() * 1e8)));
+    addBtn($('dailyBtn'), '🤝 تحدي الأصدقاء (أونلاين)', () => openRoom());
+    const r = location.hash.match(/^#r=(\d{5})$/); if (r) setTimeout(() => openRoom(r[1]), 300);
     addBtn($('dailyBtn'), '⚡ تحدي السرعة (دقيقة)', () => startMock({ count: 30, min: 1 }));
 
     const pref = k => { try { return localStorage.getItem(k) === '1'; } catch { return false; } };
@@ -1958,6 +1959,114 @@
       ['authSubmitBtn', 'forgotBtn'].forEach(id => $(id).classList.add('hidden'));
       const sub = $('googleBtn').closest('.card')?.querySelector('p'); if (sub) sub.textContent = 'ادخل بحساب قوقل، واسمك الأول يطلع في الصدارة.';
     }).catch(() => {});
+
+        // تحدي الأصدقاء أونلاين (Supabase Realtime)
+    function openRoom(invite = '') {
+      const pid = Math.random().toString(36).slice(2);
+      let ch, timer, host = false, playing = false, me = { name: state.displayName || '', score: 0, n: 0, done: false };
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:110;overflow:auto;padding:16px;background:var(--bg);';
+      box.innerHTML = '<div class="card" style="max-width:600px;margin:auto;"><h3>🤝 تحدي الأصدقاء</h3><div id="rBody"></div><div id="rPlayers"></div><button id="rExit" type="button" class="btn" style="margin-top:14px;">خروج</button></div>';
+      document.body.appendChild(box);
+      const el = id => box.querySelector('#' + id);
+      const leave = () => { clearInterval(timer); if (ch) sb.removeChannel(ch); box.remove(); };
+      el('rExit').onclick = leave;
+
+      const players = () => Object.values(ch.presenceState()).map(a => a[a.length - 1]);
+      const drawPlayers = () => {
+        const list = players().sort((a, b) => b.score - a.score || (a.secs || 1e9) - (b.secs || 1e9));
+        el('rPlayers').innerHTML = `<h4>اللاعبين (${list.length})</h4>` + list.map((p, i) => `<div class="lb-row"><div>#${i + 1} ${esc(p.name)}${p.host ? ' 👑' : ''}</div><div>${Number(p.score)} ✅ من ${Number(p.n)}${p.done ? ` · ${Number(p.secs)} ث 🏁` : ''}</div></div>`).join('');
+      };
+      const track = () => ch.track({ ...me, host });
+
+      el('rBody').innerHTML = `<label class="field-lbl">اسمك</label><input id="rName" class="input" maxlength="20">
+        <button id="rCreate" type="button" class="btn primary" style="margin-top:10px;">أنشئ غرفة</button>
+        <label class="field-lbl" style="margin-top:14px;">أو ادخل برمز</label><input id="rCode" class="input" inputmode="numeric" maxlength="5">
+        <button id="rJoin" type="button" class="btn" style="margin-top:10px;">دخول</button><p id="rMsg"></p>`;
+      el('rName').value = me.name; el('rCode').value = invite;
+
+      const connect = (code, asHost) => {
+        me.name = el('rName').value.trim().slice(0, 20);
+        if (me.name.length < 2 || !/^\d{5}$/.test(code)) { el('rMsg').textContent = 'اكتب اسمك، ورمز من 5 أرقام للدخول.'; return; }
+        host = asHost;
+        el('rMsg').textContent = 'جاري الاتصال...';
+        ch = sb.channel(`room-${code}`, { config: { presence: { key: pid }, broadcast: { self: true } } });
+        ch.on('presence', { event: 'sync' }, drawPlayers)
+          .on('broadcast', { event: 'start' }, ({ payload }) => play(payload))
+          .subscribe(status => {
+            if (status === 'SUBSCRIBED') { track(); if (!playing) lobby(code); }
+            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { const m = el('rMsg'); if (m) m.textContent = 'تعذر الاتصال، حاول مرة ثانية.'; }
+          });
+      };
+      el('rCreate').onclick = () => { if (!ch) connect(String(10000 + Math.floor(Math.random() * 90000)), true); };
+      el('rJoin').onclick = () => { if (!ch) connect(el('rCode').value.trim(), false); };
+
+      function lobby(code) {
+        const link = `${location.origin}/#r=${code}`;
+        el('rBody').innerHTML = `<h2 style="text-align:center;">${code}</h2><button id="rShare" type="button" class="btn">📤 ارسل رابط الدعوة</button>` + (host ? `
+          <div style="margin:10px 0;">${SECTIONS.map(x => `<label style="display:inline-block;margin:4px 8px;"><input type="checkbox" value="${x.id}" ${x.id === 1 || x.id === 11 ? 'checked' : ''}> ${x.name}</label>`).join('')}</div>
+          <label class="field-lbl">الصعوبة</label><select id="rDiff" class="select"><option value="">الكل</option><option>سهل</option><option>متوسط</option><option>صعب</option><option>تريك</option></select>
+          <label class="field-lbl">عدد الأسئلة</label><input id="rCount" class="input" type="number" min="1" max="50" value="10">
+          <label class="field-lbl">الوقت بالدقائق</label><input id="rMin" class="input" type="number" min="1" max="60" value="5">
+          <button id="rStart" type="button" class="btn primary" style="margin-top:10px;">ابدأ للجميع</button><p id="rMsg"></p>` : '<p>انتظر صاحب الغرفة يبدأ...</p>');
+        el('rShare').onclick = async () => { try { if (navigator.share) await navigator.share({ text: `تحداني في المايسترو 🔥 ${link}` }); else { await navigator.clipboard.writeText(link); el('rShare').textContent = 'انتسخ الرابط'; } } catch {} };
+        drawPlayers();
+        if (!host) return;
+        el('rStart').onclick = () => {
+          const ids = [...box.querySelectorAll('#rBody input:checked')].map(c => Number(c.value));
+          const diff = el('rDiff').value;
+          const count = Math.min(50, Math.max(1, Number(el('rCount').value) || 10));
+          const minutes = Math.min(60, Math.max(1, Number(el('rMin').value) || 5));
+          const qs = [], used = new Set();
+          for (let k = 0; ids.length && qs.length < count && k < 6000; k++) {
+            const q = generateQuestionForSection(ids[k % ids.length]);
+            if ((diff && q.diff !== diff) || used.has(q.sig)) continue;
+            used.add(q.sig); qs.push({ q: q.q, opts: q.opts, ans: q.ans, fig: q.fig });
+          }
+          if (!qs.length) { el('rMsg').textContent = 'ما فيه أسئلة بهالصعوبة في الأقسام المختارة، غيّر الاختيار.'; return; }
+          ch.send({ type: 'broadcast', event: 'start', payload: { code, qs, minutes } });
+        };
+      }
+
+      function play({ code, qs, minutes }) {
+        clearInterval(timer);
+        playing = true;
+        Object.assign(me, { score: 0, n: 0, done: false, secs: 0 }); track();
+        const began = Date.now();
+        el('rBody').innerHTML = '<div id="rTime"></div><h3 id="rQ"></h3><div id="rOpts"></div>';
+        const finish = () => {
+          clearInterval(timer);
+          me.done = true; me.secs = Math.round((Date.now() - began) / 1000); track();
+          el('rTime').textContent = ''; el('rQ').textContent = `خلصت! نتيجتك ${me.score} من ${qs.length}`; el('rOpts').innerHTML = '';
+          if (host) {
+            const again = document.createElement('button');
+            again.type = 'button'; again.className = 'btn primary'; again.textContent = 'جولة جديدة';
+            again.onclick = () => lobby(code);
+            el('rOpts').appendChild(again);
+          }
+        };
+        const draw = () => {
+          const item = qs[me.n];
+          if (!item) return finish();
+          el('rQ').textContent = `س${me.n + 1} من ${qs.length}: ${item.q}`;
+          el('rOpts').innerHTML = '';
+          if (item.fig) { // نعرض الرسم كصورة عشان ما يشتغل أي كود مرسل من لاعب
+            const img = document.createElement('img');
+            img.style.width = '100%';
+            img.src = 'data:image/svg+xml,' + encodeURIComponent(item.fig.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('currentColor', getComputedStyle(box).color));
+            el('rOpts').appendChild(img);
+          }
+          item.opts.forEach((o, i) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'option'; b.textContent = o;
+            b.onclick = () => { if (i === item.ans) me.score++; me.n++; track(); draw(); };
+            el('rOpts').appendChild(b);
+          });
+        };
+        const tick = () => { const left = Math.max(0, minutes * 60 - Math.round((Date.now() - began) / 1000)); el('rTime').textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if (!left) finish(); };
+        timer = setInterval(tick, 1000); tick(); draw();
+      }
+    }
 
     (async () => {
       loadState(); state.mode = 'تدريب'; state.planType = 'تدريب'; lastSnap = snapshot();
