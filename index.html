@@ -497,6 +497,15 @@
     body.light :is(.card,.hero-card,.stat-box,.sec-card,.option,.bar-btn,.input,.select) { background:#fff; color:var(--text); }
     body.light .option.ok { background:#c9f2df; } body.light .option.bad { background:#fbd5d5; }
     body.big { zoom:1.15; }
+  
+    .rcode { text-align:center; font-size:2.4rem; font-weight:800; letter-spacing:8px; color:var(--gold); border:2px dashed var(--gold); border-radius:18px; margin-bottom:10px; }
+    .chips { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .seg { display:flex; gap:6px; } .seg .chip { flex:1; }
+    .chip { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:12px 4px; border-radius:16px; border:1.5px solid var(--border); background:var(--panel-2); font-weight:700; text-align:center; cursor:pointer; transition:.15s; }
+    .chip b { font-size:1.5rem; }
+    .chip input { position:absolute; opacity:0; }
+    .chip:has(input:checked) { border-color:#c4b5fd; background:linear-gradient(135deg,#8b6cf0,#5b3fc4); color:#fff; box-shadow:0 6px 16px rgba(139,108,240,.4); }
+    .rsum { display:flex; flex-wrap:wrap; gap:6px; } .rsum span { padding:6px 12px; border-radius:99px; background:var(--panel-2); border:1px solid var(--border); }
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 </head>
@@ -1961,106 +1970,134 @@
       const sub = $('googleBtn').closest('.card')?.querySelector('p'); if (sub) sub.textContent = 'ادخل بحساب قوقل، واسمك الأول يطلع في الصدارة.';
     }).catch(() => {});
 
-        // تحدي الأصدقاء أونلاين (Supabase Realtime)
+    // تحدي الأصدقاء أونلاين: منشئ الغرفة هو المالك
     function openRoom(invite = '') {
       const pid = Math.random().toString(36).slice(2);
-      let ch, timer, cfg = { ids: [1, 11], diff: '', count: 10, minutes: 5 }, playing = false, me = { name: state.displayName || '', score: 0, n: 0, done: false };
+      let ch, timer, host = false, playing = false, drawn = false, preview = null;
+      const cfg = { ids: [1, 11], diff: '', count: 10, minutes: 5 };
+      const me = { id: pid, name: state.displayName || '', score: 0, n: 0, done: false };
+      const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
       const box = document.createElement('div');
       box.style.cssText = 'position:fixed;inset:0;z-index:110;overflow:auto;padding:16px;background:var(--bg);';
       box.innerHTML = '<div class="card" style="max-width:600px;margin:auto;"><h3>🤝 تحدي الأصدقاء</h3><div id="rBody"></div><div id="rPlayers"></div><button id="rExit" type="button" class="btn" style="margin-top:14px;">خروج</button></div>';
       document.body.appendChild(box);
       const el = id => box.querySelector('#' + id);
-      const leave = () => { clearInterval(timer); if (ch) sb.removeChannel(ch); box.remove(); };
+      const leave = () => { clearInterval(timer); if (ch) sb.removeChannel(ch); ch = null; box.remove(); };
       el('rExit').onclick = leave;
 
-      const players = () => Object.values(ch.presenceState()).map(a => a[a.length - 1]);
-      const drawPlayers = () => {
+      const players = () => ch ? Object.values(ch.presenceState()).map(a => a[a.length - 1]) : [];
+      const owner = () => players().find(p => p.host);
+      const fromOwner = from => from === owner()?.id;
+      const track = () => ch.track({ ...me, host, cfg: host ? cfg : null });
+      const send = (event, payload) => ch.send({ type: 'broadcast', event, payload: { ...payload, from: pid } });
+      const summary = c => `<div class="rsum">${SECTIONS.filter(x => c.ids.includes(x.id)).map(x => `<span>${x.icon} ${x.name}</span>`).join('')}<span>🎯 ${esc(c.diff || 'كل المستويات')}</span><span>❓ ${Number(c.count)} سؤال</span><span>⏱ ${Number(c.minutes)} دقيقة</span></div>`;
+
+      function sync() {
         const list = players().sort((a, b) => b.score - a.score || (a.secs || 1e9) - (b.secs || 1e9));
-        el('rPlayers').innerHTML = `<h4>اللاعبين (${list.length})</h4>` + list.map((p, i) => `<div class="lb-row"><div>#${i + 1} ${esc(p.name)}</div><div>${Number(p.score)} ✅ من ${Number(p.n)}${p.done ? ` · ${Number(p.secs)} ث 🏁` : ''}</div></div>`).join('');
-      };
-      const track = () => ch.track({ ...me });
+        el('rPlayers').innerHTML = `<h4>👥 اللاعبين (${list.length})</h4>` + list.map((p, i) => `<div class="lb-row"><div>#${i + 1} ${esc(p.name)} ${p.host ? '👑' : ''}</div><div>${Number(p.score)} ✅ من ${Number(p.n)}${p.done ? ` · ${Number(p.secs)} ث 🏁` : ''} ${host && p.id !== pid ? `<button type="button" class="btn" style="width:auto;padding:4px 10px;" data-kick="${esc(p.id)}">طرد</button>` : ''}</div></div>`).join('');
+        el('rPlayers').querySelectorAll('[data-kick]').forEach(b => { b.onclick = () => send('kick', { id: b.dataset.kick }); });
+        const view = el('rView');
+        if (view) view.innerHTML = owner() ? `<p>👑 ${esc(owner().name)} يجهز التحدي...</p>${summary(owner().cfg || cfg)}` : '<p>صاحب الغرفة مو موجود. انتظره، أو اخرج وأنشئ غرفة جديدة.</p>';
+      }
 
       el('rBody').innerHTML = `<label class="field-lbl">اسمك</label><input id="rName" class="input" maxlength="20">
-        <button id="rCreate" type="button" class="btn primary" style="margin-top:10px;">أنشئ غرفة</button>
-        <label class="field-lbl" style="margin-top:14px;">أو ادخل برمز</label><input id="rCode" class="input" inputmode="numeric" maxlength="5">
+        <button id="rCreate" type="button" class="btn primary" style="margin-top:10px;">👑 أنشئ غرفة (تكون المالك)</button>
+        <label class="field-lbl" style="margin-top:14px;">أو ادخل برمز صاحبك</label><input id="rCode" class="input" inputmode="numeric" maxlength="5">
         <button id="rJoin" type="button" class="btn" style="margin-top:10px;">دخول</button><p id="rMsg"></p>`;
       el('rName').value = me.name; el('rCode').value = invite;
 
-      const connect = code => {
+      function connect(code, create) {
+        if (ch) return;
         me.name = el('rName').value.trim().slice(0, 20);
         if (me.name.length < 2 || !/^\d{5}$/.test(code)) { el('rMsg').textContent = 'اكتب اسمك، ورمز من 5 أرقام للدخول.'; return; }
+        host = create || store('myRoom') === code; // المالك يرجع مالك لو أعاد الدخول
+        if (host) store('myRoom', code);
         el('rMsg').textContent = 'جاري الاتصال...';
         ch = sb.channel(`room-${code}`, { config: { presence: { key: pid }, broadcast: { self: true } } });
-        ch.on('presence', { event: 'sync' }, drawPlayers)
-          .on('broadcast', { event: 'start' }, ({ payload }) => play(payload))
-          .on('broadcast', { event: 'cfg' }, ({ payload }) => { cfg = payload; fill(); })
+        ch.on('presence', { event: 'sync' }, sync)
+          .on('broadcast', { event: 'start' }, ({ payload }) => { if (fromOwner(payload.from)) play(code, payload); })
+          .on('broadcast', { event: 'kick' }, ({ payload }) => {
+            if (payload.id !== pid || !fromOwner(payload.from)) return;
+            clearInterval(timer); sb.removeChannel(ch); ch = null;
+            el('rBody').innerHTML = '<p>طلعك صاحب الغرفة.</p>'; el('rPlayers').innerHTML = '';
+          })
           .subscribe(status => {
-            if (status === 'SUBSCRIBED') { track(); if (!playing) lobby(code); }
-            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { const m = el('rMsg'); if (m) m.textContent = 'تعذر الاتصال، حاول مرة ثانية.'; }
+            if (status !== 'SUBSCRIBED') return;
+            track();
+            if (!drawn) { drawn = true; lobby(code); }
           });
-      };
-      el('rCreate').onclick = () => { if (!ch) connect(String(10000 + Math.floor(Math.random() * 90000))); };
-      el('rJoin').onclick = () => { if (!ch) connect(el('rCode').value.trim()); };
+      }
+      el('rCreate').onclick = () => connect(String(10000 + Math.floor(Math.random() * 90000)), true);
+      el('rJoin').onclick = () => connect(el('rCode').value.trim(), false);
 
       function lobby(code) {
         const link = `${location.origin}/#r=${code}`;
-        el('rBody').innerHTML = `<h2 style="text-align:center;">${code}</h2><button id="rShare" type="button" class="btn">📤 ارسل رابط الدعوة</button>
-          <p>أي واحد فيكم يقدر يختار ويبدأ.</p>
-          <div style="margin:10px 0;">${SECTIONS.map(x => `<label style="display:inline-block;margin:4px 8px;"><input type="checkbox" value="${x.id}" > ${x.name}</label>`).join('')}</div>
-          <label class="field-lbl">الصعوبة</label><select id="rDiff" class="select"><option value="">الكل</option><option>سهل</option><option>متوسط</option><option>صعب</option><option>تريك</option></select>
-          <label class="field-lbl">عدد الأسئلة</label><input id="rCount" class="input" type="number" min="1" max="50" value="10">
-          <label class="field-lbl">الوقت بالدقائق</label><input id="rMin" class="input" type="number" min="1" max="60" value="5">
-          <button id="rStart" type="button" class="btn primary" style="margin-top:10px;">ابدأ للجميع</button><p id="rMsg"></p>`;
+        const chip = x => `<label class="chip"><input type="checkbox" value="${x.id}" ${cfg.ids.includes(x.id) ? 'checked' : ''}><b>${x.icon}</b>${x.name.replace('لفظي: ', '')}</label>`;
+        const verbal = x => x.id > 10 && x.id !== 17;
+        const pills = (name, values, unit) => `<div class="seg">${values.map(v => `<label class="chip"><input type="radio" name="${name}" value="${v}" ${String(cfg[name]) === String(v) ? 'checked' : ''}>${v === '' ? 'الكل' : v}${unit}</label>`).join('')}</div>`;
+        el('rBody').innerHTML = `<div class="rcode">${code}</div><button id="rShare" type="button" class="btn">📤 ارسل رابط الدعوة</button>` + (host ? `
+          <h4>🧮 الكمي</h4><div class="chips">${SECTIONS.filter(x => !verbal(x)).map(chip).join('')}</div>
+          <h4>📚 اللفظي</h4><div class="chips">${SECTIONS.filter(verbal).map(chip).join('')}</div>
+          <h4>🎯 الصعوبة</h4>${pills('diff', ['', 'سهل', 'متوسط', 'صعب', 'تريك'], '')}
+          <h4>❓ عدد الأسئلة</h4>${pills('count', [5, 10, 20, 30, 50], '')}
+          <h4>⏱ الوقت</h4>${pills('minutes', [1, 3, 5, 10, 20], ' د')}
+          <button id="rPrev" type="button" class="btn" style="margin-top:14px;">👀 معاينة الأسئلة وتعديلها</button><div id="rList"></div>
+          <button id="rStart" type="button" class="btn primary" style="margin-top:10px;">🚀 ابدأ للجميع</button><p id="rMsg"></p>` : '<div id="rView"></div>');
         el('rShare').onclick = async () => { try { if (navigator.share) await navigator.share({ text: `تحداني في المايسترو 🔥 ${link}` }); else { await navigator.clipboard.writeText(link); el('rShare').textContent = 'انتسخ الرابط'; } } catch {} };
-        drawPlayers(); fill();
-        box.querySelectorAll('#rBody input, #rDiff').forEach(c => { c.onchange = () => { cfg = read(); ch.send({ type: 'broadcast', event: 'cfg', payload: cfg }); }; });
+        sync();
+        if (!host) return;
+        el('rBody').onchange = () => {
+          const val = n => box.querySelector(`input[name=${n}]:checked`)?.value;
+          Object.assign(cfg, { ids: [...box.querySelectorAll('.chips input:checked')].map(c => Number(c.value)), diff: val('diff'), count: Number(val('count')), minutes: Number(val('minutes')) });
+          preview = null; el('rList').innerHTML = ''; track();
+        };
+        const make = used => {
+          for (let k = 0; cfg.ids.length && k < 3000; k++) {
+            const q = generateQuestionForSection(cfg.ids[Math.floor(Math.random() * cfg.ids.length)]);
+            if ((cfg.diff && q.diff !== cfg.diff) || used.has(q.sig)) continue;
+            used.add(q.sig); return { q: q.q, opts: q.opts, ans: q.ans, fig: q.fig };
+          }
+          return null;
+        };
+        let used = new Set();
+        const build = () => { used = new Set(); preview = []; while (preview.length < cfg.count) { const q = make(used); if (!q) break; preview.push(q); } };
+        const list = () => {
+          el('rList').innerHTML = preview.map((q, i) => `<div class="lb-row"><div>${i + 1}. ${esc(q.q)}<br><small>✅ ${esc(q.opts[q.ans])}</small></div><div><button type="button" class="btn" style="width:auto;" data-swap="${i}">🔄</button> <button type="button" class="btn" style="width:auto;" data-del="${i}">✖</button></div></div>`).join('');
+          el('rList').querySelectorAll('[data-swap]').forEach(b => { b.onclick = () => { const q = make(used); if (q) preview[b.dataset.swap] = q; list(); }; });
+          el('rList').querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { preview.splice(b.dataset.del, 1); list(); }; });
+        };
+        el('rPrev').onclick = () => { build(); list(); };
         el('rStart').onclick = () => {
           if (players().some(p => p.playing && !p.done)) { el('rMsg').textContent = 'فيه لاعب لسه يحل، انتظروه.'; return; }
-          const { ids, diff, count, minutes } = read();
-          const qs = [], used = new Set();
-          for (let k = 0; ids.length && qs.length < count && k < 6000; k++) {
-            const q = generateQuestionForSection(ids[k % ids.length]);
-            if ((diff && q.diff !== diff) || used.has(q.sig)) continue;
-            used.add(q.sig); qs.push({ q: q.q, opts: q.opts, ans: q.ans, fig: q.fig });
-          }
-          if (!qs.length) { el('rMsg').textContent = 'ما فيه أسئلة بهالصعوبة في الأقسام المختارة، غيّر الاختيار.'; return; }
-          ch.send({ type: 'broadcast', event: 'start', payload: { code, qs, minutes } });
+          if (!preview?.length) build();
+          if (!preview.length) { el('rMsg').textContent = 'ما فيه أسئلة بهالاختيار، اختر قسم أو مستوى ثاني.'; return; }
+          send('start', { qs: preview, minutes: cfg.minutes });
+          preview = null;
         };
       }
 
-      function read() {
-        return { ids: [...box.querySelectorAll('#rBody input:checked')].map(c => Number(c.value)), diff: el('rDiff').value,
-          count: Math.min(50, Math.max(1, Number(el('rCount').value) || 10)), minutes: Math.min(60, Math.max(1, Number(el('rMin').value) || 5)) };
-      }
-      function fill() {
-        if (!el('rDiff')) return;
-        box.querySelectorAll('#rBody input[type=checkbox]').forEach(c => { c.checked = cfg.ids.includes(Number(c.value)); });
-        el('rDiff').value = cfg.diff; el('rCount').value = cfg.count; el('rMin').value = cfg.minutes;
-      }
-
-      function play({ code, qs, minutes }) {
+      function play(code, { qs, minutes }) {
         clearInterval(timer);
         playing = true;
         Object.assign(me, { score: 0, n: 0, done: false, secs: 0, playing: true }); track();
         const began = Date.now();
+        el('rBody').onchange = null;
         el('rBody').innerHTML = '<div id="rTime"></div><h3 id="rQ"></h3><div id="rOpts"></div>';
         const finish = () => {
           clearInterval(timer);
           me.done = true; me.secs = Math.round((Date.now() - began) / 1000); track();
           el('rTime').textContent = ''; el('rQ').textContent = `خلصت! نتيجتك ${me.score} من ${qs.length}`; el('rOpts').innerHTML = '';
-          {
-            const again = document.createElement('button');
-            again.type = 'button'; again.className = 'btn primary'; again.textContent = 'جولة جديدة';
-            again.onclick = () => lobby(code);
-            el('rOpts').appendChild(again);
-          }
+          const back = document.createElement('button');
+          back.type = 'button'; back.className = 'btn primary'; back.textContent = host ? 'جولة جديدة' : 'رجوع للغرفة';
+          back.onclick = () => lobby(code);
+          el('rOpts').appendChild(back);
         };
         const draw = () => {
           const item = qs[me.n];
           if (!item) return finish();
           el('rQ').textContent = `س${me.n + 1} من ${qs.length}: ${item.q}`;
           el('rOpts').innerHTML = '';
-          if (item.fig) { // نعرض الرسم كصورة عشان ما يشتغل أي كود مرسل من لاعب
+          if (item.fig) { // نعرض الرسم كصورة عشان ما يشتغل أي كود مرسل
             const img = document.createElement('img');
             img.style.width = '100%';
             img.src = 'data:image/svg+xml,' + encodeURIComponent(item.fig.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('currentColor', getComputedStyle(box).color));
