@@ -1342,7 +1342,7 @@
       if (!Object.keys(state.tasksByDate).length) buildSmartPlan();
       state.activeTab = 'train'; saveState(); syncLeaderboardProfile(); syncUI(); show('maestroScreen');
     };
-    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
+    document.getElementById('backToAuthBtn').onclick = async () => { clearTimeout(pushTimer); await pushProgress(); await sb.auth.signOut(); document.getElementById('ownerBtn')?.remove(); userId = null; cloudReady = false; $('passwordInput').value = ''; state.loggedIn = false; state.isGuest = false; saveState(); show('authScreen'); };
     document.getElementById('backToExamBtn').onclick = () => show('examScreen');
 
     const barPanel = document.getElementById('barPanel');
@@ -2125,10 +2125,19 @@
     const WHATSAPP = '966570176496';
     let account = { admin: false, sub: null };
     const activePlan = () => account.sub && !account.sub.frozen && account.sub.days > 0 ? account.sub.plan : 'free';
+    function ownerButton() {
+      document.getElementById('ownerBtn')?.remove();
+      if (!account.admin || !userId) return;
+      const b = document.createElement('button');
+      b.id = 'ownerBtn'; b.type = 'button'; b.className = 'btn primary'; b.style.marginBottom = '10px'; b.textContent = '🛠️ لوحة المالك';
+      b.onclick = async () => { await showPlans(); showAdmin(document.getElementById('plansBox')); };
+      document.querySelector('.wrap').prepend(b);
+    }
     async function loadSub() {
       if (!userId) { account = { admin: false, sub: null }; return; }
       const { data, error } = await sb.rpc('my_sub');
       if (!error && data) account = data;
+      ownerButton();
       const s = account.sub;
       if (s && !s.frozen && s.days > 0 && s.days <= 7) banner('endBanner', `⏳ اشتراكك ينتهي بعد ${Number(s.days)} يوم`, () => showPlans());
       else document.getElementById('endBanner')?.remove();
@@ -2208,6 +2217,7 @@
       q('#aCode').onclick = async () => { const { data, error } = await sb.rpc('admin_new_code', { p_plan: q('#aPlan').value }); q('#aMsg').textContent = error ? 'تعذر التوليد' : data; };
     }
 
+    addBtn($('mockBtn'), '💬 تواصل معنا', () => { location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('السلام عليكم، عندي استفسار عن المايسترو')}`; });
     addBtn($('mockBtn'), '💎 الباقات', showPlans);
 
         // إحصائيات ومتابعة المعلم والبلاغات والإعلان (للمالك)
