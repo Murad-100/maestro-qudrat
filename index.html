@@ -1906,7 +1906,7 @@
 
     const privacy = document.createElement('div');
     privacy.className = 'card';
-    privacy.innerHTML = '<details><summary>الخصوصية</summary><p>نحفظ بريدك واسمك وتقدمك في التدريب، واسمك ونقاطك تظهر للجميع في الصدارة. بلاغات الأسئلة تنحفظ بدون اسمك. تقدر تحذف حسابك وبياناته من الزر.</p><button type="button" class="btn">حذف حسابي</button></details>';
+    privacy.innerHTML = '<details><summary>الخصوصية</summary><p>نحفظ بريدك واسمك وتقدمك في التدريب، واسمك ونقاطك تظهر للجميع في الصدارة. بلاغات الأسئلة تنحفظ بدون اسمك. ومعلم المنصة يشوف تقدم مشتركي الباقة الشاملة. تقدر تحذف حسابك وبياناته من الزر.</p><button type="button" class="btn">حذف حسابي</button></details>';
     document.querySelector('.wrap').appendChild(privacy);
     let armed = false;
     privacy.querySelector('button').onclick = async e => {
@@ -2129,6 +2129,9 @@
       if (!userId) { account = { admin: false, sub: null }; return; }
       const { data, error } = await sb.rpc('my_sub');
       if (!error && data) account = data;
+      const s = account.sub;
+      if (s && !s.frozen && s.days > 0 && s.days <= 7) banner('endBanner', `⏳ اشتراكك ينتهي بعد ${Number(s.days)} يوم`, () => showPlans());
+      else document.getElementById('endBanner')?.remove();
       renderAnalysis();
     }
     const usage = () => { if (state.usage?.d !== todayISO()) state.usage = { d: todayISO(), q: 0, m: 0 }; return state.usage; };
@@ -2199,12 +2202,44 @@
         const { data, error } = await sb.rpc('admin_activate', { p_email: q('#aEmail').value, p_plan: plan });
         q('#aMsg').textContent = error ? 'تعذر التنفيذ' : data ? (plan ? 'تم التفعيل ✅' : 'تم الإلغاء') : 'ما لقيت حساب بهالإيميل';
       };
+      loadDashboard(box);
       q('#aOn').onclick = () => activate(q('#aPlan').value);
       q('#aOff').onclick = () => activate(null);
       q('#aCode').onclick = async () => { const { data, error } = await sb.rpc('admin_new_code', { p_plan: q('#aPlan').value }); q('#aMsg').textContent = error ? 'تعذر التوليد' : data; };
     }
 
     addBtn($('mockBtn'), '💎 الباقات', showPlans);
+
+        // إحصائيات ومتابعة المعلم والبلاغات والإعلان (للمالك)
+    async function loadDashboard(box) {
+      const card = box.querySelector('.card');
+      const wrap = document.createElement('div');
+      card.insertBefore(wrap, card.querySelector('#aBack'));
+      const { data: d, error } = await sb.rpc('admin_dashboard');
+      if (error || !d) { wrap.innerHTML = '<p>تعذر تحميل الإحصائيات.</p>'; return; }
+      const weak = perf => Object.entries(perf || {}).map(([id, [ok, all]]) => ({ name: SECTIONS.find(x => x.id === Number(id))?.name, pct: Math.round(ok / all * 100), all }))
+        .filter(x => x.name).sort((a, b) => a.pct - b.pct);
+      wrap.innerHTML = `<h4>📊 الإحصائيات</h4><p>المسجلين: ${Number(d.users)} · المشتركين الفعّالين: ${Number(d.subs)}</p>
+        <h4>⏳ ينتهي خلال 7 أيام</h4>${d.ending.map(x => `<p>${esc(x.email)}: ${Number(x.days)} يوم</p>`).join('') || '<p>ما فيه.</p>'}
+        <h4>👨‍🏫 متابعة طلاب الشامل</h4>${d.students.map(s => { const w = weak(s.perf); return `<details class="lb-row" style="display:block;"><summary>${esc(s.email)} · ${w.reduce((n, x) => n + x.all, 0)} إجابة</summary>${w.map(x => `<div>${x.name}: ${x.pct}%</div><div class="meter"><i style="width:${x.pct}%"></i></div>`).join('') || '<p>ما حل شي للحين.</p>'}</details>`; }).join('') || '<p>ما فيه طلاب.</p>'}
+        <h4>🚩 بلاغات الأسئلة</h4>${d.reports.map(r => `<p>• ${esc(r.question)}</p>`).join('') || '<p>ما فيه بلاغات.</p>'}
+        <h4>📢 إعلان لكل الطلاب</h4><input id="aNews" class="input" maxlength="300" placeholder="اتركه فاضي لحذف الإعلان">
+        <button type="button" class="btn" id="aSend" style="margin:8px 0;">نشر</button>`;
+      wrap.querySelector('#aSend').onclick = async e => {
+        const res = await sb.rpc('admin_announce', { p_body: wrap.querySelector('#aNews').value });
+        e.target.textContent = res.error ? 'تعذر النشر' : 'تم ✅';
+      };
+    }
+
+    function banner(id, text, action) {
+      document.getElementById(id)?.remove();
+      const b = document.createElement('div');
+      b.id = id; b.className = 'card'; b.style.cssText = 'margin-bottom:10px;border-color:var(--gold);';
+      b.textContent = text;
+      if (action) { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.style.marginTop = '8px'; btn.textContent = 'جدّد'; btn.onclick = action; b.appendChild(btn); }
+      document.querySelector('.wrap').prepend(b);
+    }
+    sb.from('announcement').select('body').maybeSingle().then(({ data }) => { if (data?.body) banner('newsBanner', `📢 ${data.body}`); }).catch(() => {});
 
     (async () => {
       loadState(); state.mode = 'تدريب'; state.planType = 'تدريب'; lastSnap = snapshot();
