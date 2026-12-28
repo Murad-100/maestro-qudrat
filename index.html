@@ -508,13 +508,30 @@
     .rsum { display:flex; flex-wrap:wrap; gap:6px; } .rsum span { padding:6px 12px; border-radius:99px; background:var(--panel-2); border:1px solid var(--border); }
   
     #bankBox svg { max-width:100%; max-height:150px; }
+    #printDoc { display:none; }
     @media print {
-      body > *:not(#bankBox) { display:none !important; }
-      body, #bankBox { position:static !important; overflow:visible !important; background:#fff !important; color:#000 !important; zoom:1; }
-      #bankBox .noprint, #bankBox .bexp { display:none !important; }
-      #bankBox * { color:#000 !important; background:none !important; box-shadow:none !important; }
-      #bankBox .bq { break-inside:avoid; } #bankBox .key { break-before:page; }
-      #bankBox .option { padding:2px 8px; margin:2px 0; border:0; }
+      @page { size:A4; margin:0; }
+      html, body { background:#fff !important; margin:0; padding:0; zoom:1; }
+      body > *:not(#printDoc) { display:none !important; }
+      #printDoc { display:block; --bg:#fff; --card:#f7f5ff; --ink:#1c1733; --soft:#6b6390; --line:#ddd6f6; --accent:#6d4bd8; }
+      #printDoc.dark { --bg:#14111f; --card:#211c35; --ink:#f2f0fa; --soft:#a9a2c8; --line:#3a3358; --accent:#f3bd2d; }
+      #printDoc * { -webkit-print-color-adjust:exact; print-color-adjust:exact; box-sizing:border-box; }
+      .pg { background:var(--bg); color:var(--ink); min-height:296mm; padding:9mm 10mm; display:flex; flex-direction:column; break-after:page; }
+      .pg:last-child { break-after:auto; }
+      .pg header { display:flex; align-items:center; gap:10px; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:10px; }
+      .pg header div { flex:1; } .pg header b { font-size:18px; display:block; } .pg header small, .pg header span { color:var(--soft); font-size:12px; }
+      .pg footer { margin-top:auto; text-align:center; color:var(--soft); font-size:10px; padding-top:6px; }
+      .pgrid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+      .pq { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:9px 11px; break-inside:avoid; min-height:80mm; }
+      .ph { display:flex; justify-content:space-between; align-items:center; }
+      .ph i { font-style:normal; font-weight:800; background:var(--accent); color:var(--bg); border-radius:99px; min-width:24px; height:24px; display:grid; place-items:center; font-size:12px; }
+      .ph small { color:var(--soft); font-size:10px; }
+      .pq p { font-weight:700; font-size:13px; margin:8px 0; line-height:1.6; }
+      .pq svg { display:block; width:100%; max-height:24mm; }
+      .po { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+      .po div { border:1px solid var(--line); border-radius:8px; padding:5px 7px; font-size:12px; } .po b { color:var(--accent); margin-inline-end:4px; }
+      .pkey { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+      .pkey div { display:flex; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:13px; } .pkey b { color:var(--accent); }
     }
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
@@ -2327,12 +2344,12 @@
       };
       const open = (i, custom) => {
         const qs = custom || buildBanks()[i], name = id => SECTIONS.find(x => x.id === id).name;
-        box.innerHTML = `<div style="max-width:700px;margin:auto;"><div class="noprint"><button type="button" class="btn" data-back>→ كل البنوك</button> <button type="button" class="btn primary" data-pdf>📄 تحميل PDF</button></div><h2>المايسترو · ${custom ? 'بنك الأستاذ' : `بنك الكمي ${i + 1}`} (تدريب)</h2>`
+        box.innerHTML = `<div style="max-width:700px;margin:auto;"><div class="noprint"><button type="button" class="btn" data-back>→ كل البنوك</button> <button type="button" class="btn primary" data-pdf="light">📄 PDF فاتح</button> <button type="button" class="btn" data-pdf="dark">🌙 PDF داكن</button></div><h2>المايسترو · ${custom ? 'بنك الأستاذ' : `بنك الكمي ${i + 1}`} (تدريب)</h2>`
           + qs.map((q, n) => `<div class="card bq" data-n="${n}" style="margin-bottom:10px;"><small>تدريب · ${name(q.secId)}</small><p><b>${n + 1}. ${esc(q.q)}</b></p>${q.fig || ''}${q.opts.map((o, k) => `<button type="button" class="option" data-k="${k}">${'أبجد'[k]}) ${esc(o)}</button>`).join('')}<p class="bexp" hidden>${esc(q.exp)}</p></div>`).join('')
           + `<div class="card key"><h3>مفتاح الإجابات</h3><p>${qs.map((q, n) => `${n + 1}) ${'أبجد'[q.ans]}`).join(' &nbsp; ')}</p></div></div>`;
         box.scrollTop = 0;
         box.querySelector('[data-back]').onclick = list;
-        box.querySelector('[data-pdf]').onclick = () => window.print();
+        box.querySelectorAll('[data-pdf]').forEach(b => { b.onclick = () => printBank(qs, custom ? 'بنك الأستاذ' : `بنك الكمي ${i + 1}`, b.dataset.pdf); });
         box.querySelectorAll('.bq').forEach(card => {
           const q = qs[card.dataset.n];
           card.querySelectorAll('.option').forEach(b => { b.onclick = () => {
@@ -2377,6 +2394,22 @@
         if (!error) { [q('#tQ'), q('#tExp'), ...wrap.querySelectorAll('.tOpt')].forEach(x => { x.value = ''; }); q('#tOwn').checked = false; list(); }
       };
       list();
+    }
+
+        // ملف التدريب للطباعة: ترويسة بالشعار، 6 أسئلة بالصفحة، ومفتاح الإجابات
+    function printBank(qs, title, theme) {
+      document.getElementById('printDoc')?.remove();
+      const logo = '<svg viewBox="0 0 180 180" width="34" height="34"><rect width="180" height="180" rx="40" fill="#1d192e"/><path d="M40 135V50L90 105L140 50V135" fill="none" stroke="#f3bd2d" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      const L = 'أبجد', total = Math.ceil(qs.length / 6) + 1;
+      const page = (n, body) => `<section class="pg"><header>${logo}<div><b>المايسترو</b><small>${title} · تدريب</small></div><span>${n} / ${total}</span></header>${body}<footer>maestro-qudrat · أسئلة تدريبية</footer></section>`;
+      const card = (q, i) => `<div class="pq"><div class="ph"><i>${i + 1}</i><small>${SECTIONS.find(x => x.id === q.secId)?.name || ''}</small></div><p>${esc(q.q)}</p>${q.fig || ''}<div class="po">${q.opts.map((o, k) => `<div><b>${L[k]}</b> ${esc(o)}</div>`).join('')}</div></div>`;
+      let html = '';
+      for (let p = 0; p * 6 < qs.length; p++) html += page(p + 1, `<div class="pgrid">${qs.slice(p * 6, p * 6 + 6).map((q, k) => card(q, p * 6 + k)).join('')}</div>`);
+      html += page(total, `<h2>مفتاح الإجابات</h2><div class="pkey">${qs.map((q, i) => `<div>${i + 1}<b>${L[q.ans]}</b></div>`).join('')}</div>`);
+      const doc = document.createElement('div');
+      doc.id = 'printDoc'; doc.className = theme; doc.innerHTML = html;
+      document.body.appendChild(doc);
+      window.print();
     }
 
     (async () => {
