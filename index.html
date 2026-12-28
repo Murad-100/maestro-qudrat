@@ -810,7 +810,7 @@
 
     const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
     let userId = null, cloudReady = false, pushTimer, lastSnap = '';
-    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','perf','week','mistakes','tasksByDate','restDays'];
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','plan','usage','perf','week','mistakes','tasksByDate','restDays'];
     const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -1251,17 +1251,18 @@
     async function loadCloud(user) {
       const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
       const newHere = state.userId !== user.id;
-      if (newHere && state.userId) Object.assign(state, { tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      if (newHere && state.userId) Object.assign(state, { plan: '', tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
       userId = state.userId = user.id;
       Object.assign(state, { isGuest: false, loggedIn: true, phone: '', email: user.email, displayName: user.user_metadata?.display_name || user.user_metadata?.full_name?.split(' ')[0].slice(0, 20) || state.displayName });
       if (error) return;
       if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
       lastSnap = snapshot(); cloudReady = true;
       await pushProgress();
+      await loadSub();
     }
 
     async function enter(user) {
-      await loadCloud(user); saveState(); syncUI(); show('examScreen');
+      await loadCloud(user); saveState(); syncUI(); show('examScreen'); if (!state.plan) showPlans();
     }
 
     function askCode(email, type) {
@@ -1678,6 +1679,7 @@
     };
 
     function trackAnswer(secId, ok) {
+      usage().q++;
       state.perf ||= {};
       const p = state.perf[secId] || [0, 0];
       state.perf[secId] = [p[0] + (ok ? 1 : 0), p[1] + 1];
@@ -1694,9 +1696,9 @@
       const xp = (state.correctTotal || 0) * 10, level = Math.floor(xp / 500) + 1;
       const box = document.getElementById('analysisBox');
       const badges = [[computeStreak() >= 7, '🔥 7 أيام'], [(state.correctTotal || 0) >= 100, '💯 مئة إجابة'], [(state.correctTotal || 0) >= 500, '🏆 خبير'], [rows.length >= 10, '🧭 مستكشف']].filter(b => b[0]).map(b => b[1]).join(' • ');
-      box.innerHTML = `<h3>📈 تحليلي • المستوى ${level}</h3>${rows.length ? `<p>📝 خطة اليوم: 20 سؤال في «${rows[0].x.name}»${rows[1] ? ` و10 في «${rows[1].x.name}»` : ''}.</p>` : ''}<p>${xp} نقطة، وباقي ${level * 500 - xp} للمستوى الجاي</p>${badges ? `<p>${badges}</p>` : ''}<div class="meter"><i style="width:${(xp % 500) / 5}%"></i></div>`
+      box.innerHTML = activePlan() === 'free' ? `<h3>📈 المستوى ${level}</h3><p>${xp} نقطة</p><p>🔒 تحليل نقاط ضعفك وخطة اليوم في الباقات المدفوعة.</p>` : `<h3>📈 تحليلي • المستوى ${level}</h3>${rows.length ? `<p>📝 خطة اليوم: 20 سؤال في «${rows[0].x.name}»${rows[1] ? ` و10 في «${rows[1].x.name}»` : ''}.</p>` : ''}<p>${xp} نقطة، وباقي ${level * 500 - xp} للمستوى الجاي</p>${badges ? `<p>${badges}</p>` : ''}<div class="meter"><i style="width:${(xp % 500) / 5}%"></i></div>`
         + (rows.length ? rows.slice(0, 3).map(r => `<div>${r.x.name}: ${r.pct}%</div><div class="meter"><i style="width:${r.pct}%"></i></div>`).join('') + '<button type="button" class="btn primary">🎯 درّبني على أضعف قسم</button>' : '<p>حل أسئلة ويطلع لك هنا أضعف أقسامك.</p>');
-      const btn = box.querySelector('button');
+      const btn = activePlan() === 'free' ? null : box.querySelector('button');
       if (btn) btn.onclick = () => startSection(rows[0].x.id);
     }
 
@@ -1741,6 +1743,7 @@
     }
 
     function startMock(preset) {
+      if (!canMock()) { showPlans('وصلت حد الاختبارات المحاكية اليوم في باقتك.'); return; }
       const box = document.createElement('div');
       box.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;padding:16px;background:rgba(10,8,25,.97);';
       box.innerHTML = `<div class="card" style="max-width:600px;margin:auto;"><h3>صمّم اختبارك</h3>
@@ -1756,10 +1759,12 @@
       box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => box.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = b.dataset.g === 'all' || (b.dataset.g === 'verbal') === ((Number(c.value) > 10 && Number(c.value) !== 17)); }));
       box.querySelector('#mGo').onclick = () => {
         const fixed = preset?.qs;
+        if (!canMock() || !canAsk()) { box.remove(); showPlans('وصلت حد اليوم في باقتك.'); return; }
         const ids = [...box.querySelectorAll('input:checked')].map(c => Number(c.value));
         if (!ids.length) return;
-        const total = Math.min(120, Math.max(1, Number(box.querySelector('#mCount').value) || 20));
+        const total = Math.min(activePlan() === 'free' ? 20 : 120, Math.max(1, Number(box.querySelector('#mCount').value) || 20));
         const minutes = Math.max(0, Number(box.querySelector('#mMin').value) || 0);
+        usage().m++; saveState();
         const used = new Set(), qs = [];
         if (fixed) qs.push(...fixed);
         for (let k = 0; !fixed && qs.length < total && k < total * 5; k++) {
@@ -1824,6 +1829,7 @@
     }
 
     function renderQ() {
+      if (!canAsk()) { showPlans('خلصت 30 سؤال اليوم في الباقة المجانية. ترجع بكرة أو اشترك.'); return; }
       const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
       if (!state.currentQuestion) state.currentQuestion = generateFreshNonRepeatingQuestion(sec.id);
       const item = state.currentQuestion;
@@ -2115,6 +2121,91 @@
       }
     }
 
+    // الباقات والاشتراكات. التفعيل من قاعدة البيانات فقط
+    const WHATSAPP = '966570176496';
+    let account = { admin: false, sub: null };
+    const activePlan = () => account.sub && !account.sub.frozen && account.sub.days > 0 ? account.sub.plan : 'free';
+    async function loadSub() {
+      if (!userId) { account = { admin: false, sub: null }; return; }
+      const { data, error } = await sb.rpc('my_sub');
+      if (!error && data) account = data;
+      renderAnalysis();
+    }
+    const usage = () => { if (state.usage?.d !== todayISO()) state.usage = { d: todayISO(), q: 0, m: 0 }; return state.usage; };
+    const canAsk = () => activePlan() !== 'free' || usage().q < 30;
+    const canMock = () => activePlan() === 'shamil' || usage().m < (activePlan() === 'mujtahid' ? 5 : 1);
+
+    const PLANS = [
+      { id: 'free', name: '🌱 البداية', price: 'مجانية', btn: 'متابعة مجانًا', items: ['30 سؤال يوميًا', 'اختبار محاكي واحد يوميًا (20 سؤال)', 'الصدارة وتحدي الأصدقاء'] },
+      { id: 'mujtahid', name: '🚀 المجتهد', price: '15 ريال / 120 يوم', btn: 'اشترك عبر واتساب', items: ['أسئلة بدون حد يومي', '5 اختبارات محاكية يوميًا', 'تحليل نقاط ضعفك وخطة يومية', 'تقدر تجمّد اشتراكك'] },
+      { id: 'shamil', name: '👑 المايسترو الشامل', price: '67 ريال / 120 يوم', btn: 'اشترك عبر واتساب', best: true, items: ['كل مميزات المجتهد', '👨‍🏫 معلم يتابع تقدمك', '♾️ اختبارات محاكية لا نهائية', '🎁 خصم 35% على الباقات لاثنين من أخوياك'] }
+    ];
+    const planName = id => PLANS.find(p => p.id === id)?.name || id;
+
+    async function showPlans(note) {
+      document.getElementById('plansBox')?.remove();
+      const box = document.createElement('div');
+      box.id = 'plansBox';
+      box.style.cssText = 'position:fixed;inset:0;z-index:130;overflow:auto;padding:16px;background:var(--bg);';
+      document.body.appendChild(box);
+      await loadSub();
+      const s = account.sub;
+      box.innerHTML = '<div style="max-width:600px;margin:auto;"><h2 style="text-align:center;">اختر باقتك 💎</h2>'
+        + (typeof note === 'string' ? `<p class="msg err">${note}</p>` : '')
+        + (s && s.days > 0 ? `<div class="card" style="margin-bottom:14px;"><h3>اشتراكك: ${planName(s.plan)}</h3><p>${s.frozen ? '❄️ مجمّد، ' : ''}باقي ${Number(s.days)} يوم</p><button type="button" class="btn" id="freezeBtn">${s.frozen ? '▶️ فك التجميد' : '❄️ جمّد الاشتراك'}</button></div>` : '')
+        + PLANS.map(p => `<div class="card" style="margin-bottom:14px;${p.best ? 'border:2px solid var(--gold);' : ''}">${p.best ? '<span class="gold-pill">⭐ الأشمل</span>' : ''}<h3>${p.name}</h3><div style="font-size:1.6rem;font-weight:800;color:var(--gold);">${p.price}</div><ul style="line-height:2;padding-inline-start:18px;">${p.items.map(i => `<li>${i}</li>`).join('')}</ul><button type="button" class="btn ${p.best ? 'primary' : ''}" data-plan="${p.id}">${p.btn}</button></div>`).join('')
+        + `<div class="card" style="margin-bottom:14px;"><h3>🎟️ استخدم كود</h3><input id="codeInput" class="input" maxlength="10" autocapitalize="characters"><button type="button" class="btn" id="codeBtn" style="margin-top:10px;">تفعيل</button><p id="codeMsg"></p></div>`
+        + (account.admin ? '<button type="button" class="btn primary" id="adminBtn" style="margin-bottom:10px;">🛠️ لوحة المالك</button>' : '')
+        + '<button type="button" class="btn" data-close>رجوع</button></div>';
+      const q = sel => box.querySelector(sel);
+      const close = () => { state.plan ||= 'free'; saveState(); box.remove(); };
+      q('[data-close]').onclick = close;
+      box.querySelectorAll('[data-plan]').forEach(b => {
+        b.onclick = async () => {
+          const id = b.dataset.plan;
+          if (id === 'free') return close();
+          if (!userId) { b.textContent = 'سجّل دخولك أولًا'; return; }
+          await sb.from('plan_interest').insert({ user_id: userId, plan: id }); // المكرر يتجاهل
+          const p = PLANS.find(x => x.id === id);
+          state.plan = id; saveState();
+          location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`السلام عليكم، أبي أشترك في ${p.name} (${p.price})\nإيميلي: ${state.email}`)}`;
+        };
+      });
+      if (q('#freezeBtn')) q('#freezeBtn').onclick = async () => { await sb.rpc('set_freeze', { p_freeze: !s.frozen }); showPlans(); };
+      q('#codeBtn').onclick = async () => {
+        if (!userId) { q('#codeMsg').textContent = 'سجّل دخولك أولًا'; return; }
+        const { data, error } = await sb.rpc('redeem_code', { p_code: q('#codeInput').value });
+        if (error || !data) { q('#codeMsg').textContent = 'الكود غير صحيح أو مستخدم.'; return; }
+        showPlans();
+      };
+      if (q('#adminBtn')) q('#adminBtn').onclick = () => showAdmin(box);
+    }
+
+    async function showAdmin(box) {
+      const { data: requests } = await sb.rpc('admin_requests');
+      box.innerHTML = `<div class="card" style="max-width:600px;margin:auto;"><h3>🛠️ لوحة المالك</h3>
+        <label class="field-lbl">إيميل المشترك</label><input id="aEmail" class="input" type="email">
+        <select id="aPlan" class="select" style="margin-top:8px;"><option value="mujtahid">المجتهد</option><option value="shamil">الشامل</option></select>
+        <button type="button" class="btn primary" id="aOn" style="margin-top:8px;">✅ تأكدت إنه دفع، فعّل 120 يوم</button>
+        <button type="button" class="btn" id="aOff" style="margin-top:8px;">إلغاء اشتراكه</button>
+        <button type="button" class="btn" id="aCode" style="margin-top:8px;">🎟️ ولّد كود مرة وحدة (للباقة المختارة)</button>
+        <p id="aMsg" style="user-select:all;font-size:1.3rem;text-align:center;"></p>
+        <h4>طلبات الاشتراك</h4>${(requests || []).map(r => `<button type="button" class="btn" data-email="${esc(r.email)}" data-p="${esc(r.plan)}" style="margin-bottom:6px;">${esc(r.email)} · ${planName(r.plan)}</button>`).join('') || '<p>ما فيه طلبات.</p>'}
+        <button type="button" class="btn" id="aBack">رجوع</button></div>`;
+      const q = sel => box.querySelector(sel);
+      q('#aBack').onclick = () => showPlans();
+      box.querySelectorAll('[data-email]').forEach(b => { b.onclick = () => { q('#aEmail').value = b.dataset.email; q('#aPlan').value = b.dataset.p; box.scrollTop = 0; }; });
+      const activate = async plan => {
+        const { data, error } = await sb.rpc('admin_activate', { p_email: q('#aEmail').value, p_plan: plan });
+        q('#aMsg').textContent = error ? 'تعذر التنفيذ' : data ? (plan ? 'تم التفعيل ✅' : 'تم الإلغاء') : 'ما لقيت حساب بهالإيميل';
+      };
+      q('#aOn').onclick = () => activate(q('#aPlan').value);
+      q('#aOff').onclick = () => activate(null);
+      q('#aCode').onclick = async () => { const { data, error } = await sb.rpc('admin_new_code', { p_plan: q('#aPlan').value }); q('#aMsg').textContent = error ? 'تعذر التوليد' : data; };
+    }
+
+    addBtn($('mockBtn'), '💎 الباقات', showPlans);
+
     (async () => {
       loadState(); state.mode = 'تدريب'; state.planType = 'تدريب'; lastSnap = snapshot();
       const { data } = await sb.auth.getSession();
@@ -2125,6 +2216,7 @@
       const c = location.hash.match(/^#c=(\d{1,9})$/); if (c) setTimeout(() => challenge(Number(c[1])), 300);
       if (state.loggedIn && last && last !== 'authScreen') { show(last, false); if (last === 'quizScreen') renderQ(); }
       else show(data.session ? 'examScreen' : 'authScreen', false);
+      if (userId && !state.plan) showPlans();
     })();
   </script>
 </body>
