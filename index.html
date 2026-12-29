@@ -2386,56 +2386,166 @@
     async function teacherPanel(box) {
       const card = box.querySelector('.card'), wrap = document.createElement('div');
       card.insertBefore(wrap, card.querySelector('#aBack'));
-      wrap.innerHTML = `<h4>✍️ أسئلة الأستاذ</h4>
-        <select id="tSec" class="select">${SECTIONS.map(x => `<option value="${x.id}">${x.name}</option>`).join('')}</select>
-        <div style="display:flex;gap:8px;margin-top:8px;"><input id="tBank" class="input" type="number" min="1" max="200" placeholder="رقم البنك"><input id="tNum" class="input" type="number" min="1" max="200" placeholder="رقم السؤال"></div>
-        <label class="field-lbl">صورة السؤال (اختياري)</label><input id="tImg" type="file" accept="image/*">
-        <div id="tCrop">${['من فوق', 'من تحت', 'من اليسار', 'من اليمين'].map(n => `<label style="display:block;">قص ${n}<input type="range" min="0" max="45" value="0" style="width:100%;"></label>`).join('')}</div><div id="tPrev"></div><button type="button" class="btn" id="tAI">✨ اقرأ الصورة ورتّبها</button>
-        <textarea id="tQ" class="input" rows="3" placeholder="نص السؤال" style="margin-top:8px;"></textarea>
-        ${[0, 1, 2, 3].map(i => `<input class="input tOpt" placeholder="${i ? 'خيار خاطئ' : 'الإجابة الصحيحة'}" style="margin-top:8px;">`).join('')}
-        <input id="tExp" class="input" placeholder="الشرح" style="margin-top:8px;">
-        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tOwn"> السؤال والصورة من تأليفنا، ومو منقولة من اختبار أو قناة ثانية</label>
-        <button type="button" class="btn primary" id="tAdd">إضافة السؤال</button><p id="tMsg"></p><div id="tList"></div>`;
+      wrap.innerHTML = `<section id="teacherQuestionsBox" class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3>✍️ أسئلة الأستاذ</h3>
+          <span id="tqStatus" class="streak-badge">جاهز</span>
+        </div>
+        <select id="tqCategory" class="select" style="margin-top:10px;">${SECTIONS.map(x => `<option value="${x.id}">${x.name}</option>`).join('')}</select>
+        <div class="grid-2" style="margin-top:10px;">
+          <input id="tqBankNum" class="input" type="number" min="1" max="200" placeholder="رقم البنك">
+          <input id="tqQuestionNum" class="input" type="number" min="1" max="200" placeholder="رقم السؤال">
+        </div>
+        <label class="field-lbl" for="tqImageInput" style="margin-top:12px;">صورة السؤال (اختياري)</label>
+        <input id="tqImageInput" class="input" type="file" accept="image/*" multiple>
+        <textarea id="tqText" class="input" rows="4" placeholder="نص السؤال" style="margin-top:12px;"></textarea>
+        <div id="tqOptionsBox" class="grid-2" style="margin-top:10px;">
+          ${['الإجابة الصحيحة', 'الخيار ب', 'الخيار ج', 'الخيار د'].map((label, i) => `<input id="tqOpt${['A', 'B', 'C', 'D'][i]}" class="input" type="text" placeholder="${label}">`).join('')}
+        </div>
+        <input id="tqExplanation" class="input" placeholder="الشرح" style="margin-top:10px;">
+        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tqOwn"> السؤال والصورة من تأليفنا، ومو منقولة من اختبار أو قناة ثانية</label>
+        <button type="button" class="btn primary" id="tqAdd">إضافة السؤال</button>
+        <p id="tqMsg"></p><div id="tqPreview"></div><div id="tqList"></div>
+      </section>`;
       const q = sel => wrap.querySelector(sel);
       let picture = '';
-      const preview = async () => {
-        const file = q('#tImg').files[0];
-        picture = file ? await shrink(file, [...q('#tCrop').querySelectorAll('input')].map(x => Number(x.value)), true) : '';
-        q('#tPrev').innerHTML = safeImg(picture);
+      const input = q('#tqImageInput'), statusEl = q('#tqStatus');
+      const qEl = q('#tqText');
+      const optEls = ['A', 'B', 'C', 'D'].map(letter => q(`#tqOpt${letter}`));
+      const loadImg = src => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+      const brandAndPrepareImage = async file => {
+        const img = await loadImg(await shrink(file));
+        const pad = 36;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth + pad * 2;
+        canvas.height = img.naturalHeight + pad * 2;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas is unavailable');
+        const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        bg.addColorStop(0, '#1d192e');
+        bg.addColorStop(1, '#120f1d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = 'rgba(155, 132, 243, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+        ctx.save();
+        ctx.filter = 'contrast(1.08) saturate(1.06)';
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, img.naturalWidth, img.naturalHeight, 16);
+        ctx.clip();
+        ctx.drawImage(img, pad, pad, img.naturalWidth, img.naturalHeight);
+        ctx.restore();
+        const lw = Math.max(96, Math.min(180, Math.round(canvas.width * 0.18)));
+        const lh = Math.round(lw * 0.36);
+        const lx = 24, ly = canvas.height - lh - 22;
+        const drawBadgeFallback = () => {
+          ctx.save();
+          ctx.fillStyle = 'rgba(18, 15, 29, 0.88)';
+          ctx.strokeStyle = '#f3bd2d';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(lx, ly, lw, lh, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f5f3ff';
+          ctx.font = `800 ${Math.round(lh * 0.48)}px Tajawal, system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('المايسترو', lx + lw / 2, ly + lh / 2 + 1);
+          ctx.restore();
+        };
+        const logoSrc = window.MAESTRO_LOGO_URL || '';
+        if (logoSrc) {
+          try {
+            ctx.drawImage(await loadImg(logoSrc), lx, ly, lw, lh);
+          } catch {
+            drawBadgeFallback();
+          }
+        } else {
+          drawBadgeFallback();
+        }
+        return canvas.toDataURL('image/png');
       };
-      q('#tAI').onclick = async e => {
-        const file = q('#tImg').files[0];
-        if (!file) { q('#tMsg').textContent = 'اختر صورة أولًا.'; return; }
-        e.target.disabled = true; q('#tMsg').textContent = 'يقرأ الصورة...';
+      const parseQuestionAndOptions = rawText => {
+        const lines = rawText.split('\n').map(line => line.trim()).filter(Boolean);
+        const options = ['', '', '', ''], questionLines = [];
+        const optionRegex = /^(?:أ|ا|ب|ج|د|option\s*[a-d])[\s).:\-–]+(.*)$/i;
+        let index = 0;
+        for (const line of lines) {
+          const match = line.match(optionRegex);
+          if (match && index < 4) options[index++] = match[1].trim();
+          else if (!index) questionLines.push(line);
+        }
+        return { question: questionLines.join('\n').trim(), options };
+      };
+      input.addEventListener('change', async () => {
+        const files = Array.from(input.files || []);
+        if (!files.length) return;
+        statusEl.textContent = 'جاري المعالجة...';
+        q('#tqMsg').textContent = '';
+        try {
+          const processedList = [];
+          for (const file of files) processedList.push(await brandAndPrepareImage(file));
+          window.maestroProcessedImages = processedList;
+          picture = processedList[0];
+          q('#tqPreview').innerHTML = processedList.map(safeImg).join('');
+          const res = await window.maestroExtractQuestion?.(processedList[0]);
+          if (res?.question || res?.options) {
+            if (res.question) qEl.value = res.question;
+            (res.options || []).slice(0, 4).forEach((value, i) => { if (optEls[i]) optEls[i].value = value || ''; });
+          } else if (typeof res === 'string') {
+            const parsed = parseQuestionAndOptions(res);
+            qEl.value = parsed.question;
+            parsed.options.forEach((value, i) => { optEls[i].value = value; });
+          }
+          statusEl.textContent = `تم (${processedList.length})`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = 'تعذر القراءة';
+          q('#tqMsg').textContent = 'تعذرت معالجة الصورة أو قراءتها.';
+        }
+      });
+      window.maestroExtractQuestion = async image => {
         const msg = { no_key: 'أضف مفتاح GEMINI_API_KEY في Supabase أول.', foreign: 'الصورة عليها شعار أو اسم مصدر ثاني، فما أقدر أعيد تصميمها.', auth: 'هذي للمالك بس.' };
         try {
-          const { data, error } = await sb.functions.invoke('tutor', { body: { image: await shrink(file) } });
+          const { data, error } = await sb.functions.invoke('tutor', { body: { image } });
           const d = data?.data;
-          if (error || !d) q('#tMsg').textContent = msg[data?.error] || 'تعذرت القراءة، عبّها يدويًا.';
-          else {
-            q('#tQ').value = d.q || ''; q('#tExp').value = d.exp || '';
-            const ordered = [d.options?.[d.answer], ...(d.options || []).filter((_, i) => i !== d.answer)];
-            wrap.querySelectorAll('.tOpt').forEach((x, i) => { x.value = ordered[i] || ''; });
-            if (!d.figure) { q('#tImg').value = ''; picture = ''; q('#tPrev').innerHTML = ''; }
-            q('#tMsg').textContent = 'تعبّت الخانات ✅ راجع النص والإجابة قبل الإضافة.';
+          if (error || !d) {
+            q('#tqMsg').textContent = msg[data?.error] || 'تعذرت القراءة، عبّها يدويًا.';
+            return null;
           }
-        } catch { q('#tMsg').textContent = 'تعذرت القراءة، عبّها يدويًا.'; }
-        e.target.disabled = false;
+          const options = [d.options?.[d.answer], ...(d.options || []).filter((_, i) => i !== d.answer)];
+          q('#tqExplanation').value = d.exp || '';
+          if (!d.figure) { input.value = ''; picture = ''; q('#tqPreview').innerHTML = ''; }
+          q('#tqMsg').textContent = 'تعبّت الخانات ✅ راجع النص والإجابة قبل الإضافة.';
+          return { question: d.q || '', options };
+        } catch (err) {
+          console.error(err);
+          q('#tqMsg').textContent = 'تعذرت القراءة، عبّها يدويًا.';
+          return null;
+        }
       };
-      q('#tImg').onchange = preview; q('#tCrop').onchange = preview;
       const list = async () => {
-        const { data } = await sb.from('teacher_questions').select('id,q').order('created_at', { ascending: false }).limit(20);
-        q('#tList').innerHTML = (data || []).map(r => `<div class="lb-row"><div>${esc(r.q)}</div><button type="button" class="btn" style="width:auto;" data-id="${Number(r.id)}">✖</button></div>`).join('');
-        q('#tList').querySelectorAll('[data-id]').forEach(b => { b.onclick = async () => { await sb.from('teacher_questions').delete().eq('id', Number(b.dataset.id)); list(); }; });
+        const { data, error } = await sb.from('teacher_questions').select('id,q').order('created_at', { ascending: false }).limit(20);
+        if (error) { q('#tqList').textContent = 'تعذر تحميل الأسئلة.'; return; }
+        q('#tqList').innerHTML = (data || []).map(r => `<div class="lb-row"><div>${esc(r.q)}</div><button type="button" class="btn" style="width:auto;" data-id="${Number(r.id)}">✖</button></div>`).join('');
+        q('#tqList').querySelectorAll('[data-id]').forEach(b => { b.onclick = async () => { const { error: deleteError } = await sb.from('teacher_questions').delete().eq('id', Number(b.dataset.id)); if (deleteError) q('#tqMsg').textContent = 'تعذر حذف السؤال.'; else list(); }; });
       };
-      q('#tAdd').onclick = async () => {
-        const text = q('#tQ').value.trim() || (picture ? 'أجب عن السؤال في الصورة' : ''), given = [...wrap.querySelectorAll('.tOpt')].map(x => x.value.trim());
-        if (!text || given.some(x => !x) || new Set(given).size < 4) { q('#tMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
-        if (!q('#tOwn').checked) { q('#tMsg').textContent = 'أكد إن السؤال من تأليف الأستاذ.'; return; }
+      q('#tqAdd').onclick = async () => {
+        const text = qEl.value.trim() || (picture ? 'أجب عن السؤال في الصورة' : ''), given = optEls.map(x => x.value.trim());
+        if (!text || given.some(x => !x) || new Set(given).size < 4) { q('#tqMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
+        if (!q('#tqOwn').checked) { q('#tqMsg').textContent = 'أكد إن السؤال من تأليف الأستاذ.'; return; }
         const opts = shuffle([...given]);
-        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tSec').value), q: text, opts, ans: opts.indexOf(given[0]), exp: q('#tExp').value.trim(), img: picture || null, bank: Number(q('#tBank').value) || null, num: Number(q('#tNum').value) || null });
-        q('#tMsg').textContent = error ? 'تعذر الحفظ' : 'انضاف ✅';
-        if (!error) { [q('#tQ'), q('#tExp'), ...wrap.querySelectorAll('.tOpt')].forEach(x => { x.value = ''; }); q('#tOwn').checked = false; q('#tImg').value = ''; picture = ''; q('#tPrev').innerHTML = ''; q('#tNum').value = Number(q('#tNum').value) + 1 || ''; list(); }
+        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tqCategory').value), q: text, opts, ans: opts.indexOf(given[0]), exp: q('#tqExplanation').value.trim(), img: picture || null, bank: Number(q('#tqBankNum').value) || null, num: Number(q('#tqQuestionNum').value) || null });
+        q('#tqMsg').textContent = error ? 'تعذر الحفظ' : 'انضاف ✅';
+        if (!error) { [qEl, q('#tqExplanation'), ...optEls].forEach(x => { x.value = ''; }); q('#tqOwn').checked = false; input.value = ''; picture = ''; window.maestroProcessedImages = []; q('#tqPreview').innerHTML = ''; q('#tqQuestionNum').value = Number(q('#tqQuestionNum').value) + 1 || ''; list(); }
       };
       list();
     }
@@ -2638,7 +2748,7 @@
       URL.revokeObjectURL(img.src);
       return c.toDataURL('image/jpeg', .8);
     }
-    const safeImg = src => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="" style="max-width:100%;max-height:320px;display:block;margin:8px auto;">` : '';
+    const safeImg = src => /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="" style="max-width:100%;max-height:320px;display:block;margin:8px auto;">` : '';
 
 
     (async () => {
