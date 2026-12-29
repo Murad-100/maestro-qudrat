@@ -2301,7 +2301,7 @@
         <button type="button" class="btn" id="aCode" style="margin-top:8px;">🎟️ ولّد كود مرة وحدة (للباقة المختارة)</button>
         <p id="aMsg" style="user-select:all;font-size:1.3rem;text-align:center;"></p>
         <h4>🏷️ أكواد الخصم</h4><input id="dCode" class="input" maxlength="20" placeholder="اكتب الكود (3 أحرف أو أكثر)"><input id="dPct" class="input" type="number" min="1" max="90" placeholder="نسبة الخصم %" style="margin-top:8px;">
-        <button type="button" class="btn" id="dSave" style="margin-top:8px;">حفظ الكود</button> <button type="button" class="btn" id="dDel">حذف الكود</button><p id="dMsg"></p>
+        <button type="button" class="btn" id="dSave" style="margin-top:8px;">حفظ الكود</button><p id="dMsg"></p><div id="dList"></div>
         <h4>طلبات الاشتراك</h4>${(requests || []).map(r => `<button type="button" class="btn" data-email="${esc(r.email)}" data-p="${esc(r.plan)}" style="margin-bottom:6px;">${esc(r.email)} · ${planName(r.plan)}</button>`).join('') || '<p>ما فيه طلبات.</p>'}
         <button type="button" class="btn" id="aBack">رجوع</button></div>`;
       const q = sel => box.querySelector(sel);
@@ -2313,12 +2313,25 @@
       };
       teacherPanel(box);
       loadDashboard(box);
-      const discountSave = async percent => {
-        const { error } = await sb.rpc('admin_discount', { p_code: q('#dCode').value, p_percent: percent });
-        q('#dMsg').textContent = error ? 'تعذر، تأكد من الكود والنسبة' : percent ? 'انحفظ ✅' : 'انحذف';
+      const dbError = e => `تعذر: ${e.code || ''} ${e.message || ''}`;
+      const discounts = async () => {
+        const { data, error } = await sb.rpc('admin_promos');
+        if (error) { q('#dList').textContent = dbError(error); return; }
+        q('#dList').innerHTML = (data || []).map(r => `<div class="lb-row" data-code="${esc(r.code)}" data-on="${r.active ? 1 : ''}"><b>${esc(r.code)}${r.active ? '' : ' (معطل)'}</b><input class="input" type="number" min="1" max="90" value="${Number(r.percent)}" aria-label="النسبة" style="width:80px;"><button type="button" class="btn" data-save style="width:auto;">حفظ</button><button type="button" class="btn" data-toggle style="width:auto;">${r.active ? 'تعطيل' : 'تفعيل'}</button></div>`).join('') || '<p>ما فيه أكواد.</p>';
+        q('#dList').querySelectorAll('[data-code]').forEach(row => {
+          const pct = () => Number(row.querySelector('input').value), on = !!row.dataset.on;
+          row.querySelector('[data-save]').onclick = () => saveCode(row.dataset.code, pct(), on);
+          row.querySelector('[data-toggle]').onclick = () => saveCode(row.dataset.code, pct(), !on);
+        });
       };
-      q('#dSave').onclick = () => { const n = Number(q('#dPct').value); if (n >= 1 && n <= 90) discountSave(Math.round(n)); else q('#dMsg').textContent = 'النسبة من 1 إلى 90'; };
-      q('#dDel').onclick = () => discountSave(0);
+      const saveCode = async (code, percent, active) => {
+        if (code.trim().length < 3 || !(percent >= 1 && percent <= 90)) { q('#dMsg').textContent = 'الكود 3 أحرف أو أكثر، والنسبة من 1 إلى 90'; return; }
+        const { error } = await sb.rpc('admin_save_promo', { p_code: code, p_percent: Math.round(percent), p_active: active });
+        q('#dMsg').textContent = error ? dbError(error) : 'انحفظ ✅';
+        if (!error) discounts();
+      };
+      q('#dSave').onclick = () => saveCode(q('#dCode').value, Number(q('#dPct').value), true);
+      discounts();
       q('#aOn').onclick = () => activate(q('#aPlan').value);
       q('#aOff').onclick = () => activate(null);
       q('#aCode').onclick = async () => { const { data, error } = await sb.rpc('admin_new_code', { p_plan: q('#aPlan').value }); q('#aMsg').textContent = error ? 'تعذر التوليد' : data; };
@@ -2388,29 +2401,23 @@
       const list = () => {
         box.innerHTML = `<div style="max-width:600px;margin:auto;"><h2>🗂️ بنوك الكمي</h2><p>${BANK_COUNT} بنك تدريبي، كل بنك ${BANK_SIZE} سؤال.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${Array.from({ length: BANK_COUNT }, (_, i) => `<button type="button" class="btn" data-b="${i}">${i >= FREE_BANKS && activePlan() === 'free' ? '🔒 ' : ''}بنك ${i + 1}</button>`).join('')}</div><button type="button" class="btn" data-x style="margin-top:12px;">رجوع</button></div>`;
         box.querySelector('[data-x]').onclick = () => { box.remove(); updateStats(); };
-        const tb = document.createElement('button');
-        tb.type = 'button'; tb.className = 'btn primary'; tb.style.marginBottom = '10px'; tb.textContent = '👨‍🏫 بنك الأستاذ';
-        tb.onclick = async () => {
-          tb.disabled = true;
-          const { data } = await sb.from('teacher_questions').select('bank').limit(1000);
-          tb.disabled = false;
-          if (!data?.length) { tb.textContent = '👨‍🏫 بنك الأستاذ: قريبًا'; return; }
-          const nums = [...new Set(data.map(r => r.bank || 1))].sort((a, z) => a - z);
-          const pick = document.createElement('div');
-          nums.forEach(n => {
-            const nb = document.createElement('button');
-            nb.type = 'button'; nb.className = 'btn'; nb.style.margin = '0 0 8px'; nb.textContent = `بنك الأستاذ ${n}`;
+        const grid = box.querySelector('[data-b]').parentElement;
+        sb.from('published_banks').select('bank').order('bank').then(({ data }) => {
+          if (!grid.isConnected) return;
+          (data || []).forEach(({ bank }) => {
+            const nb = document.createElement('button'), i = BANK_COUNT + bank - 1;
+            const locked = i >= FREE_BANKS && activePlan() === 'free';
+            nb.type = 'button'; nb.className = 'btn'; nb.textContent = `${locked ? '🔒 ' : ''}بنك ${i + 1}`;
             nb.onclick = async () => {
+              if (locked) { showPlans(`البنوك بعد رقم ${FREE_BANKS} في الباقات المدفوعة.`); return; }
               let query = sb.from('teacher_questions').select('*');
-              query = n === 1 ? query.or('bank.eq.1,bank.is.null') : query.eq('bank', n);
+              query = bank === 1 ? query.or('bank.eq.1,bank.is.null') : query.eq('bank', bank);
               const { data: rows } = await query.order('num', { ascending: true }).limit(200);
-              if (rows?.length) open(-1, rows.map(r => ({ sig: `t-${r.id}`, secId: SECTIONS.some(x => x.id === r.section) ? r.section : 1, q: r.q, fig: safeImg(r.img), opts: r.opts, ans: r.ans, exp: r.exp })));
+              if (rows?.length) open(i, rows.map(r => ({ sig: `t-${r.id}`, secId: SECTIONS.some(x => x.id === r.section) ? r.section : 1, q: r.q, fig: safeImg(r.img), opts: r.opts, ans: r.ans, exp: r.exp })));
             };
-            pick.appendChild(nb);
+            grid.appendChild(nb);
           });
-          tb.replaceWith(pick);
-        };
-        box.querySelector('h2').after(tb);
+        });
         box.querySelectorAll('[data-b]').forEach(btn => { btn.onclick = () => {
           const i = Number(btn.dataset.b);
           if (i >= FREE_BANKS && activePlan() === 'free') { showPlans(`البنوك بعد رقم ${FREE_BANKS} في الباقات المدفوعة.`); return; }
@@ -2419,12 +2426,12 @@
       };
       const open = (i, custom) => {
         const qs = custom || buildBanks()[i], name = id => SECTIONS.find(x => x.id === id).name;
-        box.innerHTML = `<div style="max-width:700px;margin:auto;"><div class="noprint"><button type="button" class="btn" data-back>→ كل البنوك</button> <button type="button" class="btn primary" data-pdf="light">📄 PDF فاتح</button> <button type="button" class="btn" data-pdf="dark">🌙 PDF داكن</button></div><h2>المايسترو · ${custom ? 'بنك الأستاذ' : `بنك الكمي ${i + 1}`} (تدريب)</h2>`
+        box.innerHTML = `<div style="max-width:700px;margin:auto;"><div class="noprint"><button type="button" class="btn" data-back>→ كل البنوك</button> <button type="button" class="btn primary" data-pdf="light">📄 PDF فاتح</button> <button type="button" class="btn" data-pdf="dark">🌙 PDF داكن</button></div><h2>المايسترو · ${`بنك الكمي ${i + 1}`} (تدريب)</h2>`
           + qs.map((q, n) => `<div class="card bq" data-n="${n}" style="margin-bottom:10px;"><small>تدريب · ${name(q.secId)}</small><p><b>${n + 1}. ${esc(q.q)}</b></p>${q.fig || ''}${q.opts.map((o, k) => `<button type="button" class="option" data-k="${k}">${'أبجد'[k]}) ${esc(o)}</button>`).join('')}<p class="bexp" hidden>${esc(q.exp)}</p></div>`).join('')
           + `<div class="card key"><h3>مفتاح الإجابات</h3><p>${qs.map((q, n) => `${n + 1}) ${'أبجد'[q.ans]}`).join(' &nbsp; ')}</p></div></div>`;
         box.scrollTop = 0;
         box.querySelector('[data-back]').onclick = list;
-        box.querySelectorAll('[data-pdf]').forEach(b => { b.onclick = () => printBank(qs, custom ? 'بنك الأستاذ' : `بنك الكمي ${i + 1}`, b.dataset.pdf); });
+        box.querySelectorAll('[data-pdf]').forEach(b => { b.onclick = () => printBank(qs, `بنك الكمي ${i + 1}`, b.dataset.pdf); });
         box.querySelectorAll('.bq').forEach(card => {
           const q = qs[card.dataset.n];
           card.querySelectorAll('.option').forEach(b => { b.onclick = () => {
@@ -2515,7 +2522,9 @@
         <label style="display:block;margin:10px 0;"><input type="checkbox" id="tqOwn"> السؤال والصورة من تأليفنا، أو من مصدر متعاون معنا وسامح بنشرها</label>
         <button type="button" class="btn primary" id="tqAdd">إضافة السؤال</button>
         <button type="button" class="btn" id="tqClear" style="margin-top:8px;">مسح الخانات</button>
-        <p id="tqMsg"></p><div id="tqPreview"></div><input id="tqSearch" class="input" type="search" placeholder="ابحث في أسئلتك" style="margin-top:12px;"><p id="tqCount"></p><div id="tqList"></div>
+        <p id="tqMsg"></p><div id="tqPreview"></div><button type="button" class="btn primary" id="tqPublish" style="margin-top:12px;">💾 حفظ البنك ونشره للطلاب</button>
+        <button type="button" class="btn" id="tqHide" style="margin-top:8px;">إخفاء البنك عن الطلاب</button><p id="tqPubMsg"></p>
+        <input id="tqSearch" class="input" type="search" placeholder="ابحث في أسئلتك" style="margin-top:12px;"><p id="tqCount"></p><div id="tqList"></div>
       </section>`;
       const q = sel => wrap.querySelector(sel);
       let picture = '';
@@ -2592,6 +2601,21 @@
       marks.forEach((b, i) => { b.onclick = () => { letterAns = i; optEls.forEach((x, k) => { x.value = LETTERS[k]; }); mark(i); }; });
       const clearForm = () => { [qEl, q('#tqExplanation'), ...optEls].forEach(x => { x.value = ''; }); q('#tqOwn').checked = false; input.value = ''; picture = ''; letterAns = 0; mark(-1); window.maestroProcessedImages = []; q('#tqPreview').innerHTML = ''; q('#tqMsg').textContent = ''; };
       q('#tqClear').onclick = clearForm;
+      const publish = async show => {
+        const bank = Number(q('#tqBankNum').value), out = q('#tqPubMsg');
+        if (!Number.isInteger(bank) || bank < 1) { out.textContent = 'اكتب رقم البنك فوق أولًا.'; return; }
+        if (show) {
+          let query = sb.from('teacher_questions').select('id', { count: 'exact', head: true });
+          query = bank === 1 ? query.or('bank.eq.1,bank.is.null') : query.eq('bank', bank);
+          const { count, error } = await query;
+          if (error || !count) { out.textContent = 'هذا البنك ما فيه أسئلة محفوظة.'; return; }
+          if (!confirm(`أنشر البنك وفيه ${count} سؤال؟`)) return;
+        }
+        const { error } = show ? await sb.from('published_banks').upsert({ bank }) : await sb.from('published_banks').delete().eq('bank', bank);
+        out.textContent = error ? `تعذر: ${error.code || ''} ${error.message || ''}` : show ? 'انتشر للطلاب ✅' : 'انخفى عن الطلاب';
+      };
+      q('#tqPublish').onclick = () => publish(true);
+      q('#tqHide').onclick = () => publish(false);
       const filter = () => {
         const term = q('#tqSearch').value.trim(), rows = [...q('#tqList').children];
         rows.forEach(r => { r.style.display = r.textContent.includes(term) ? '' : 'none'; });
@@ -2924,113 +2948,5 @@
       if (userId && !state.plan) showPlans();
     })();
   </script>
-<!-- ====== المايسترو: إدخال وتنزيل فوري بنفس التصميم ====== -->
-<style>
-  .m-auto-wrap{max-width:980px;margin:18px auto;padding:0 12px;font-family:Tajawal,system-ui,sans-serif;color:#f5f3ff;direction:rtl}
-  .m-auto-bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px}
-  .m-auto-in,.m-auto-btn{border-radius:12px;border:1px solid rgba(155,132,243,.35);background:#1b172b;color:#f5f3ff;padding:10px 12px;font-family:inherit;font-size:14px}
-  .m-auto-btn{cursor:pointer;font-weight:800;background:#f3bd2d;color:#151124;border-color:#f3bd2d}
-  .sheet-box{background:#120f1d;border:1px solid rgba(155,132,243,.3);border-radius:18px;padding:18px}
-  .sheet-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f3bd2d;padding-bottom:10px;margin-bottom:14px}
-  .sheet-brand{display:flex;gap:10px;align-items:center}
-  .sheet-m{width:34px;height:34px;border-radius:8px;background:#231d36;border:1px solid #f3bd2d;color:#a3e635;font-weight:900;display:grid;place-items:center}
-  .sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .q-card{background:#1b172b;border:1px solid rgba(155,132,243,.25);border-radius:14px;padding:14px}
-  .q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#a8a2c2;font-size:12px}
-  .q-num{width:26px;height:26px;border-radius:999px;background:#f3bd2d;color:#151124;font-weight:800;display:grid;place-items:center}
-  .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .q-opt{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;font-size:13px}
-  .sheet-foot{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;font-size:12px;color:#b8b2d0}
-  @media (max-width:640px){.m-auto-bar,.sheet-grid{grid-template-columns:1fr}}
-  @media print{.no-print{display:none!important}body,.sheet-box{background:#120f1d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border:none!important}}
-</style>
-
-<div class="m-auto-wrap">
-  <div class="m-auto-bar no-print">
-    <select id="mAutoPartner" class="m-auto-in" aria-label="مصدر السؤال"><option value="">من تأليفنا</option><option value="المفكر">المفكر (تعاون)</option><option value="مظلة">مظلة (تعاون)</option></select>
-    <input id="mAutoFiles" class="m-auto-in" type="file" accept="image/*" multiple />
-    <button id="mAutoPrint" class="m-auto-btn" type="button">PDF / طباعة</button>
-  </div>
-
-  <section class="sheet-box">
-    <div class="sheet-head">
-      <div class="sheet-brand">
-        <div class="sheet-m">M</div>
-        <div>
-          <div style="font-weight:800;font-size:18px;">المايسترو</div>
-        </div>
-      </div>
-      <span id="mAutoCount" style="color:#f3bd2d;font-weight:800;font-size:13px;">0 أسئلة</span>
-    </div>
-    <div id="mAutoGrid" class="sheet-grid"></div>
-    <div class="sheet-foot">
-      <span id="mAutoFoot">تنويه: الحقوق الفكرية للمصدر الأصلي — عرض تدريبي عبر المايسترو</span>
-      <span>تنسيق المايسترو للقدرات</span>
-    </div>
-  </section>
-</div>
-
-<script>
-(() => {
-  const filesInput = document.getElementById('mAutoFiles');
-  const grid = document.getElementById('mAutoGrid');
-  const countEl = document.getElementById('mAutoCount');
-  const items = [];
-  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const safeImage = value => /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value || '') ? value : '';
-
-  const toDataUrl = (f) => new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = rej;
-    r.readAsDataURL(f);
-  });
-
-  function render() {
-    countEl.textContent = `${items.length} أسئلة`;
-    grid.innerHTML = items.map((q, i) => {
-      const image = safeImage(q.image);
-      return `
-      <div class="q-card">
-        <div class="q-top"><span>${escapeHtml(q.category || 'نسب مئوية')}</span><span class="q-num">${i + 1}</span></div>
-        ${image ? `<img src="${image}" style="width:100%;border-radius:10px;margin-bottom:8px;" />` : ''}
-        <div style="font-weight:700;text-align:right;">${escapeHtml(q.question || '')}</div>
-        <div class="q-opts">
-          <div class="q-opt"><span>${escapeHtml(q.options?.[0] || '')}</span><strong>أ</strong></div>
-          <div class="q-opt"><span>${escapeHtml(q.options?.[1] || '')}</span><strong>ب</strong></div>
-          <div class="q-opt"><span>${escapeHtml(q.options?.[2] || '')}</span><strong>ج</strong></div>
-          <div class="q-opt"><span>${escapeHtml(q.options?.[3] || '')}</span><strong>د</strong></div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  window.maestroPushQuestion = (q) => {
-    items.push(q);
-    render();
-  };
-
-  document.getElementById('mAutoPrint').addEventListener('click', () => window.print());
-
-  filesInput.addEventListener('change', async () => {
-    for (const f of Array.from(filesInput.files || [])) {
-      const original = await toDataUrl(f);
-      const res = await window.maestroExtractQuestion?.(original);
-      const partner = document.getElementById('mAutoPartner').value;
-      if (res?.foreign && !partner) { alert('الصورة عليها شعار أو اسم مصدر ثاني، فما انضافت.'); continue; }
-      items.push({
-        category: partner ? 'بالتعاون مع ' + partner : 'نسب مئوية',
-        question: res?.question || '',
-        options: res?.options || ['', '', '', ''],
-        image: res && !res.figure ? '' : await window.maestroBrand(original, partner)
-      });
-      render();
-    }
-  });
-
-  render();
-})();
-</script>
-
 </body>
 </html>
