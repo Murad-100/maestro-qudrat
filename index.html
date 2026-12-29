@@ -2482,7 +2482,10 @@
         x.textAlign = 'right'; x.textBaseline = 'middle'; x.direction = 'rtl';
         x.fillText('المايسترو', c.width - pad, y + 34);
         if (partner) { x.font = '700 22px Tajawal, system-ui, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#f3bd2d'; x.fillText('بالتعاون مع ' + partner, c.width / 2, y + 34); }
-        resolve(c.toDataURL('image/png'));
+        const out = document.createElement('canvas'), k = Math.min(1, 1000 / c.width);
+        out.width = Math.round(c.width * k); out.height = Math.round(c.height * k);
+        out.getContext('2d').drawImage(c, 0, 0, out.width, out.height);
+        resolve(out.toDataURL('image/jpeg', 0.85));
       };
       img.src = src;
     });
@@ -2507,10 +2510,12 @@
         <div id="tqOptionsBox" class="grid-2" style="margin-top:10px;">
           ${['الإجابة الصحيحة', 'الخيار ب', 'الخيار ج', 'الخيار د'].map((label, i) => `<input id="tqOpt${['A', 'B', 'C', 'D'][i]}" class="input" type="text" placeholder="${label}">`).join('')}
         </div>
+        <div id="tqLetters" class="row" style="margin-top:10px;gap:6px;"><span>الخيارات بالصورة؟ الصحيح:</span>${['أ', 'ب', 'ج', 'د'].map((l, i) => `<button type="button" class="btn" style="width:auto;" data-letter="${i}">${l}</button>`).join('')}</div>
         <input id="tqExplanation" class="input" placeholder="الشرح" style="margin-top:10px;">
         <label style="display:block;margin:10px 0;"><input type="checkbox" id="tqOwn"> السؤال والصورة من تأليفنا، أو من مصدر متعاون معنا وسامح بنشرها</label>
         <button type="button" class="btn primary" id="tqAdd">إضافة السؤال</button>
-        <p id="tqMsg"></p><div id="tqPreview"></div><div id="tqList"></div>
+        <button type="button" class="btn" id="tqClear" style="margin-top:8px;">مسح الخانات</button>
+        <p id="tqMsg"></p><div id="tqPreview"></div><input id="tqSearch" class="input" type="search" placeholder="ابحث في أسئلتك" style="margin-top:12px;"><p id="tqCount"></p><div id="tqList"></div>
       </section>`;
       const q = sel => wrap.querySelector(sel);
       let picture = '';
@@ -2580,20 +2585,35 @@
           return null;
         }
       };
+      const LETTERS = ['أ', 'ب', 'ج', 'د'];
+      let letterAns = 0;
+      const marks = q('#tqLetters').querySelectorAll('[data-letter]');
+      const mark = i => marks.forEach((b, k) => b.classList.toggle('primary', k === i));
+      marks.forEach((b, i) => { b.onclick = () => { letterAns = i; optEls.forEach((x, k) => { x.value = LETTERS[k]; }); mark(i); }; });
+      const clearForm = () => { [qEl, q('#tqExplanation'), ...optEls].forEach(x => { x.value = ''; }); q('#tqOwn').checked = false; input.value = ''; picture = ''; letterAns = 0; mark(-1); window.maestroProcessedImages = []; q('#tqPreview').innerHTML = ''; q('#tqMsg').textContent = ''; };
+      q('#tqClear').onclick = clearForm;
+      const filter = () => {
+        const term = q('#tqSearch').value.trim(), rows = [...q('#tqList').children];
+        rows.forEach(r => { r.style.display = r.textContent.includes(term) ? '' : 'none'; });
+        q('#tqCount').textContent = `عدد الأسئلة: ${rows.filter(r => r.style.display !== 'none').length}`;
+      };
+      q('#tqSearch').oninput = filter;
       const list = async () => {
-        const { data, error } = await sb.from('teacher_questions').select('id,q').order('created_at', { ascending: false }).limit(20);
+        const { data, error } = await sb.from('teacher_questions').select('id,q').order('created_at', { ascending: false }).limit(200);
         if (error) { q('#tqList').textContent = 'تعذر تحميل الأسئلة.'; return; }
         q('#tqList').innerHTML = (data || []).map(r => `<div class="lb-row"><div>${esc(r.q)}</div><button type="button" class="btn" style="width:auto;" data-id="${Number(r.id)}">✖</button></div>`).join('');
-        q('#tqList').querySelectorAll('[data-id]').forEach(b => { b.onclick = async () => { const { error: deleteError } = await sb.from('teacher_questions').delete().eq('id', Number(b.dataset.id)); if (deleteError) q('#tqMsg').textContent = 'تعذر حذف السؤال.'; else list(); }; });
+        q('#tqList').querySelectorAll('[data-id]').forEach(b => { b.onclick = async () => { if (!confirm('أحذف السؤال؟')) return; const { error: deleteError } = await sb.from('teacher_questions').delete().eq('id', Number(b.dataset.id)); if (deleteError) q('#tqMsg').textContent = 'تعذر حذف السؤال.'; else list(); }; });
+        filter();
       };
       q('#tqAdd').onclick = async () => {
         const text = qEl.value.trim() || (picture ? 'أجب عن السؤال في الصورة' : ''), given = optEls.map(x => x.value.trim());
         if (!text || given.some(x => !x) || new Set(given).size < 4) { q('#tqMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
         if (!q('#tqOwn').checked) { q('#tqMsg').textContent = 'أكد إن السؤال لكم أو مسموح لكم تنشرونه.'; return; }
-        const opts = shuffle([...given]);
-        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tqCategory').value), q: text, opts, ans: opts.indexOf(given[0]), exp: [q('#tqExplanation').value.trim(), q('#tqSource').value && 'المصدر: ' + q('#tqSource').value].filter(Boolean).join(' · '), img: picture || null, bank: Number(q('#tqBankNum').value) || null, num: Number(q('#tqQuestionNum').value) || null });
-        q('#tqMsg').textContent = error ? 'تعذر الحفظ' : 'انضاف ✅';
-        if (!error) { [qEl, q('#tqExplanation'), ...optEls].forEach(x => { x.value = ''; }); q('#tqOwn').checked = false; input.value = ''; picture = ''; window.maestroProcessedImages = []; q('#tqPreview').innerHTML = ''; q('#tqQuestionNum').value = Number(q('#tqQuestionNum').value) + 1 || ''; list(); }
+        const fromImage = given.join() === LETTERS.join();
+        const opts = fromImage ? [...given] : shuffle([...given]);
+        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tqCategory').value), q: text, opts, ans: fromImage ? letterAns : opts.indexOf(given[0]), exp: [q('#tqExplanation').value.trim(), q('#tqSource').value && 'المصدر: ' + q('#tqSource').value].filter(Boolean).join(' · '), img: picture || null, bank: Number(q('#tqBankNum').value) || null, num: Number(q('#tqQuestionNum').value) || null });
+        q('#tqMsg').textContent = error ? `تعذر الحفظ: ${error.code || ''} ${error.message || ''}` : 'انضاف ✅';
+        if (!error) { clearForm(); q('#tqMsg').textContent = 'انضاف ✅'; q('#tqQuestionNum').value = Number(q('#tqQuestionNum').value) + 1 || ''; list(); }
       };
       list();
     }
