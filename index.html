@@ -508,6 +508,7 @@
     .rsum { display:flex; flex-wrap:wrap; gap:6px; } .rsum span { padding:6px 12px; border-radius:99px; background:var(--panel-2); border:1px solid var(--border); }
   
     #bankBox svg { max-width:100%; max-height:150px; }
+    #printDoc img { max-height:40mm !important; }
     #printDoc { display:none; }
     @media print {
       @page { size:A4; margin:0; }
@@ -837,7 +838,7 @@
 
     const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
     let userId = null, cloudReady = false, pushTimer, lastSnap = '';
-    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','plan','usage','perf','week','mistakes','tasksByDate','restDays'];
+    const PROGRESS_KEYS = ['examDate','planType','planSource','planUnitType','planUnitCount','solvedBySection','correctTotal','attemptsTotal','seenSignatures','history','plan','usage','perf','week','mistakes','tasksByDate','restDays'];
     const snapshot = () => JSON.stringify(Object.fromEntries(PROGRESS_KEYS.map(k => [k, state[k]])));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -1278,13 +1279,14 @@
     async function loadCloud(user) {
       const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
       const newHere = state.userId !== user.id;
-      if (newHere && state.userId) Object.assign(state, { plan: '', tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
+      if (newHere && state.userId) Object.assign(state, { history: [], plan: '', tasksByDate: {}, restDays: [], mistakes: [], seenSignatures: [], perf: {}, solvedBySection: {}, correctTotal: 0, attemptsTotal: 0, examDate: '' });
       userId = state.userId = user.id;
       Object.assign(state, { isGuest: false, loggedIn: true, phone: '', email: user.email, displayName: user.user_metadata?.display_name || user.user_metadata?.full_name?.split(' ')[0].slice(0, 20) || state.displayName });
       if (error) return;
       if (data && (newHere || data.data.savedAt > (state.savedAt || 0))) Object.assign(state, data.data);
       lastSnap = snapshot(); cloudReady = true;
       await pushProgress();
+      await claimRef();
       await loadSub();
     }
 
@@ -2330,10 +2332,23 @@
         tb.type = 'button'; tb.className = 'btn primary'; tb.style.marginBottom = '10px'; tb.textContent = '👨‍🏫 بنك الأستاذ';
         tb.onclick = async () => {
           tb.disabled = true;
-          const { data } = await sb.from('teacher_questions').select('*').order('created_at', { ascending: false }).limit(48);
+          const { data } = await sb.from('teacher_questions').select('bank').limit(1000);
           tb.disabled = false;
           if (!data?.length) { tb.textContent = '👨‍🏫 بنك الأستاذ: قريبًا'; return; }
-          open(-1, data.map(r => ({ sig: `t-${r.id}`, secId: SECTIONS.some(x => x.id === r.section) ? r.section : 1, q: r.q, opts: r.opts, ans: r.ans, exp: r.exp })));
+          const nums = [...new Set(data.map(r => r.bank || 1))].sort((a, z) => a - z);
+          const pick = document.createElement('div');
+          nums.forEach(n => {
+            const nb = document.createElement('button');
+            nb.type = 'button'; nb.className = 'btn'; nb.style.margin = '0 0 8px'; nb.textContent = `بنك الأستاذ ${n}`;
+            nb.onclick = async () => {
+              let query = sb.from('teacher_questions').select('*');
+              query = n === 1 ? query.or('bank.eq.1,bank.is.null') : query.eq('bank', n);
+              const { data: rows } = await query.order('num', { ascending: true }).limit(200);
+              if (rows?.length) open(-1, rows.map(r => ({ sig: `t-${r.id}`, secId: SECTIONS.some(x => x.id === r.section) ? r.section : 1, q: r.q, fig: safeImg(r.img), opts: r.opts, ans: r.ans, exp: r.exp })));
+            };
+            pick.appendChild(nb);
+          });
+          tb.replaceWith(pick);
         };
         box.querySelector('h2').after(tb);
         box.querySelectorAll('[data-b]').forEach(btn => { btn.onclick = () => {
@@ -2373,25 +2388,54 @@
       card.insertBefore(wrap, card.querySelector('#aBack'));
       wrap.innerHTML = `<h4>✍️ أسئلة الأستاذ</h4>
         <select id="tSec" class="select">${SECTIONS.map(x => `<option value="${x.id}">${x.name}</option>`).join('')}</select>
+        <div style="display:flex;gap:8px;margin-top:8px;"><input id="tBank" class="input" type="number" min="1" max="200" placeholder="رقم البنك"><input id="tNum" class="input" type="number" min="1" max="200" placeholder="رقم السؤال"></div>
+        <label class="field-lbl">صورة السؤال (اختياري)</label><input id="tImg" type="file" accept="image/*">
+        <div id="tCrop">${['من فوق', 'من تحت', 'من اليسار', 'من اليمين'].map(n => `<label style="display:block;">قص ${n}<input type="range" min="0" max="45" value="0" style="width:100%;"></label>`).join('')}</div><div id="tPrev"></div><button type="button" class="btn" id="tAI">✨ اقرأ الصورة ورتّبها</button>
         <textarea id="tQ" class="input" rows="3" placeholder="نص السؤال" style="margin-top:8px;"></textarea>
         ${[0, 1, 2, 3].map(i => `<input class="input tOpt" placeholder="${i ? 'خيار خاطئ' : 'الإجابة الصحيحة'}" style="margin-top:8px;">`).join('')}
         <input id="tExp" class="input" placeholder="الشرح" style="margin-top:8px;">
-        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tOwn"> السؤال من تأليف الأستاذ، ومو منقول من اختبار</label>
+        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tOwn"> السؤال والصورة من تأليفنا، ومو منقولة من اختبار أو قناة ثانية</label>
         <button type="button" class="btn primary" id="tAdd">إضافة السؤال</button><p id="tMsg"></p><div id="tList"></div>`;
       const q = sel => wrap.querySelector(sel);
+      let picture = '';
+      const preview = async () => {
+        const file = q('#tImg').files[0];
+        picture = file ? await shrink(file, [...q('#tCrop').querySelectorAll('input')].map(x => Number(x.value)), true) : '';
+        q('#tPrev').innerHTML = safeImg(picture);
+      };
+      q('#tAI').onclick = async e => {
+        const file = q('#tImg').files[0];
+        if (!file) { q('#tMsg').textContent = 'اختر صورة أولًا.'; return; }
+        e.target.disabled = true; q('#tMsg').textContent = 'يقرأ الصورة...';
+        const msg = { no_key: 'أضف مفتاح GEMINI_API_KEY في Supabase أول.', foreign: 'الصورة عليها شعار أو اسم مصدر ثاني، فما أقدر أعيد تصميمها.', auth: 'هذي للمالك بس.' };
+        try {
+          const { data, error } = await sb.functions.invoke('tutor', { body: { image: await shrink(file) } });
+          const d = data?.data;
+          if (error || !d) q('#tMsg').textContent = msg[data?.error] || 'تعذرت القراءة، عبّها يدويًا.';
+          else {
+            q('#tQ').value = d.q || ''; q('#tExp').value = d.exp || '';
+            const ordered = [d.options?.[d.answer], ...(d.options || []).filter((_, i) => i !== d.answer)];
+            wrap.querySelectorAll('.tOpt').forEach((x, i) => { x.value = ordered[i] || ''; });
+            if (!d.figure) { q('#tImg').value = ''; picture = ''; q('#tPrev').innerHTML = ''; }
+            q('#tMsg').textContent = 'تعبّت الخانات ✅ راجع النص والإجابة قبل الإضافة.';
+          }
+        } catch { q('#tMsg').textContent = 'تعذرت القراءة، عبّها يدويًا.'; }
+        e.target.disabled = false;
+      };
+      q('#tImg').onchange = preview; q('#tCrop').onchange = preview;
       const list = async () => {
         const { data } = await sb.from('teacher_questions').select('id,q').order('created_at', { ascending: false }).limit(20);
         q('#tList').innerHTML = (data || []).map(r => `<div class="lb-row"><div>${esc(r.q)}</div><button type="button" class="btn" style="width:auto;" data-id="${Number(r.id)}">✖</button></div>`).join('');
         q('#tList').querySelectorAll('[data-id]').forEach(b => { b.onclick = async () => { await sb.from('teacher_questions').delete().eq('id', Number(b.dataset.id)); list(); }; });
       };
       q('#tAdd').onclick = async () => {
-        const text = q('#tQ').value.trim(), given = [...wrap.querySelectorAll('.tOpt')].map(x => x.value.trim());
-        if (text.length < 5 || given.some(x => !x) || new Set(given).size < 4) { q('#tMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
+        const text = q('#tQ').value.trim() || (picture ? 'أجب عن السؤال في الصورة' : ''), given = [...wrap.querySelectorAll('.tOpt')].map(x => x.value.trim());
+        if (!text || given.some(x => !x) || new Set(given).size < 4) { q('#tMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
         if (!q('#tOwn').checked) { q('#tMsg').textContent = 'أكد إن السؤال من تأليف الأستاذ.'; return; }
         const opts = shuffle([...given]);
-        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tSec').value), q: text, opts, ans: opts.indexOf(given[0]), exp: q('#tExp').value.trim() });
+        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tSec').value), q: text, opts, ans: opts.indexOf(given[0]), exp: q('#tExp').value.trim(), img: picture || null, bank: Number(q('#tBank').value) || null, num: Number(q('#tNum').value) || null });
         q('#tMsg').textContent = error ? 'تعذر الحفظ' : 'انضاف ✅';
-        if (!error) { [q('#tQ'), q('#tExp'), ...wrap.querySelectorAll('.tOpt')].forEach(x => { x.value = ''; }); q('#tOwn').checked = false; list(); }
+        if (!error) { [q('#tQ'), q('#tExp'), ...wrap.querySelectorAll('.tOpt')].forEach(x => { x.value = ''; }); q('#tOwn').checked = false; q('#tImg').value = ''; picture = ''; q('#tPrev').innerHTML = ''; q('#tNum').value = Number(q('#tNum').value) + 1 || ''; list(); }
       };
       list();
     }
@@ -2411,6 +2455,191 @@
       document.body.appendChild(doc);
       window.print();
     }
+
+        // أفكار الكمي المتكررة: شرح مختصر وأسئلة تدريبية من المولد (ليست من اختبار)
+    const IDEAS = [
+      [1, 'النسبة المئوية', 'احسب 10% أولًا ثم ضاعف. 35% من 80 = 3×8 + 4 = 28.'],
+      [8, 'الخصم والربح', 'خصم 20% معناه تدفع 0.8 من السعر، وللسعر الأصلي اقسم على 0.8.'],
+      [7, 'النسبة والتناسب', 'أوجد قيمة الجزء الواحد أولًا، ثم اضرب.'],
+      [5, 'المتوسط', 'المجموع = المتوسط × العدد. احسب المجموع قبل أي شي.'],
+      [3, 'السرعة والزمن', 'المسافة = السرعة × الزمن، وانتبه للوحدات.'],
+      [4, 'الهندسة', 'اكتب القانون وعوّض. محيط المستطيل = 2 × (الطول + العرض).'],
+      [6, 'المتتاليات', 'شوف الفرق بين الحدود. الحد رقم ن = الأول + (ن − 1) × الأساس.'],
+      [9, 'المقارنات', 'بسّط الطرفين قبل ما تحسب، وكثير تكفي المقارنة بدون ناتج.']
+    ];
+    function showIdeas() {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;padding:16px;background:var(--bg);';
+      const counts = {};
+      state.mistakes.forEach(m => { if (m.wrongCount) counts[m.secId] = (counts[m.secId] || 0) + m.wrongCount; });
+      const worst = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      const worstSec = worst && SECTIONS.find(x => x.id === Number(worst[0]));
+      box.innerHTML = `<div style="max-width:600px;margin:auto;"><h2>🔥 الأفكار الأكثر تكرارًا</h2><p>أشهر أفكار الكمي، بأسئلة تدريبية.</p>`
+        + (worstSec ? `<button type="button" class="btn primary" data-id="${worstSec.id}" style="margin-bottom:12px;">🎯 أكثر شي تغلط فيه: ${worstSec.name}</button>` : '')
+        + IDEAS.map(([id, name, tip], i) => `<div class="card" style="margin-bottom:12px;border-inline-start:5px solid var(--gold);"><h3>${i + 1}. ${name}</h3><p style="line-height:1.9;">⚡ ${tip}</p><button type="button" class="btn" data-id="${id}">تدرّب على الفكرة</button></div>`).join('')
+        + '<button type="button" class="btn" data-x>رجوع</button></div>';
+      box.querySelector('[data-x]').onclick = () => box.remove();
+      box.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { box.remove(); startSection(Number(b.dataset.id)); }; });
+      document.body.appendChild(box);
+    }
+    addBtn($('mockBtn'), '🔥 الأفكار الأكثر تكرارًا', showIdeas);
+
+        const overlay = html => {
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:103;overflow:auto;padding:16px;background:var(--bg);';
+      o.innerHTML = `<div class="card" style="max-width:600px;margin:auto;">${html}</div>`;
+      document.body.appendChild(o);
+      return o;
+    };
+
+    // محاكي كامل: 4 أقسام بوقت لكل قسم
+    function fullMock() {
+      if (!canMock() || !canAsk()) { showPlans('وصلت حد اليوم في باقتك.'); return; }
+      const per = activePlan() === 'free' ? 10 : 20, mins = per;
+      const box = overlay(`<h3>📝 المحاكي الكامل</h3><p>4 أقسام (لفظي وكمي بالتناوب)، كل قسم ${per} أسئلة في ${mins} دقيقة. إذا خلص القسم ما ترجع له.</p><button type="button" class="btn primary" data-go>ابدأ</button> <button type="button" class="btn" data-x style="margin-top:8px;">رجوع</button>`);
+      const card = box.firstElementChild;
+      let timer;
+      box.querySelector('[data-x]').onclick = () => box.remove();
+      box.querySelector('[data-go]').onclick = () => {
+        usage().m++; saveState();
+        const stats = {}; let part = 0, score = 0, total = 0, spent = 0;
+        const run = () => {
+          if (part === 4) return report();
+          const ids = part % 2 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 17] : [11, 12, 13, 14, 15, 16];
+          const start = Math.floor(Math.random() * ids.length);
+          const qs = Array.from({ length: per }, (_, i) => { const sec = SECTIONS.find(x => x.id === ids[(start + i) % ids.length]); return { sec, ...generateFreshNonRepeatingQuestion(sec.id) }; });
+          let n = 0, shown = Date.now();
+          const end = Date.now() + mins * 60000;
+          card.innerHTML = '<div style="display:flex;justify-content:space-between;"><b></b><b></b></div><h3></h3><div></div><button type="button" class="btn" data-x style="margin-top:12px;">إنهاء وخروج</button>';
+          const [head, qEl, opts] = card.children;
+          card.querySelector('[data-x]').onclick = () => { clearInterval(timer); box.remove(); updateStats(); };
+          const next = () => { clearInterval(timer); total += qs.length; part++; run(); };
+          const draw = () => {
+            const q = qs[n];
+            if (!q) return next();
+            shown = Date.now();
+            head.children[0].textContent = `القسم ${part + 1} من 4 · س${n + 1}/${per}`;
+            qEl.textContent = q.q;
+            opts.innerHTML = q.fig || '';
+            q.opts.forEach((o, i) => {
+              const b = document.createElement('button');
+              b.type = 'button'; b.className = 'option'; b.textContent = o;
+              b.onclick = () => {
+                const sec = stats[q.sec.name] ||= [0, 0, 0], secs = (Date.now() - shown) / 1000, ok = i === q.ans;
+                sec[0] += ok; sec[1]++; sec[2] += secs; spent += secs; score += ok;
+                state.attemptsTotal++; if (ok) state.correctTotal++; else recordMistake(q.sec, q);
+                trackAnswer(q.sec.id, ok); n++; saveState(); draw();
+              };
+              opts.appendChild(b);
+            });
+          };
+          const tick = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)); head.children[1].textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if (!left) next(); };
+          timer = setInterval(tick, 1000); tick(); draw();
+        };
+        // التقرير: النتيجة والمقارنة ونقاط الضعف والوقت
+        const report = () => {
+          const pct = Math.round(score / total * 100), answered = Object.values(stats).reduce((a, x) => a + x[1], 0);
+          const prev = state.history?.at(-1);
+          state.history = [...(state.history || []), { d: todayISO(), pct }].slice(-20); saveState();
+          const rows = Object.entries(stats).map(([name, [ok, all, secs]]) => ({ name, pct: Math.round(ok / all * 100), sec: Math.round(secs / all) })).sort((a, b) => a.pct - b.pct);
+          const slow = [...rows].sort((a, b) => b.sec - a.sec)[0];
+          card.innerHTML = `<h3>📊 تقريرك</h3><h2>${pct}% (${score} من ${total})</h2>
+            <p>${prev ? `محاولتك السابقة ${Number(prev.pct)}%، ${pct >= prev.pct ? '📈 تحسنت' : '📉 نزلت'} ${Math.abs(pct - prev.pct)} نقطة` : 'هذي أول محاولة لك.'}</p>
+            <p>متوسط وقتك للسؤال: ${answered ? Math.round(spent / answered) : 0} ثانية${slow ? `، وأبطأ قسم: ${slow.name} (${slow.sec} ث)` : ''}.</p>
+            ${rows.map(r => `<div>${r.name}: ${r.pct}%</div><div class="meter"><i style="width:${r.pct}%"></i></div>`).join('')}
+            <button type="button" class="btn primary" data-share>📤 بطاقة نتيجتي</button> <button type="button" class="btn" data-x style="margin-top:8px;">رجوع</button>`;
+          card.querySelector('[data-share]').onclick = () => resultCard(pct, score, total);
+          card.querySelector('[data-x]').onclick = () => { box.remove(); updateStats(); };
+        };
+        run();
+      };
+    }
+
+    // بطاقة نتيجة بشعار المايسترو
+    function resultCard(pct, score, total) {
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+      const g = c.getContext('2d');
+      const bg = g.createLinearGradient(0, 0, 1080, 1350); bg.addColorStop(0, '#3b2378'); bg.addColorStop(1, '#100e1a');
+      g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+      g.strokeStyle = '#f3bd2d'; g.lineWidth = 26; g.lineJoin = g.lineCap = 'round';
+      g.beginPath(); g.moveTo(450, 300); g.lineTo(450, 150); g.lineTo(540, 245); g.lineTo(630, 150); g.lineTo(630, 300); g.stroke();
+      g.textAlign = 'center'; g.direction = 'rtl';
+      const text = (t, y, size, color) => { g.fillStyle = color; g.font = `800 ${size}px Tajawal, sans-serif`; g.fillText(t, 540, y); };
+      text('المايسترو', 430, 80, '#fff'); text(`${pct}%`, 750, 260, '#f3bd2d'); text(`${score} من ${total} في المحاكي التدريبي`, 880, 54, '#fff'); text('تحداني 🔥', 1060, 64, '#c4b5fd'); text(location.host, 1220, 36, '#a9a2c8');
+      c.toBlob(async blob => {
+        const file = new File([blob], 'maestro.png', { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'maestro.png'; a.click();
+      });
+    }
+
+    // ادع أصدقاءك
+    const refParam = new URLSearchParams(location.search).get('ref');
+    if (refParam && /^[0-9a-f-]{36}$/i.test(refParam)) { try { localStorage.setItem('ref', refParam); } catch {} }
+    async function claimRef() {
+      let ref; try { ref = localStorage.getItem('ref'); } catch {}
+      if (!ref || !userId) return;
+      const { error } = await sb.rpc('claim_ref', { p_ref: ref });
+      if (!error) localStorage.removeItem('ref');
+    }
+    async function invite() {
+      if (!userId) { showPlans('سجّل دخولك أولًا عشان يطلع لك رابطك.'); return; }
+      const { data } = await sb.rpc('my_refs'), link = `${location.origin}/?ref=${userId}`;
+      const box = overlay(`<h3>🎁 ادعُ أصدقاءك</h3><p>كل 3 أصدقاء جدد يسجلون من رابطك = أسبوع مجاني.</p><p>سجل من رابطك: <b>${Number(data) || 0}</b></p><button type="button" class="btn primary" data-s>📤 ارسل رابطي</button> <button type="button" class="btn" data-x style="margin-top:8px;">رجوع</button>`);
+      box.querySelector('[data-x]').onclick = () => box.remove();
+      box.querySelector('[data-s]').onclick = async e => { try { if (navigator.share) await navigator.share({ text: `تدرّب معي للقدرات في المايسترو 🔥 ${link}` }); else { await navigator.clipboard.writeText(link); e.target.textContent = 'انتسخ'; } } catch {} };
+    }
+
+    // دوري الأسبوع
+    async function league() {
+      const end = new Date(); end.setDate(end.getDate() + (7 - end.getDay())); end.setHours(0, 0, 0, 0);
+      const h = Math.floor((end - Date.now()) / 3600000);
+      const { data } = await sb.from('leaderboard').select('display_name,week_points').eq('week', weekKey()).order('week_points', { ascending: false }).limit(10);
+      const box = overlay(`<h3>🏆 دوري الأسبوع</h3><p>ينتهي بعد ${Math.floor(h / 24)} يوم و${h % 24} ساعة. الأول ياخذ اشتراك.</p>${(data || []).map((r, i) => `<div class="lb-row"><div>${['🥇', '🥈', '🥉'][i] || i + 1} ${esc(r.display_name)}</div><div>${Number(r.week_points)} نقطة</div></div>`).join('') || '<p>كن أول المتصدرين.</p>'}<button type="button" class="btn" data-x>رجوع</button>`);
+      box.querySelector('[data-x]').onclick = () => box.remove();
+    }
+
+    // عداد الاختبار ودعاء
+    const DUAS = ['﴿رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي﴾', '﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾', 'اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحزن إذا شئت سهلًا.'];
+    const CALM = ['كل سؤال تحله اليوم يقربك، خطوة خطوة.', 'القلق طبيعي، وتعبك ما يضيع.', 'ركّز على يومك، وخلّ الباقي على الله.', 'نَم زين، فالراحة من المذاكرة.'];
+    const examCard = document.createElement('div');
+    examCard.className = 'card'; examCard.style.cssText = 'margin-bottom:10px;text-align:center;border-color:var(--gold);';
+    let drawnFor;
+    function drawCountdown() {
+      const day = new Date().getDate(), key = `${state.examDate}|${todayISO()}`;
+      if (key === drawnFor) return;
+      drawnFor = key;
+      const left = state.examDate ? Math.round((new Date(state.examDate + 'T00:00') - new Date(todayISO() + 'T00:00')) / 86400000) : null;
+      examCard.innerHTML = (left === null || left < 0 ? '<p>متى اختبارك؟</p><input type="date" class="input">' : `<div style="font-size:2.6rem;font-weight:800;color:var(--gold);">${left || '🤍'}</div><b>${left ? 'يوم على اختبارك' : 'اليوم اختبارك، الله يوفقك'}</b>`)
+        + `<p style="font-size:1.15rem;line-height:2;">${DUAS[day % DUAS.length]}</p><small>${CALM[day % CALM.length]}</small>`;
+      const input = examCard.querySelector('input');
+      if (input) input.onchange = () => { if (input.value >= todayISO()) { state.examDate = input.value; saveState(); drawCountdown(); } };
+    }
+    document.querySelector('.wrap').prepend(examCard);
+    setInterval(() => { drawCountdown(); }, 1500);
+
+    addBtn($('mockBtn'), '🎁 ادعُ أصدقاءك', invite);
+    addBtn($('mockBtn'), '🏆 دوري الأسبوع', league);
+    addBtn($('mockBtn'), '📝 المحاكي الكامل', fullMock);
+
+        // تصغير الصورة مع قص من الحواف (%) وشعار المايسترو اختياريًا
+    async function shrink(file, crop = [0, 0, 0, 0], stamp = false, max = 1000) {
+      const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
+      const [t, b, l, r] = crop.map(v => v / 100);
+      const sw = img.width * (1 - l - r), sh = img.height * (1 - t - b), k = Math.min(1, max / Math.max(sw, sh));
+      const c = document.createElement('canvas'); c.width = sw * k; c.height = sh * k + (stamp ? 56 : 0);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, img.width * l, img.height * t, sw, sh, 0, 0, sw * k, sh * k);
+      if (stamp) { // شريط الشعار تحت الصورة، ما يغطي شي
+        g.fillStyle = '#1d192e'; g.fillRect(0, c.height - 56, c.width, 56);
+        g.fillStyle = '#f3bd2d'; g.font = '800 28px Tajawal, sans-serif'; g.textAlign = 'center'; g.fillText('Ⓜ المايسترو', c.width / 2, c.height - 19);
+      }
+      URL.revokeObjectURL(img.src);
+      return c.toDataURL('image/jpeg', .8);
+    }
+    const safeImg = src => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="" style="max-width:100%;max-height:320px;display:block;margin:8px auto;">` : '';
+
 
     (async () => {
       loadState(); state.mode = 'تدريب'; state.planType = 'تدريب'; lastSnap = snapshot();
