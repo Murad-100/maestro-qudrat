@@ -2764,5 +2764,158 @@
       if (userId && !state.plan) showPlans();
     })();
   </script>
+<!-- ====== المايسترو: إدخال وتنزيل فوري بنفس التصميم ====== -->
+<style>
+  .m-auto-wrap{max-width:980px;margin:18px auto;padding:0 12px;font-family:Tajawal,system-ui,sans-serif;color:#f5f3ff;direction:rtl}
+  .m-auto-bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px}
+  .m-auto-in,.m-auto-btn{border-radius:12px;border:1px solid rgba(155,132,243,.35);background:#1b172b;color:#f5f3ff;padding:10px 12px;font-family:inherit;font-size:14px}
+  .m-auto-btn{cursor:pointer;font-weight:800;background:#f3bd2d;color:#151124;border-color:#f3bd2d}
+  .sheet-box{background:#120f1d;border:1px solid rgba(155,132,243,.3);border-radius:18px;padding:18px}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f3bd2d;padding-bottom:10px;margin-bottom:14px}
+  .sheet-brand{display:flex;gap:10px;align-items:center}
+  .sheet-m{width:34px;height:34px;border-radius:8px;background:#231d36;border:1px solid #f3bd2d;color:#a3e635;font-weight:900;display:grid;place-items:center}
+  .sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .q-card{background:#1b172b;border:1px solid rgba(155,132,243,.25);border-radius:14px;padding:14px}
+  .q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#a8a2c2;font-size:12px}
+  .q-num{width:26px;height:26px;border-radius:999px;background:#f3bd2d;color:#151124;font-weight:800;display:grid;place-items:center}
+  .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .q-opt{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;font-size:13px}
+  .sheet-foot{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;font-size:12px;color:#b8b2d0}
+  @media (max-width:640px){.m-auto-bar,.sheet-grid{grid-template-columns:1fr}}
+  @media print{.no-print{display:none!important}body,.sheet-box{background:#120f1d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border:none!important}}
+</style>
+
+<div class="m-auto-wrap">
+  <div class="m-auto-bar no-print">
+    <input id="mAutoSource" class="m-auto-in" type="text" value="بنك الكمي 1 · تدريب" placeholder="المصدر المرجعي" />
+    <input id="mAutoFiles" class="m-auto-in" type="file" accept="image/*" multiple />
+    <button id="mAutoPrint" class="m-auto-btn" type="button">PDF / طباعة</button>
+  </div>
+
+  <section class="sheet-box">
+    <div class="sheet-head">
+      <div class="sheet-brand">
+        <div class="sheet-m">M</div>
+        <div>
+          <div style="font-weight:800;font-size:18px;">المايسترو</div>
+          <div id="mAutoSubtitle" style="font-size:12px;color:#c4bde0;">بنك الكمي 1 · تدريب</div>
+        </div>
+      </div>
+      <span id="mAutoCount" style="color:#f3bd2d;font-weight:800;font-size:13px;">0 أسئلة</span>
+    </div>
+    <div id="mAutoGrid" class="sheet-grid"></div>
+    <div class="sheet-foot">
+      <span id="mAutoFoot">تنويه: الحقوق الفكرية للمصدر الأصلي — عرض تدريبي عبر المايسترو</span>
+      <span>تنسيق المايسترو للقدرات</span>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const filesInput = document.getElementById('mAutoFiles');
+  const sourceInput = document.getElementById('mAutoSource');
+  const grid = document.getElementById('mAutoGrid');
+  const subtitle = document.getElementById('mAutoSubtitle');
+  const countEl = document.getElementById('mAutoCount');
+  const footEl = document.getElementById('mAutoFoot');
+  const items = [];
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const safeImage = value => /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value || '') ? value : '';
+
+  const toDataUrl = (f) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(f);
+  });
+
+  const loadImg = (src) => new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = src;
+  });
+
+  async function brandImg(file) {
+    const img = await loadImg(await toDataUrl(file));
+    const pad = 28;
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth + pad * 2;
+    c.height = img.naturalHeight + pad * 2;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, '#1d192e');
+    g.addColorStop(1, '#120f1d');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = 'rgba(155,132,243,.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.drawImage(img, pad, pad, img.naturalWidth, img.naturalHeight);
+    ctx.fillStyle = 'rgba(18,15,29,.9)';
+    ctx.strokeStyle = '#f3bd2d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(18, c.height - 54, 118, 36, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f5f3ff';
+    ctx.font = '800 17px Tajawal,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('المايسترو', 77, c.height - 35);
+    return c.toDataURL('image/png');
+  }
+
+  function render() {
+    const src = sourceInput.value.trim() || 'بنك الكمي 1 · تدريب';
+    subtitle.textContent = src;
+    footEl.textContent = `تنويه: الحقوق الفكرية للمصدر الأصلي (${src}) — عرض تدريبي عبر المايسترو`;
+    countEl.textContent = `${items.length} أسئلة`;
+    grid.innerHTML = items.map((q, i) => {
+      const image = safeImage(q.image);
+      return `
+      <div class="q-card">
+        <div class="q-top"><span>${escapeHtml(q.category || 'نسب مئوية')}</span><span class="q-num">${i + 1}</span></div>
+        ${image ? `<img src="${image}" style="width:100%;border-radius:10px;margin-bottom:8px;" />` : ''}
+        <div style="font-weight:700;text-align:right;">${escapeHtml(q.question || '')}</div>
+        <div class="q-opts">
+          <div class="q-opt"><span>${escapeHtml(q.options?.[0] || '')}</span><strong>أ</strong></div>
+          <div class="q-opt"><span>${escapeHtml(q.options?.[1] || '')}</span><strong>ب</strong></div>
+          <div class="q-opt"><span>${escapeHtml(q.options?.[2] || '')}</span><strong>ج</strong></div>
+          <div class="q-opt"><span>${escapeHtml(q.options?.[3] || '')}</span><strong>د</strong></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.maestroPushQuestion = (q) => {
+    items.push(q);
+    render();
+  };
+
+  sourceInput.addEventListener('input', render);
+  document.getElementById('mAutoPrint').addEventListener('click', () => window.print());
+
+  filesInput.addEventListener('change', async () => {
+    for (const f of Array.from(filesInput.files || [])) {
+      const branded = await brandImg(f);
+      const res = await window.maestroExtractQuestion?.(branded);
+      items.push({
+        category: res?.category || 'نسب مئوية',
+        question: res?.question || f.name,
+        options: res?.options || ['', '', '', ''],
+        image: res?.question ? '' : branded
+      });
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+
 </body>
 </html>
