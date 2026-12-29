@@ -2443,6 +2443,50 @@
     }
     addBtn($('mockBtn'), '🗂️ بنوك الكمي (PDF)', showBanks);
 
+    // يحوّل صورة السؤال البيضاء لألوان المايسترو ويضيف الشعار تحتها
+    window.maestroBrand = (src, partner = '') => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const pad = 36, foot = 64, w = img.naturalWidth, h = img.naturalHeight;
+        const art = document.createElement('canvas');
+        art.width = w; art.height = h;
+        const a = art.getContext('2d');
+        a.fillStyle = '#fff'; a.fillRect(0, 0, w, h); a.drawImage(img, 0, 0);
+        const px = a.getImageData(0, 0, w, h), d = px.data;
+        const bg = [29, 25, 46], ink = [245, 243, 255], gold = [243, 189, 45];
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const color = Math.max(r, g, b) - Math.min(r, g, b) > 45;
+          const t = color ? Math.min(1, (255 - lum) / 90) : Math.min(1, (255 - lum) / 200);
+          const fg = color ? gold : ink;
+          for (let k = 0; k < 3; k++) d[i + k] = bg[k] + (fg[k] - bg[k]) * t;
+        }
+        a.putImageData(px, 0, 0);
+        const c = document.createElement('canvas');
+        c.width = w + pad * 2; c.height = h + pad * 2 + foot;
+        const x = c.getContext('2d');
+        x.fillStyle = '#1d192e'; x.fillRect(0, 0, c.width, c.height);
+        x.strokeStyle = 'rgba(155,132,243,.55)'; x.lineWidth = 3;
+        x.strokeRect(12, 12, c.width - 24, c.height - 24);
+        x.drawImage(art, pad, pad);
+        const y = c.height - foot - 12;
+        x.strokeStyle = '#f3bd2d'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(pad, y); x.lineTo(c.width - pad, y); x.stroke();
+        x.lineWidth = 6; x.lineJoin = x.lineCap = 'round';
+        x.beginPath();
+        [[0, 44], [0, 12], [18, 32], [36, 12], [36, 44]].forEach(([dx, dy], n) => x[n ? 'lineTo' : 'moveTo'](pad + 4 + dx, y + dy + 4));
+        x.stroke();
+        x.fillStyle = '#f5f3ff'; x.font = '800 28px Tajawal, system-ui, sans-serif';
+        x.textAlign = 'right'; x.textBaseline = 'middle'; x.direction = 'rtl';
+        x.fillText('المايسترو', c.width - pad, y + 34);
+        if (partner) { x.font = '700 22px Tajawal, system-ui, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#f3bd2d'; x.fillText('بالتعاون مع ' + partner, c.width / 2, y + 34); }
+        resolve(c.toDataURL('image/png'));
+      };
+      img.src = src;
+    });
+
     async function teacherPanel(box) {
       const card = box.querySelector('.card'), wrap = document.createElement('div');
       card.insertBefore(wrap, card.querySelector('#aBack'));
@@ -2456,6 +2500,7 @@
           <input id="tqBankNum" class="input" type="number" min="1" max="200" placeholder="رقم البنك">
           <input id="tqQuestionNum" class="input" type="number" min="1" max="200" placeholder="رقم السؤال">
         </div>
+        <select id="tqSource" class="select" style="margin-top:10px;" aria-label="مصدر السؤال"><option value="">من تأليفنا</option><option value="المفكر">المفكر (تعاون)</option><option value="مظلة">مظلة (تعاون)</option></select>
         <label class="field-lbl" for="tqImageInput" style="margin-top:12px;">صورة السؤال (اختياري)</label>
         <input id="tqImageInput" class="input" type="file" accept="image/*" multiple>
         <textarea id="tqText" class="input" rows="4" placeholder="نص السؤال" style="margin-top:12px;"></textarea>
@@ -2463,7 +2508,7 @@
           ${['الإجابة الصحيحة', 'الخيار ب', 'الخيار ج', 'الخيار د'].map((label, i) => `<input id="tqOpt${['A', 'B', 'C', 'D'][i]}" class="input" type="text" placeholder="${label}">`).join('')}
         </div>
         <input id="tqExplanation" class="input" placeholder="الشرح" style="margin-top:10px;">
-        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tqOwn"> السؤال والصورة من تأليفنا، ومو منقولة من اختبار أو قناة ثانية</label>
+        <label style="display:block;margin:10px 0;"><input type="checkbox" id="tqOwn"> السؤال والصورة من تأليفنا، أو من مصدر متعاون معنا وسامح بنشرها</label>
         <button type="button" class="btn primary" id="tqAdd">إضافة السؤال</button>
         <p id="tqMsg"></p><div id="tqPreview"></div><div id="tqList"></div>
       </section>`;
@@ -2472,67 +2517,6 @@
       const input = q('#tqImageInput'), statusEl = q('#tqStatus');
       const qEl = q('#tqText');
       const optEls = ['A', 'B', 'C', 'D'].map(letter => q(`#tqOpt${letter}`));
-      const loadImg = src => new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-      });
-      const brandAndPrepareImage = async file => {
-        const img = await loadImg(await shrink(file));
-        const pad = 36;
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth + pad * 2;
-        canvas.height = img.naturalHeight + pad * 2;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Canvas is unavailable');
-        const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bg.addColorStop(0, '#1d192e');
-        bg.addColorStop(1, '#120f1d');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = 'rgba(155, 132, 243, 0.55)';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-        ctx.save();
-        ctx.filter = 'contrast(1.08) saturate(1.06)';
-        ctx.beginPath();
-        ctx.roundRect(pad, pad, img.naturalWidth, img.naturalHeight, 16);
-        ctx.clip();
-        ctx.drawImage(img, pad, pad, img.naturalWidth, img.naturalHeight);
-        ctx.restore();
-        const lw = Math.max(96, Math.min(180, Math.round(canvas.width * 0.18)));
-        const lh = Math.round(lw * 0.36);
-        const lx = 24, ly = canvas.height - lh - 22;
-        const drawBadgeFallback = () => {
-          ctx.save();
-          ctx.fillStyle = 'rgba(18, 15, 29, 0.88)';
-          ctx.strokeStyle = '#f3bd2d';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(lx, ly, lw, lh, 10);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#f5f3ff';
-          ctx.font = `800 ${Math.round(lh * 0.48)}px Tajawal, system-ui, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('المايسترو', lx + lw / 2, ly + lh / 2 + 1);
-          ctx.restore();
-        };
-        const logoSrc = window.MAESTRO_LOGO_URL || '';
-        if (logoSrc) {
-          try {
-            ctx.drawImage(await loadImg(logoSrc), lx, ly, lw, lh);
-          } catch {
-            drawBadgeFallback();
-          }
-        } else {
-          drawBadgeFallback();
-        }
-        return canvas.toDataURL('image/png');
-      };
       const parseQuestionAndOptions = rawText => {
         const lines = rawText.split('\n').map(line => line.trim()).filter(Boolean);
         const options = ['', '', '', ''], questionLines = [];
@@ -2552,20 +2536,26 @@
         q('#tqMsg').textContent = '';
         try {
           const processedList = [];
-          for (const file of files) processedList.push(await brandAndPrepareImage(file));
-          window.maestroProcessedImages = processedList;
-          picture = processedList[0];
-          q('#tqPreview').innerHTML = processedList.map(safeImg).join('');
-          const res = await window.maestroExtractQuestion?.(processedList[0]);
-          if (res?.question || res?.options) {
-            if (res.question) qEl.value = res.question;
-            (res.options || []).slice(0, 4).forEach((value, i) => { if (optEls[i]) optEls[i].value = value || ''; });
-          } else if (typeof res === 'string') {
-            const parsed = parseQuestionAndOptions(res);
-            qEl.value = parsed.question;
-            parsed.options.forEach((value, i) => { optEls[i].value = value; });
+          let res = null;
+          for (const file of files) {
+            const original = await shrink(file);
+            const read = await window.maestroExtractQuestion(original);
+            const partner = q('#tqSource').value;
+            if (read?.foreign && !partner) continue;
+            if (read?.foreign) q('#tqMsg').textContent = 'انقبلت صورة ' + partner + '، عبّ الخانات يدويًا.';
+            if (!processedList.length && !read?.foreign) res = read;
+            processedList.push(await window.maestroBrand(original, partner));
           }
-          statusEl.textContent = `تم (${processedList.length})`;
+          window.maestroProcessedImages = processedList;
+          // إذا السؤال بدون رسمة يصير نص بتصميم الموقع، وإذا فيه رسمة نحفظ الصورة المعدّلة
+          picture = res && !res.figure ? '' : processedList[0] || '';
+          q('#tqPreview').innerHTML = picture ? safeImg(picture) : '';
+          if (res) {
+            qEl.value = res.question;
+            res.options.slice(0, 4).forEach((value, i) => { optEls[i].value = value || ''; });
+            q('#tqExplanation').value = res.exp;
+          }
+          statusEl.textContent = processedList.length ? 'تم' : 'ما انقبلت';
         } catch (err) {
           console.error(err);
           statusEl.textContent = 'تعذر القراءة';
@@ -2579,13 +2569,11 @@
           const d = data?.data;
           if (error || !d) {
             q('#tqMsg').textContent = msg[data?.error] || 'تعذرت القراءة، عبّها يدويًا.';
-            return null;
+            return data?.error === 'foreign' ? { foreign: true } : null;
           }
           const options = [d.options?.[d.answer], ...(d.options || []).filter((_, i) => i !== d.answer)];
-          q('#tqExplanation').value = d.exp || '';
-          if (!d.figure) { input.value = ''; picture = ''; q('#tqPreview').innerHTML = ''; }
           q('#tqMsg').textContent = 'تعبّت الخانات ✅ راجع النص والإجابة قبل الإضافة.';
-          return { question: d.q || '', options };
+          return { question: d.q || '', options, figure: !!d.figure, exp: d.exp || '' };
         } catch (err) {
           console.error(err);
           q('#tqMsg').textContent = 'تعذرت القراءة، عبّها يدويًا.';
@@ -2601,9 +2589,9 @@
       q('#tqAdd').onclick = async () => {
         const text = qEl.value.trim() || (picture ? 'أجب عن السؤال في الصورة' : ''), given = optEls.map(x => x.value.trim());
         if (!text || given.some(x => !x) || new Set(given).size < 4) { q('#tqMsg').textContent = 'اكتب السؤال وأربعة خيارات مختلفة.'; return; }
-        if (!q('#tqOwn').checked) { q('#tqMsg').textContent = 'أكد إن السؤال من تأليف الأستاذ.'; return; }
+        if (!q('#tqOwn').checked) { q('#tqMsg').textContent = 'أكد إن السؤال لكم أو مسموح لكم تنشرونه.'; return; }
         const opts = shuffle([...given]);
-        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tqCategory').value), q: text, opts, ans: opts.indexOf(given[0]), exp: q('#tqExplanation').value.trim(), img: picture || null, bank: Number(q('#tqBankNum').value) || null, num: Number(q('#tqQuestionNum').value) || null });
+        const { error } = await sb.from('teacher_questions').insert({ section: Number(q('#tqCategory').value), q: text, opts, ans: opts.indexOf(given[0]), exp: [q('#tqExplanation').value.trim(), q('#tqSource').value && 'المصدر: ' + q('#tqSource').value].filter(Boolean).join(' · '), img: picture || null, bank: Number(q('#tqBankNum').value) || null, num: Number(q('#tqQuestionNum').value) || null });
         q('#tqMsg').textContent = error ? 'تعذر الحفظ' : 'انضاف ✅';
         if (!error) { [qEl, q('#tqExplanation'), ...optEls].forEach(x => { x.value = ''; }); q('#tqOwn').checked = false; input.value = ''; picture = ''; window.maestroProcessedImages = []; q('#tqPreview').innerHTML = ''; q('#tqQuestionNum').value = Number(q('#tqQuestionNum').value) + 1 || ''; list(); }
       };
@@ -2939,7 +2927,7 @@
 
 <div class="m-auto-wrap">
   <div class="m-auto-bar no-print">
-    <input id="mAutoSource" class="m-auto-in" type="text" value="بنك الكمي 1 · تدريب" placeholder="المصدر المرجعي" />
+    <select id="mAutoPartner" class="m-auto-in" aria-label="مصدر السؤال"><option value="">من تأليفنا</option><option value="المفكر">المفكر (تعاون)</option><option value="مظلة">مظلة (تعاون)</option></select>
     <input id="mAutoFiles" class="m-auto-in" type="file" accept="image/*" multiple />
     <button id="mAutoPrint" class="m-auto-btn" type="button">PDF / طباعة</button>
   </div>
@@ -2950,7 +2938,6 @@
         <div class="sheet-m">M</div>
         <div>
           <div style="font-weight:800;font-size:18px;">المايسترو</div>
-          <div id="mAutoSubtitle" style="font-size:12px;color:#c4bde0;">بنك الكمي 1 · تدريب</div>
         </div>
       </div>
       <span id="mAutoCount" style="color:#f3bd2d;font-weight:800;font-size:13px;">0 أسئلة</span>
@@ -2966,11 +2953,8 @@
 <script>
 (() => {
   const filesInput = document.getElementById('mAutoFiles');
-  const sourceInput = document.getElementById('mAutoSource');
   const grid = document.getElementById('mAutoGrid');
-  const subtitle = document.getElementById('mAutoSubtitle');
   const countEl = document.getElementById('mAutoCount');
-  const footEl = document.getElementById('mAutoFoot');
   const items = [];
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const safeImage = value => /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value || '') ? value : '';
@@ -2982,49 +2966,7 @@
     r.readAsDataURL(f);
   });
 
-  const loadImg = (src) => new Promise((res, rej) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => res(img);
-    img.onerror = rej;
-    img.src = src;
-  });
-
-  async function brandImg(file) {
-    const img = await loadImg(await toDataUrl(file));
-    const pad = 28;
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth + pad * 2;
-    c.height = img.naturalHeight + pad * 2;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, c.width, c.height);
-    g.addColorStop(0, '#1d192e');
-    g.addColorStop(1, '#120f1d');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = 'rgba(155,132,243,.55)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-    ctx.drawImage(img, pad, pad, img.naturalWidth, img.naturalHeight);
-    ctx.fillStyle = 'rgba(18,15,29,.9)';
-    ctx.strokeStyle = '#f3bd2d';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(18, c.height - 54, 118, 36, 9);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#f5f3ff';
-    ctx.font = '800 17px Tajawal,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('المايسترو', 77, c.height - 35);
-    return c.toDataURL('image/png');
-  }
-
   function render() {
-    const src = sourceInput.value.trim() || 'بنك الكمي 1 · تدريب';
-    subtitle.textContent = src;
-    footEl.textContent = `تنويه: الحقوق الفكرية للمصدر الأصلي (${src}) — عرض تدريبي عبر المايسترو`;
     countEl.textContent = `${items.length} أسئلة`;
     grid.innerHTML = items.map((q, i) => {
       const image = safeImage(q.image);
@@ -3048,18 +2990,19 @@
     render();
   };
 
-  sourceInput.addEventListener('input', render);
   document.getElementById('mAutoPrint').addEventListener('click', () => window.print());
 
   filesInput.addEventListener('change', async () => {
     for (const f of Array.from(filesInput.files || [])) {
-      const branded = await brandImg(f);
-      const res = await window.maestroExtractQuestion?.(branded);
+      const original = await toDataUrl(f);
+      const res = await window.maestroExtractQuestion?.(original);
+      const partner = document.getElementById('mAutoPartner').value;
+      if (res?.foreign && !partner) { alert('الصورة عليها شعار أو اسم مصدر ثاني، فما انضافت.'); continue; }
       items.push({
-        category: res?.category || 'نسب مئوية',
-        question: res?.question || f.name,
+        category: partner ? 'بالتعاون مع ' + partner : 'نسب مئوية',
+        question: res?.question || '',
         options: res?.options || ['', '', '', ''],
-        image: res?.question ? '' : branded
+        image: res && !res.figure ? '' : await window.maestroBrand(original, partner)
       });
       render();
     }
