@@ -26,7 +26,7 @@
       min-height: 100vh;
       background: radial-gradient(circle at 50% 0%, #241a3d 0%, var(--bg) 58%);
       color: var(--text);
-      padding: 16px 14px 40px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
     }
     .wrap { max-width: 540px; margin: 0 auto; }
     .hidden { display: none !important; }
@@ -261,6 +261,62 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .train-hub { display: flex; flex-direction: column; gap: 12px; }
+    .weak-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #161226;
+      border: 1px solid rgba(155, 132, 243, 0.35);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .hub-priority { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hub-priority .hub-cta.primary {
+      background: linear-gradient(135deg, #c4b5fd, #8b6cf0);
+      color: #161128;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 12px;
+      font-weight: 800;
+    }
+    .hub-priority .hub-wide {
+      grid-column: 1 / -1;
+      background: #2b2544;
+      color: #f5f3ff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 13px 14px;
+      font-weight: 800;
+    }
+    .hub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hub-tile, .hub-row {
+      background: #241f38;
+      color: #f5f3ff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      font-weight: 800;
+    }
+    .hub-tile { min-height: 100px; padding: 12px; }
+    .hub-list { display: flex; flex-direction: column; gap: 8px; }
+    .hub-row { padding: 13px 15px; }
+    .hub-list .hub-row { margin-top: 0; }
+    .quiz-media-box {
+      margin: 12px 0;
+      overflow: hidden;
+      border: 1px solid rgba(155, 132, 243, 0.35);
+      border-radius: 16px;
+      background: #141024;
+    }
+    .quiz-media-box canvas { display: block; width: 100%; max-height: 360px; object-fit: contain; }
+    .quiz-media-error { padding: 10px 14px; }
+    @media (max-width: 380px) {
+      .hub-grid-2 { grid-template-columns: 1fr; }
     }
 
     /* صعود أبراج الرياض + الشريط الأيسر الواقعي */
@@ -625,15 +681,15 @@
         <button id="tabLeader" class="top-tab" type="button">🔥 الصدارة</button>
       </div>
 
-      <div id="trainView">
+      <div id="trainView" class="train-hub">
         <div class="hero-card">
           <div class="hero-title">المايسترو</div>
         </div>
 
-        <div class="three-bars">
-          <button id="barTasees" class="bar-btn" type="button">تأسيس</button>
-          <button id="barTadreeb" class="bar-btn active" type="button">تدريب</button>
-          <button id="barZubda" class="bar-btn gold-bar" type="button">زبدة الكمي</button>
+        <div class="three-bars hub-priority">
+          <button id="barTasees" class="bar-btn hub-cta" type="button">تأسيس</button>
+          <button id="barTadreeb" class="bar-btn hub-cta primary active" type="button">تدريب</button>
+          <button id="barZubda" class="bar-btn gold-bar hub-wide" type="button">زبدة الكمي</button>
         </div>
 
         <div id="barPanel" class="card hidden"></div>
@@ -643,7 +699,7 @@
             <h3>مهامي اليوم</h3>
             <span id="myTasksBadge" class="streak-badge">0 / 0</span>
           </div>
-          <div id="myTasksList"></div>
+          <div id="myTasksList" class="hub-list"></div>
         </div>
 
         <div class="grid-3">
@@ -661,14 +717,14 @@
           </div>
         </div>
 
-        <div class="row" style="justify-content:space-between;margin:18px 0 12px;">
+        <div class="row weak-strip" style="margin:18px 0 12px;">
           <h3 class="section-heading" style="margin:0;">اختر القسم</h3>
           <button id="resetSeenBtn" class="mini-btn" type="button">تصفير سجل عدم التكرار</button>
         </div>
         <div id="analysisBox" class="card"></div>
                         <button id="mockBtn" class="btn primary" type="button" style="margin-bottom:12px;">⏱ اختبار محاكي (صمّمه على كيفك)</button>
         <div class="row" style="flex-wrap:nowrap;margin-bottom:12px;"><button id="tabQuant" class="btn active" type="button">🧮 كمي</button><button id="tabVerbal" class="btn" type="button">📚 لفظي</button></div>
-        <div id="sectionsGrid" class="grid-2"></div>
+        <div id="sectionsGrid" class="grid-2 hub-grid-2"></div>
 
         <button id="backToExamBtn" class="btn" style="margin-top:16px;" type="button">العودة لاختيار الاختبار</button>
       </div>
@@ -798,6 +854,10 @@
         </div>
       </div>
       <h2 id="quizQ" style="margin-top:14px;font-size:1.15rem;line-height:1.6;"></h2>
+      <div id="quizMediaBox" class="quiz-media-box hidden">
+        <canvas id="processedCanvas" width="900" height="600" aria-label="صورة السؤال"></canvas>
+        <p id="quizMediaError" class="msg err quiz-media-error hidden">تعذر عرض صورة السؤال.</p>
+      </div>
       <div id="quizOpts"></div>
       <div id="quizExplain" class="notice hidden"></div>
       <button id="nextQBtn" class="btn primary hidden" style="margin-top:14px;" type="button">سؤال جديد غير مكرر</button>
@@ -1505,10 +1565,10 @@
         const tasks = state.tasksByDate[dateKey] || [];
         if (!tasks.length) {
           const label = state.restDays.includes(dateKey) ? 'يوم راحة' : 'لا توجد مهام';
-          return [`<div class="task-row"><span>${dateKey} · ${label}</span></div>`];
+          return [`<div class="task-row hub-row"><span>${dateKey} · ${label}</span></div>`];
         }
         return tasks.map(task => `
-          <div class="task-row">
+          <div class="task-row hub-row">
             <div class="task-left">
               <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleStageTaskDone('${dateKey}','${esc(task.id)}',${stageIdx})" />
               <span class="${task.done ? 'task-done' : ''}">${dateKey} — ${esc(task.title)}</span>
@@ -1639,7 +1699,7 @@
       const list = document.getElementById('myTasksList');
       if (state.restDays.includes(key)) { list.innerHTML = `<p>اليوم راحة في جدولك.</p>`; return; }
       if (!tasks.length) { list.innerHTML = `<p>لا توجد مهام لليوم؛ ابنِ جدولك من تبويب «جدولي».</p>`; return; }
-      list.innerHTML = tasks.map(t => `<div class="task-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
+      list.innerHTML = tasks.map(t => `<div class="task-row hub-row"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${key}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${key}','${t.id}')">نقل</button></div>`).join('');
     }
 
     function renderCalendar() {
@@ -1670,7 +1730,7 @@
     window.openDayModal = (dateKey) => {
       const tasks = state.tasksByDate[dateKey] || [];
       document.getElementById('dayModalTitle').textContent = `مهام ${dateKey}`;
-      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
+      document.getElementById('dayModalBody').innerHTML = tasks.length ? tasks.map(t => `<div class="task-row hub-row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({fromDate:'${dateKey}',taskId:'${t.id}'}))"><div class="task-left"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${dateKey}','${t.id}')" /><span class="${t.done ? 'task-done' : ''}">${t.title}</span></div><button class="mini-btn" type="button" onclick="promptMoveTask('${dateKey}','${t.id}')">نقل</button></div>`).join('') : `<p>لا توجد مهام في هذا اليوم.</p>`;
       document.getElementById('dayModal').classList.add('open');
     };
 
@@ -1745,7 +1805,7 @@
       const grid = document.getElementById('sectionsGrid'); grid.innerHTML = '';
       SECTIONS.filter(x => (x.id > 10 && x.id !== 17) === (secTab === 'verbal')).forEach(sec => {
         const solved = state.solvedBySection[sec.id] || 0, pct = Math.min(100, (solved / sec.count) * 100);
-        const card = document.createElement('button'); card.type = 'button'; card.className = 'sec-card';
+        const card = document.createElement('button'); card.type = 'button'; card.className = 'sec-card hub-tile';
         card.innerHTML = `<div class="sec-top"><span class="sec-title">${sec.name}</span><span style="font-size:1.25rem;">${sec.icon}</span></div><div><div class="sec-count">${solved} / ${sec.count} سؤال</div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
         card.onclick = () => startSection(sec.id);
         grid.appendChild(card);
@@ -1871,7 +1931,7 @@
       const box = document.getElementById('quizOpts'), exp = document.getElementById('quizExplain'), nextBtn = document.getElementById('nextQBtn');
       box.innerHTML = ''; exp.classList.add('hidden'); nextBtn.classList.add('hidden');
 
-      if (item.fig) box.insertAdjacentHTML('beforeend', item.fig);
+      renderProcessedImage(getQuestionImageSource(item.fig));
       const started = Date.now();
       item.opts.forEach((opt, i) => {
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'option'; btn.textContent = opt;
@@ -2750,6 +2810,98 @@
     }
     const safeImg = src => /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="" style="max-width:100%;max-height:320px;display:block;margin:8px auto;">` : '';
 
+    let processedImageRenderId = 0;
+    function getQuestionImageSource(fig) {
+      if (typeof fig !== 'string') return null;
+      const value = fig.trim();
+      if (/^<svg(?:\s|>)/i.test(value)) {
+        const color = getComputedStyle(document.getElementById('quizScreen')).color;
+        return { type: 'svg', svg: value.replaceAll('currentColor', color) };
+      }
+      const image = value.match(/^<img\b[^>]*\bsrc="(data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+)"[^>]*\/?>$/i);
+      return image ? { type: 'url', url: image[1] } : null;
+    }
+
+    async function processQuestionImageWithWatermark(source, canvas, watermarkText = 'المايسترو', isCurrent = () => true) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D context is unavailable');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#141024';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let image, objectUrl;
+      try {
+        if (source?.type === 'svg' && source.svg) {
+          objectUrl = URL.createObjectURL(new Blob([source.svg], { type: 'image/svg+xml;charset=utf-8' }));
+        } else if (source?.type === 'url' && source.url) {
+          objectUrl = source.url;
+        } else {
+          throw new Error('Unsupported question image source');
+        }
+
+        image = new Image();
+        if (source.type === 'url' && /^https?:\/\//i.test(source.url)) image.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error('Question image failed to load'));
+          image.src = objectUrl;
+        });
+        if (!isCurrent()) return;
+
+        const padX = 28, padTop = 28, padBottom = 64;
+        const scale = Math.min(
+          (canvas.width - padX * 2) / image.naturalWidth,
+          (canvas.height - padTop - padBottom) / image.naturalHeight
+        );
+        const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+        const x = (canvas.width - width) / 2;
+        const y = padTop + (canvas.height - padTop - padBottom - height) / 2;
+
+        ctx.filter = source.type === 'url' ? 'contrast(1.08) brightness(1.03) saturate(0.98)' : 'none';
+        ctx.drawImage(image, x, y, width, height);
+        ctx.filter = 'none';
+
+        ctx.save();
+        ctx.font = '800 18px Tajawal, sans-serif';
+        const badgeWidth = ctx.measureText(watermarkText).width + 28;
+        const badgeHeight = 34;
+        const badgeX = canvas.width - badgeWidth - 14;
+        const badgeY = canvas.height - badgeHeight - 14;
+        ctx.fillStyle = 'rgba(155, 132, 243, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 12);
+        ctx.fill();
+        ctx.fillStyle = '#161128';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(watermarkText, badgeX + badgeWidth / 2, badgeY + badgeHeight / 2 + 1);
+        ctx.restore();
+      } finally {
+        if (objectUrl?.startsWith('blob:')) URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    async function renderProcessedImage(source) {
+      const box = document.getElementById('quizMediaBox');
+      const canvas = document.getElementById('processedCanvas');
+      const error = document.getElementById('quizMediaError');
+      const requestId = ++processedImageRenderId;
+      error.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      if (!source) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      try {
+        await processQuestionImageWithWatermark(source, canvas, 'المايسترو', () => requestId === processedImageRenderId);
+      } catch (err) {
+        if (requestId !== processedImageRenderId) return;
+        console.error('تعذرت معالجة صورة السؤال:', err);
+        canvas.classList.add('hidden');
+        error.classList.remove('hidden');
+      }
+    }
 
     (async () => {
       loadState(); state.mode = 'تدريب'; state.planType = 'تدريب'; lastSnap = snapshot();
